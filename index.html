@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>أركيد مشكاة | Mishkat Arcade</title>
+<meta name="claude:search" content="Mishkat Arcade. A glowing particle core inside the Mishkat logo rings becomes a sun, a wind turbine, a rocket or the Earth. Press and hold to open one of four Arabic 3D energy games. Arabic and English.">
+<meta name="description" content="أربع ألعاب عن الطاقة من مركز مشكاة التفاعلي: الشمس والرياح والهيدروجين الأخضر وحرارة باطن الأرض.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030918">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/arcade.css">
+</head>
+<body>
+<main>
+  <div class="room" aria-hidden="true"><div class="shots"></div></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <img class="logo" src="assets/branding/logo-white.webp" alt="مركز مشكاة التفاعلي" width="180" height="122">
+  <div class="tools"><button id="sound" type="button"></button><button id="lang" type="button" lang="en">English</button></div>
+  <section class="say">
+    <h1 data-t="title">أركيد مشكاة</h1>
+    <p class="lead"><span data-t="lead">أربعة عوالم للطاقة، وأنت من يعيد النور.</span> <span data-t="note"></span></p>
+    <div class="swap" aria-live="polite"><h2 id="name"></h2><p id="text"></p></div>
+    <button id="hold" type="button"></button>
+  </section>
+  <div id="dial" role="group"></div>
+</main>
+
+<div id="player" hidden>
+  <div id="wait" role="status"><div id="waitRings"></div><b></b><span data-t="loading">لحظات وتبدأ المغامرة</span></div>
+  <button id="home" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span data-t="home">كل الألعاب</span></button>
+</div>
+<div id="idle" hidden role="alertdialog" aria-labelledby="iq"><h2 id="iq" data-t="still"></h2><p></p><button type="button" data-t="stay"></button></div>
+<script src="js/games.js"></script>
+<script src="js/rings.js"></script>
+<script src="js/three.js"></script>
+<script src="js/reactor.js"></script>
+<script src="js/track.js"></script>
+<script src="js/arcade.js"></script>
+</body>
+</html>

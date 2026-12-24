@@ -1,0 +1,352 @@
+// Mishkat Arcade: welcome page and the frame that hosts the games. The games themselves are never changed.
+{
+
+const $ = s => document.querySelector(s);
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const EASE = 'cubic-bezier(.77,0,.175,1)';
+let lang = 'ar';
+try { lang = localStorage.getItem('arcade-lang') === 'en' ? 'en' : 'ar'; } catch {}
+const emblem = g => rings(`only ${g.ring} ${g.move}`).replace('<svg', `<svg style="--c:${g.color}"`);
+const bolt = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.5 5 13.5h6l-1 8 8.5-11h-6z"/></svg>';
+const tick = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.8 4.8L19 7.5"/></svg>';
+
+// ---------- words ----------
+function speak() {
+  const t = TEXT[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t[e.dataset.t]; });
+  $('#home').setAttribute('aria-label', t.home);
+  $('#lang').textContent = t.lang;
+  $('#lang').lang = lang === 'ar' ? 'en' : 'ar';
+  GAMES.forEach(g => { g.btn.querySelector('b').textContent = g[lang].tab; });
+  $('#dial').setAttribute('aria-label', t.pick);
+  holdText(t.hold);
+  if (cur >= 0) words();
+  reactor?.size();
+  soundButton();
+  lamp();
+}
+const holdText = s => document.querySelectorAll('#hold span').forEach(e => { e.textContent = s; });
+function words() {
+  const w = GAMES[cur][lang];
+  $('#name').textContent = w.name;
+  $('#name').classList.toggle('long', w.name.length > 16);
+  $('#text').textContent = w.text;
+}
+// a finished game keeps a tick beside its word on the dial
+function lamp() {
+  GAMES.forEach(g => { const d = g.finished(); g.btn.classList.toggle('done', d); g.btn.setAttribute('aria-label', g[lang].tab + (d ? `، ${TEXT[lang].done}`.replace('،', lang === 'ar' ? '،' : ',') : '')); });
+}
+
+// ---------- the reactor: one core that becomes each energy ----------
+const root = document.documentElement, reactor = makeReactor($('#gl'), calm);
+let cur = -1, charge = 0, down = false, dead = false, drag = null;
+GAMES.forEach((g, i) => {
+  g.btn = document.createElement('button');
+  g.btn.type = 'button';
+  g.btn.style.setProperty('--k', g.color);
+  g.btn.innerHTML = `<span><b></b>${tick}</span><i></i>`;
+  g.btn.onclick = () => pick(i);
+  $('#dial').append(g.btn);
+});
+$('#hold').innerHTML = `${bolt}<span></span><div aria-hidden="true">${bolt}<span></span></div>`;
+
+// ---------- gameplay behind everything: one layer per game, a still and the film that starts from it ----------
+const shots = $('.shots'), upright = matchMedia('(max-aspect-ratio:1/1)');
+GAMES.forEach(g => {
+  g.layer = document.createElement('div');
+  g.still = Object.assign(new Image(), { alt: '' });
+  g.film = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, preload: 'none', tabIndex: -1 });
+  g.film.setAttribute('muted', ''); g.film.setAttribute('playsinline', '');
+  g.film.addEventListener('playing', () => { g.film.classList.add('on'); near(g); });
+  g.layer.append(g.still, g.film);
+  shots.append(g.layer);
+});
+function load(g) {
+  const name = g.id + (upright.matches ? '-tall' : '');
+  if (g.shot === name) return;
+  g.shot = name;
+  g.film.classList.remove('on');
+  g.still.src = `assets/images/${name}.jpg`;
+  g.film.src = `assets/video/${name}.mp4`;
+}
+// once a film runs, fetch the games on both sides of it, so the next change is immediate
+function near(g) { const i = GAMES.indexOf(g), n = GAMES.length; [1, n - 1].forEach(d => { const o = GAMES[(i + d) % n]; load(o); if (o.film.preload !== 'auto') { o.film.preload = 'auto'; o.film.load(); } }); }
+const roll = () => { if (!calm && !open && cur >= 0) GAMES[cur].film.play().catch(() => {}); };
+const rest = () => GAMES.forEach(g => g.film.pause());
+upright.addEventListener('change', () => { GAMES.forEach(g => { if (g.shot) load(g); }); roll(); });
+
+// ---------- changing the energy: its world opens out of the core, everything travels the same way ----------
+const OUT = 'cubic-bezier(.22,.8,.24,1)';
+let soft = false; // can this browser animate the soft edge of the opening?
+try { CSS.registerProperty({ name: '--open', syntax: '<percentage>', inherits: false, initialValue: '0%' }); soft = CSS.supports('mask-image', 'linear-gradient(#000,#000)') || CSS.supports('-webkit-mask-image', 'linear-gradient(#000,#000)'); } catch {}
+let top = 0, talk = [];
+const move = (list, el, frames, o) => { const a = el.animate(frames, { easing: OUT, fill: 'both', ...o }); list.push(a); return a; };
+function pick(i, way) {
+  if (i === cur || down) return;
+  const g = GAMES[i], from = GAMES[cur], n = GAMES.length;
+  // way: 1 to the next energy, -1 to the one before. The dial takes the short way round.
+  way ??= from ? (((i - cur + n) % n) <= n / 2 ? 1 : -1) : 0;
+  const side = way * (lang === 'ar' ? -1 : 1); // the next one comes from the reading direction's end
+  cur = i;
+  reactor?.pick(i, side);
+  GAMES.forEach(o => { o.btn.setAttribute('aria-pressed', o === g); });
+  // worlds that are still opening keep opening underneath, so quick steps never show a gap
+  talk.forEach(a => a.cancel()); talk = [];
+  g.run?.forEach(a => a.cancel()); g.run = [];
+  g.layer.classList.add('on');
+  load(g);
+  g.layer.style.zIndex = ++top;
+  if (g.film.readyState) g.film.currentTime = 0;
+  roll();
+  music();
+  root.style.setProperty('--c', g.color); root.style.setProperty('--on', g.on);
+  if (!from) return words();
+  const settle = () => { if (GAMES[cur] !== g) return; GAMES.forEach(o => { if (o !== g) { o.layer.classList.remove('on', 'opens'); o.run?.forEach(a => a.cancel()); o.run = []; o.film.pause(); } }); };
+  if (calm) { move(g.run, g.layer, { opacity: [0, 1] }, { duration: 250 }).onfinish = settle; return words(); }
+  const { x, y } = reactor?.centre() || { x: innerWidth / 2, y: innerHeight / 2 };
+  g.layer.style.setProperty('--ox', x + 'px'); g.layer.style.setProperty('--oy', y + 'px');
+  g.layer.classList.toggle('opens', soft);
+  const reveal = move(g.run, g.layer, soft ? { '--open': ['0%', '135%'] } : { opacity: [0, 1] }, { duration: 1250, easing: 'cubic-bezier(.5,.05,.2,1)' });
+  reveal.onfinish = () => { g.layer.classList.remove('opens'); settle(); };
+  move(g.run, g.still, { transform: [`translateX(${side * 7}%) scale(1.22)`, 'none'] }, { duration: 1700 });
+  move(g.run, g.film, { transform: [`translateX(${side * 7}%) scale(1.22)`, 'none'] }, { duration: 1700 });
+  if (!from.run?.some(a => a.playState === 'running')) [from.still, from.film].forEach(e => move(from.run ||= [], e, { transform: ['none', `translateX(${side * -6}%) scale(1.12)`] }, { duration: 1300, fill: 'none' }));
+  // the words leave one way and arrive from the other, the name first
+  const parts = [$('#name'), $('#text')];
+  parts.forEach((e, k) => {
+    move(talk, e, { opacity: [1, 0], transform: ['none', `translateX(${side * -44}px)`] }, { duration: 260, delay: k * 40, easing: 'cubic-bezier(.5,0,.8,.4)' });
+  });
+  setTimeout(() => {
+    if (GAMES[cur] !== g) return;
+    words();
+    parts.forEach((e, k) => move(talk, e, { opacity: [0, 1], transform: [`translateX(${side * 64}px)`, 'none'] }, { duration: 760, delay: k * 90 }));
+  }, 310);
+}
+
+// ---------- each game's own sound, from the game itself ----------
+// assets/sounds/<id>.js puts { loop: seconds, mp3 } in SOUNDS. It loads after the first touch: browsers keep a page silent until then.
+const SOUNDS = window.SOUNDS = {}, LOUD = .8, EDGE = .25; // EDGE: the loop's own sound repeats this long on both sides of it
+let sound = true, ax = null;
+try { sound = localStorage.getItem('arcade-sound') !== 'off'; } catch {}
+function music() {
+  if (!ax) {
+    if (!sound || open || !navigator.userActivation?.hasBeenActive) return;
+    ax = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  const want = sound && !open && !document.hidden ? GAMES[cur] : null;
+  if (want && ax.state !== 'running') ax.resume().catch(() => {});
+  GAMES.forEach(g => {
+    if (g === want) return play(g);
+    if (!g.src) return;
+    g.vol.gain.setTargetAtTime(0, ax.currentTime, .22); g.src.stop(ax.currentTime + 1.4); g.src = null;
+  });
+  clearTimeout(music.nap);
+  if (!want) music.nap = setTimeout(() => ax.suspend(), 1500);
+}
+function play(g) {
+  if (g.src) return;
+  if (!g.tune) return fetchTune(g);
+  g.vol = ax.createGain(); g.vol.gain.value = 0; g.vol.connect(ax.destination);
+  g.src = Object.assign(ax.createBufferSource(), { buffer: g.tune, loop: true, loopStart: EDGE, loopEnd: EDGE + SOUNDS[g.id].loop });
+  g.src.connect(g.vol); g.src.start(0, EDGE);
+  g.vol.gain.setTargetAtTime(LOUD, ax.currentTime, .4);
+}
+function fetchTune(g) {
+  if (g.asked) return;
+  g.asked = true;
+  document.body.append(Object.assign(document.createElement('script'), {
+    src: `assets/sounds/${g.id}.js`,
+    onerror: () => { g.asked = false; },
+    onload: () => ax.decodeAudioData(Uint8Array.from(atob(SOUNDS[g.id].mp3), c => c.charCodeAt(0)).buffer, b => { g.tune = b; SOUNDS[g.id].mp3 = ''; music(); const i = GAMES.indexOf(g); if (i === cur) [1, GAMES.length - 1].forEach(d => fetchTune(GAMES[(i + d) % GAMES.length])); }, () => {}),
+  }));
+}
+['pointerup', 'keydown', 'touchend', 'click'].forEach(n => addEventListener(n, () => { if (sound && !open && ax?.state !== 'running') music(); }, { passive: true }));
+document.addEventListener('visibilitychange', () => { music(); if (document.hidden) rest(); else roll(); });
+const horn = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500l4.5 4v-13l-4.5 4z"/>${on ? '<path d="M15.5 9.200a4 4 0 0 1 0 5.600M18 6.700a7.5 7.5 0 0 1 0 10.6"/>' : '<path d="m16 9.5 5 5M21 9.500l-5 5"/>'}</svg>`;
+function soundButton() { $('#sound').innerHTML = horn(sound); $('#sound').setAttribute('aria-label', TEXT[lang].sound); $('#sound').setAttribute('aria-pressed', sound); }
+$('#sound').onclick = () => { sound = !sound; try { localStorage.setItem('arcade-sound', sound ? 'on' : 'off'); } catch {} soundButton(); music(); };
+
+// press and hold: the core tightens, the room sharpens into the game, then the game opens
+const hold = $('#hold');
+let hint = 0;
+const press = on => { if (dead || open) return; down = on; };
+const release = () => {
+  if (down && charge < .3) {
+    // the button keeps its width while its words change, so it stays under the finger
+    clearTimeout(hint); hold.style.minWidth = hold.offsetWidth + 'px'; holdText(TEXT[lang].more);
+    hint = setTimeout(() => { holdText(TEXT[lang].hold); hold.style.minWidth = ''; }, 1800);
+  }
+  press(false);
+};
+hold.addEventListener('pointerdown', e => { if (e.button) return; hold.setPointerCapture(e.pointerId); press(true); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => hold.addEventListener(n, release));
+const keys = e => e.key === 'Enter' || e.key === ' ';
+hold.addEventListener('keydown', e => { if (keys(e)) { e.preventDefault(); if (!e.repeat) press(true); } });
+hold.addEventListener('keyup', e => { if (keys(e)) { e.preventDefault(); release(); } });
+hold.addEventListener('blur', release);
+hold.addEventListener('contextmenu', e => e.preventDefault());
+// screen readers and switches can only click: open at once
+hold.addEventListener('click', e => { if (e.detail === 0) launch(); });
+function launch() {
+  if (dead || open) return;
+  dead = true; down = false;
+  go(GAMES[cur], reactor?.centre() || { x: innerWidth / 2, y: innerHeight / 2 });
+}
+
+// turn the core with a finger; a long swipe moves to the next energy
+const cv = $('#gl');
+cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, from: e.clientX }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (drag) { reactor?.turn(e.clientX - drag.x); drag.x = e.clientX; } });
+cv.addEventListener('pointercancel', () => { drag = null; });
+cv.addEventListener('pointerup', e => {
+  if (!drag) return;
+  const d = (e.clientX - drag.from) * (lang === 'ar' ? 1 : -1);
+  drag = null;
+  if (Math.abs(d) > Math.min(110, innerWidth * .16)) step(d > 0 ? 1 : -1);
+});
+const step = n => pick((cur + n + GAMES.length) % GAMES.length, n);
+addEventListener('keydown', e => { if (open || !/^Arrow(Left|Right)$/.test(e.key)) return; step((e.key === 'ArrowLeft') === (lang === 'ar') ? 1 : -1); });
+
+let before = 0;
+function tickFrame(now) {
+  requestAnimationFrame(tickFrame);
+  const dt = Math.min(.05, (now - (before || now)) / 1000);
+  before = now;
+  if (open || document.hidden) return;
+  charge = down ? Math.min(1, charge + dt / 1.25) : Math.max(0, charge - dt * 2.6);
+  hold.style.setProperty('--p', charge.toFixed(3));
+  document.body.classList.toggle('charging', charge > .12);
+  shots.style.transform = charge ? `scale(${1 + charge * .08})` : '';
+  if (charge >= 1) launch();
+  reactor?.draw(dt, charge, !!drag);
+}
+
+// the logo rings open from the scientist outwards and the next world appears inside them
+function ringSweep(x, y, reach, ms) {
+  const el = document.createElement('div');
+  el.id = 'iris';
+  el.innerHTML = rings();
+  document.body.append(el);
+  const s = el.querySelector('svg');
+  s.style.left = x + 'px'; s.style.top = y + 'px';
+  // the inner edge of the smallest ring (112 of 470 units on a 50 px half width) rides on the edge of the opening circle
+  const k = reach / (50 * 112 / 470);
+  s.animate([{ transform: 'scale(0) rotate(-120deg)' }, { transform: `scale(${k}) rotate(0deg)` }], { duration: ms, easing: EASE }).onfinish = () => el.remove();
+}
+
+// ---------- a game in its frame ----------
+let open = null, frame = null, watch = 0, why = 'hall'; // why: how the game was left, for the tracker
+const player = $('#player'), page = [$('main')];
+function enter(g, from) {
+  if (open) return;
+  open = g;
+  music();
+  page.forEach(e => { e.inert = true; });
+  const start = () => {
+    player.hidden = false;
+    rest();
+    $('#wait').classList.remove('gone');
+    $('#waitRings').innerHTML = emblem(g);
+    $('#wait b').textContent = g[lang].name;
+    frame = Object.assign(document.createElement('iframe'), { src: g.file, title: g[lang].name, allow: 'autoplay *; fullscreen *; gamepad *', name: Track.frameName() });
+    Track.opened(g.id);
+    frame.onload = () => {
+      // hydrogen and geothermal keep loading after their file arrives (#ld): stay on this screen until they are ready
+      const mine = frame, since = Date.now(), ready = () => {
+        if (frame !== mine) return;
+        let busy = false;
+        try { busy = !!mine.contentDocument.getElementById('ld'); } catch {}
+        if (busy && Date.now() - since < 30000) setTimeout(ready, 100);
+        else $('#wait').classList.add('gone');
+      };
+      ready();
+      frame.contentWindow.focus();
+      // a replaced game file may have lost its tracker line: add it here (works from a web address)
+      try { const w = mine.contentWindow, d = mine.contentDocument; if (!w.trackEnd) d.body.append(Object.assign(d.createElement('script'), { src: '../js/track.js' })); } catch {}
+      try { ['pointerdown', 'keydown', 'touchstart'].forEach(n => frame.contentWindow.addEventListener(n, touched, { passive: true, capture: true })); } catch {}
+    };
+    player.prepend(frame);
+    watch = setInterval(menus, 250);
+  };
+  if (calm || !from) return start();
+  const { x, y } = from, reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) * 1.02;
+  ringSweep(x, y, reach, 1000);
+  player.hidden = false; $('#wait').classList.remove('gone'); $('#waitRings').innerHTML = emblem(g); $('#wait b').textContent = g[lang].name;
+  player.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${reach}px at ${x}px ${y}px)` }], { duration: 1000, easing: EASE }).onfinish = () => { if (open === g) start(); };
+}
+// "All games" shows on a game's own menus and hides while someone plays, so it never covers the controls
+function menus() {
+  let show = true;
+  // opened by double click the browser hides the game from this page: use a small button that stays clear of the controls
+  $('#home').classList.toggle('small', !frame?.contentDocument);
+  try {
+    const d = frame.contentDocument, has = (id, off) => { const e = d.getElementById(id); return !!e && !e.classList.contains(off); };
+    if (d.getElementById('pause')) show = has('title', 'gone') || has('pause', 'off') || has('end', 'off') || !d.getElementById('lost').hidden;
+    else if (d.getElementById('h')) show = !!d.querySelector('#ld, #h .title, #h .end');
+  } catch {}
+  $('#home').classList.toggle('off', !show);
+}
+function leave() {
+  if (!open) return;
+  const g = open;
+  open = null;
+  clearInterval(watch);
+  if (frame) Track.left(frame, why);
+  why = 'hall';
+  frame?.remove(); frame = null;
+  player.hidden = true;
+  page.forEach(e => { e.inert = false; });
+  lamp();
+  dead = false; charge = 0;
+  roll();
+  music();
+  hold.focus({ preventScroll: true });
+}
+// every game has an address: #solar, #wind, #hydrogen, #geothermal (and its own file in games/)
+let pressed = null;
+function route() {
+  const g = GAMES.find(g => '#' + g.id === location.hash);
+  if (g) { pick(GAMES.indexOf(g)); enter(g, pressed); } else leave();
+  pressed = null;
+}
+const go = (g, from) => { pressed = from; location.hash = g.id; };
+$('#home').onclick = () => { location.hash = 'games'; };
+$('#lang').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('arcade-lang', lang); } catch {} speak(); Track.language(); };
+addEventListener('hashchange', route);
+addEventListener('focus', lamp);
+
+// ---------- exhibition screen: open the page as #kiosk ----------
+// after 90 quiet seconds it asks, then clears the last visitor's progress and goes back to the start
+const kiosk = location.hash === '#kiosk';
+let last = Date.now(), asked = 0;
+function touched() { last = Date.now(); asked = 0; if (!$('#idle').hidden) { $('#idle').hidden = true; frame?.contentWindow.focus(); } }
+if (kiosk) {
+  addEventListener('contextmenu', e => e.preventDefault());
+  ['pointerdown', 'keydown'].forEach(n => addEventListener(n, touched, { passive: true, capture: true }));
+  setInterval(() => {
+    if (frame && !frame.contentDocument) return touched(); // opened by double click: touches in the game cannot be seen, so never interrupt
+    if (Date.now() - last < 90000 || (!open && cur === 0 && lang === 'ar' && !GAMES.some(g => g.finished()))) return;
+    if (open && !asked) asked = Date.now();
+    const left = open ? 15 - Math.floor((Date.now() - asked) / 1000) : 0;
+    if (left > 0) { $('#idle').hidden = false; $('#idle p').textContent = TEXT[lang].leave(left); return; }
+    if (open) { why = 'idle'; location.hash = 'games'; }
+    touched();
+    lang = 'ar';
+    // wait until the game's frame is gone, so it cannot save again after the clearing
+    setTimeout(() => {
+      try { Object.keys(localStorage).filter(k => k.startsWith('mishkat-')).forEach(k => localStorage.removeItem(k)); } catch {}
+      Track.reset();
+      speak();
+      pick(0);
+    }, 300);
+  }, 1000);
+}
+$('#idle button').onclick = touched;
+
+speak();
+pick(Math.max(0, GAMES.findIndex(g => '#' + g.id === location.hash)));
+route();
+requestAnimationFrame(tickFrame);
+}

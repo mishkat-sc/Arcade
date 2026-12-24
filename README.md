@@ -1,2 +1,45 @@
-# Mishkat_Arcade
-Mishkat Interactive Center – Educational Energy Games
+# Mishkat Arcade | أركيد مشكاة
+
+One welcome page for four energy games by Mishkat Interactive Center (مركز مشكاة التفاعلي).
+
+**Open it:** double click `index.html` in Chrome or Edge, or publish the folder (see `DEPLOYMENT.md`). There is nothing to install and nothing to build.
+
+| Game | Address inside the arcade | Its own address |
+|---|---|---|
+| موجة الشمس (solar) | `index.html#solar` | `games/solar.html` |
+| طاقة الرياح (wind) | `index.html#wind` | `games/wind.html` |
+| وقود المستقبل (hydrogen) | `index.html#hydrogen` | `games/hydrogen.html` |
+| رحلة إلى باطن الأرض (geothermal) | `index.html#geothermal` | `games/geothermal.html` |
+
+## How the welcome page works
+
+- **Change game:** touch a name at the bottom, swipe, or use the arrow keys.
+- **Start a game:** press and hold the button until it fills. A click from a keyboard or a screen reader starts it at once.
+- **Sound:** each game's own music and effects play while that game is showing. Browsers keep every page silent until the first touch. The speaker button turns the sound off and remembers the choice.
+- **Back to the arcade:** the «كل الألعاب» button shows on a game's menus, on pause and at the ending, and hides during play. When the page was opened by double click it is a small square at the top centre that stays visible.
+- **Finished games** get a tick beside their name.
+- **Exhibition screen:** open `index.html#kiosk` from a web address. After 90 seconds without a touch it asks, then clears the last visitor's progress and returns to the start.
+
+## What is in the folder
+
+| Path | What it is |
+|---|---|
+| `index.html` | the welcome page |
+| `games/` | the four games. Each file holds everything it needs: 3D models, pictures, fonts and sound |
+| `js/games.js` | game names, texts and colours in Arabic and English |
+| `js/arcade.js` | the page itself: changing games, transitions, sound, opening and closing a game |
+| `js/reactor.js` | the 3D core inside the rings (uses `js/three.js`) |
+| `js/rings.js` | the Mishkat logo rings |
+| `js/track.js` | sends visits and scores to the Google Sheet. In a game opened by its own address it also adds the way back to the arcade |
+| `css/arcade.css` | the look of the page |
+| `css/fonts.css` | Helvetica Neue LT Arabic and Helvetica Neue, stored inside the file so that they also load by double click |
+| `assets/branding/` | the Mishkat logo |
+| `assets/images/`, `assets/video/` | gameplay recorded from the games: `solar` for wide screens, `solar-tall` for upright screens, and so on |
+| `assets/sounds/` | the sound of each game for the welcome page. The MP3 is stored inside a small script, because a browser does not let a page opened by double click read a sound file |
+
+## Changing things
+
+- **A name or a text:** edit `js/games.js`.
+- **A game:** replace its file in `games/`, keep the same name, and add this line right after `<body>`:
+  `<script src="../js/track.js"></script>`
+- **Tracking:** rows go to the sheet named GAMES. To stop it, empty the link in `js/track.js` (`const SHEET_LINK = '';`). No names or personal details are ever sent.

@@ -1,0 +1,110 @@
+:root{color-scheme:dark;--navy:#030918;--ink:#fff;--soft:#c3d3e6;--amber:#f7a83a;--c:#ffaf3a;--on:#1c0f05;
+  --out:cubic-bezier(.23,1,.32,1);--io:cubic-bezier(.77,0,.175,1);--rtl:1;
+  --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);
+  --x:max(clamp(20px,5.2vw,112px),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+[dir=ltr]{--rtl:-1}
+*{box-sizing:border-box;min-width:0;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#05070f}
+body{color:var(--ink);font:400 clamp(17px,1.25vw,36px)/1.6 HNA,HN,"Helvetica Neue",Arial,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+h1,h2,b,button{font-weight:700}
+button{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:4px solid var(--amber);outline-offset:4px}
+[hidden]{display:none!important}
+svg{display:block}
+
+/* the room: real gameplay on the whole screen, dimmed behind the rings and the words. Charging the core brings its light back */
+.room{position:fixed;inset:0;overflow:hidden}
+.shots{position:absolute;inset:0;isolation:isolate}
+.shots div{position:absolute;inset:0;overflow:hidden;visibility:hidden}.shots .on{visibility:visible}
+.shots img,.shots video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shots video{opacity:0;transition:opacity .4s}.shots video.on{opacity:1}
+/* the next world opens out of the core with a soft edge */
+.shots .opens{-webkit-mask-image:radial-gradient(farthest-corner at var(--ox) var(--oy),#000 calc(var(--open) - 34%),transparent var(--open));mask-image:radial-gradient(farthest-corner at var(--ox) var(--oy),#000 calc(var(--open) - 34%),transparent var(--open))}
+.room::after{content:"";position:absolute;inset:0;background:linear-gradient(calc(90deg*var(--rtl)),transparent 45%,rgba(4,6,14,.42) 78%),linear-gradient(transparent 68%,rgba(4,6,14,.72) 96%),rgba(4,6,14,.44);transition:opacity .5s}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;-webkit-mask:linear-gradient(#000 78%,transparent 89%);mask:linear-gradient(#000 78%,transparent 89%)}#gl:active{cursor:grabbing}
+
+.logo{position:fixed;top:calc(clamp(18px,3.4vh,44px) + var(--t));inset-inline-start:var(--x);width:clamp(92px,8.4vw,300px);height:auto;pointer-events:none}
+.tools{position:fixed;z-index:2;top:calc(clamp(18px,3.4vh,44px) + var(--t));inset-inline-end:var(--x);display:flex;gap:10px}
+#sound{display:grid;place-items:center;width:clamp(48px,3.2vw,96px)}#sound svg{width:50%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+#lang{min-width:clamp(92px,6.4vw,190px);padding:0 1.2em}
+#lang,#sound{min-height:clamp(48px,3.2vw,96px);border-radius:99px;background:rgba(255,255,255,.13);transition:background-color .2s,transform .14s var(--out)}
+
+/* the words */
+.say{position:fixed;inset-inline-start:var(--x);top:50%;transform:translateY(-50%);width:min(33vw,1100px)}
+h1{font-size:clamp(20px,1.7vw,56px);line-height:1.35}
+.lead [data-t=note]{display:block}
+.lead{color:#dfe6f2;font-size:clamp(16px,1.2vw,40px);line-height:1.5}
+h2{font-size:clamp(38px,5vw,170px);line-height:1.2;margin:.42em 0 .2em;text-wrap:balance}
+h2.long{font-size:clamp(34px,4.1vw,140px)}
+#text{font-size:clamp(17px,1.35vw,46px);line-height:1.7;color:#eef2f9;max-width:27em;text-wrap:pretty}
+
+/* press and hold: the button fills from the reading side */
+#hold{position:relative;justify-content:center;margin-top:clamp(22px,3.6vh,70px);height:clamp(64px,5vw,170px);padding:0 1.8em 0 1.6em;display:inline-flex;align-items:center;gap:.7em;border-radius:99px;overflow:hidden;white-space:nowrap;background:rgba(255,255,255,.16);font-size:clamp(19px,1.5vw,52px);transition:transform .16s var(--out);touch-action:none}
+#hold svg{width:1.5em;height:1.5em;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}
+#hold div{position:absolute;inset:0;padding:inherit;display:flex;justify-content:center;align-items:center;gap:.7em;background:var(--c);color:var(--on);clip-path:inset(0 0 0 calc(100% - var(--p,0)*100%))}
+[dir=ltr] #hold div{clip-path:inset(0 calc(100% - var(--p,0)*100%) 0 0)}
+#hold div svg{fill:currentColor}
+
+/* the dial: four energies, each under a piece of its logo ring */
+#dial{position:fixed;bottom:calc(clamp(18px,3.6vh,70px) + var(--b));left:50%;transform:translateX(-50%);display:flex;gap:clamp(4px,1vw,40px)}
+#dial button{min-width:clamp(72px,10vw,340px);height:clamp(60px,8vh,170px);display:grid;justify-items:center;align-content:center;gap:9px;font-weight:400;font-size:clamp(16px,1.2vw,42px);line-height:1.4;color:#d5dce9;border-radius:14px;transition:color .3s}
+#dial span{display:flex;align-items:center;gap:.3em}
+#dial b{font-weight:inherit}
+#dial svg{display:none;width:1.1em;height:1.1em;fill:none;stroke:var(--k);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}#dial .done svg{display:block}
+#dial i{width:44px;height:14px;border-radius:44px 44px 0 0/14px 14px 0 0;border:5px solid var(--k);border-bottom:0;opacity:.5;transition:width .5s var(--out),opacity .3s}
+#dial [aria-pressed=true]{color:#fff;font-weight:700}#dial [aria-pressed=true] i{width:100%;opacity:1}
+
+/* while the core charges, only the core and the button stay */
+h1,.lead,#dial,.logo,.tools{transition:opacity .5s}
+.charging :is(h1,.lead,.swap,#dial,.tools){opacity:0}
+.charging .room::after{opacity:.1}
+#hold:active,#sound:active,#lang:active,#home:active,#idle button:active{transform:scale(.97)}
+@media(hover:hover) and (pointer:fine){#lang:hover,#sound:hover,#hold:hover{background:rgba(255,255,255,.24)}#dial button:hover{color:#fff}#dial button:hover i{opacity:1}}
+
+/* the logo rings: one colour for every energy, each with its own way of moving */
+.rings{overflow:visible;flex:none}
+.r{transition:opacity .5s}
+.only .r{opacity:.26;stroke:#fff}
+.only.amber .r-amber,.only.blue .r-blue,.only.deep .r-deep,.only.orange .r-orange{opacity:1;stroke:var(--c)}
+.r{transform-origin:0 0;transform-box:view-box}
+.turn .r-amber{animation:turn 9s linear infinite}
+.spin .r-blue{animation:turn 3.2s linear infinite}
+.orbit .r-deep{animation:orbit 5s var(--io) infinite}
+.rise .r-orange{animation:rise 3.6s var(--io) infinite}
+@keyframes turn{to{transform:rotate(-360deg)}}
+@keyframes orbit{from{transform:rotate3d(1,.7,0,0)}to{transform:rotate3d(1,.7,0,360deg)}}
+@keyframes rise{0%{transform:translateY(300px) scaleY(.18);opacity:0}45%{opacity:1}60%,88%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+
+/* opening ring between worlds and into a game */
+#iris{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden;contain:strict}
+#iris i{position:absolute;inset:0;background:var(--navy)}
+#iris .rings{position:absolute;width:100px;height:100px;margin:-50px;will-change:transform}
+
+#player{position:fixed;inset:0;z-index:30;background:var(--navy)}
+#player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+#wait{position:absolute;inset:0;z-index:1;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;background:var(--navy);transition:opacity .4s,visibility .4s}
+#wait.gone{opacity:0;visibility:hidden}#wait .rings{width:150px;margin-bottom:18px}#wait b{font-size:clamp(30px,3vw,56px);line-height:1.3}#wait span{color:var(--soft)}
+#home{position:absolute;z-index:2;left:calc(18px + env(safe-area-inset-left,0px));top:calc(16px + var(--t));display:flex;align-items:center;gap:12px;min-height:60px;padding:0 22px;border-radius:14px;background:rgba(3,9,24,.82);transition:opacity .25s,visibility .25s,transform .14s var(--out)}
+#home svg{width:22px;fill:var(--amber)}#home.small{left:50%;translate:-50% 0;top:calc(8px + var(--t));min-height:56px;padding:0 17px}#home.small span{display:none}#home.off{opacity:0;visibility:hidden}
+#idle{position:fixed;inset:0;z-index:40;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;background:rgba(3,9,24,.94);padding:24px}
+#idle h2{font-size:clamp(34px,4vw,72px)}#idle p{color:var(--soft)}#idle button{min-height:80px;padding:0 44px;border-radius:18px;background:var(--amber);color:var(--navy);font-size:1.3em}
+
+/* upright screens: the core above, the words below */
+@media(max-aspect-ratio:1/1){
+  .room::after{background:linear-gradient(transparent 45%,rgba(4,6,14,.5) 68%,rgba(4,6,14,.76)),rgba(4,6,14,.40)}
+  .say{inset-inline:0;width:auto;padding:0 var(--x);top:auto;bottom:calc(clamp(18px,3.6vh,70px) + clamp(60px,8vh,170px) + 1.8vh + var(--b));transform:none;text-align:center;display:grid;justify-items:center}
+  h1{font-size:clamp(19px,3.2vw,64px)}.lead{font-size:clamp(15px,2.3vw,46px)}
+  h2{font-size:clamp(36px,8.6vw,180px);margin:.22em 0 .1em}h2.long{font-size:clamp(31px,7.6vw,160px)}
+  #text{font-size:clamp(16px,2.7vw,54px);line-height:1.55;text-wrap:balance}
+  #hold{margin-top:2.2vh;height:clamp(60px,8vw,170px);font-size:clamp(19px,2.8vw,58px)}
+  #dial{left:0;right:0;transform:none;justify-content:center;padding:0 12px}
+  #dial button{flex:1;min-width:0;font-size:clamp(15px,2.3vw,46px)}
+  .logo{width:clamp(84px,14vw,300px)}#lang,#sound{min-height:clamp(48px,6vw,130px)}#sound{width:clamp(48px,6vw,130px)}#lang{min-width:clamp(86px,12vw,260px);font-size:clamp(16px,2.2vw,44px)}
+}
+/* a phone held sideways */
+@media(max-height:480px) and (min-aspect-ratio:1/1){
+  h1{font-size:15px;line-height:1.3}.lead{display:none}h2,h2.long{font-size:28px;margin:.05em 0 0}#text{font-size:14px;line-height:1.5}
+  #hold{height:48px;margin-top:8px;font-size:16px}.say{top:calc(50% + 6px);width:40vw}
+  #dial{bottom:calc(4px + var(--b))}#dial button{height:48px;font-size:14px;gap:4px}.logo{width:64px;top:10px}.tools{top:10px}#lang,#sound{min-height:44px;font-size:15px}#sound{width:44px}
+}
+@media(prefers-reduced-motion:reduce){.r{animation:none!important}.shots video{transition:none}}
