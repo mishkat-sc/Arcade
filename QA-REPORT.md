@@ -7,6 +7,13 @@ Tool: Google Chrome driven by automatic tests, with real clicks, key presses and
 
 **Result: every automatic test passes. No script errors and no missing files.** Four things could not be tested here and need a person: iPhone and Safari, a real touchscreen, smoothness on real graphics hardware, and how the sound is heard. The exact steps are at the end.
 
+## Wind game update, 26 December 2026
+
+`games/wind.html` only: big waves with a light curl that you ride sideways and jump off the top of, smoother wide turns, and a camera that swings with the ride. The story, tasks, texts and tracker line are the same, except for one new hint and one new stamp.
+
+- **Tested in a test browser:** every stage of the story to the end screen, free ride, start, pause and restart at 844x390 and 390x844, and opening the game from the arcade in Arabic and English.
+- **Not tested:** a real iPhone, Safari, the frame rate on real devices, and the sound by ear.
+
 ## What was repeated for V8
 
 - **Tested again on the V8 files:** everything in the welcome page and moving tables, the language table on the welcome page and at the start of each game, the new footage on wide and upright screens, and the new music (it starts, changes with the page, stops, and its loop joins without a jump).

@@ -243,7 +243,7 @@ const post_js_1 = require("js/post.js");
 const hero_js_1 = require("js/hero.js");
 const player_js_1 = require("js/player.js");
 const logo_js_1 = require("js/logo.js");
-const tube_js_1 = require("js/tube.js");
+const tube_js_1 = require("js/tube.js"), crest_js_1 = require("js/crest.js");
 const dive_js_1 = require("js/dive.js");
 const fx_js_1 = require("js/fx.js");
 const input_js_1 = require("js/input.js");
@@ -323,6 +323,7 @@ async function boot() {
     state_js_1.G.cables = Array.from({ length: map_js_1.MAP.line.length }, () => new L.Cable(scene));
     state_js_1.G.link = new L.Cable(scene, 40, .12);
     state_js_1.G.tube = new tube_js_1.Tube(scene, low);
+    state_js_1.G.crest = new crest_js_1.Crest(scene, low);
     state_js_1.G.floats.off = f => { if (!tube_js_1.tb.on || tube_js_1.tb.H <= 2)
         return false; const q = tube_js_1.tb.loc(f.x, f.z, lt); return q.x < 50 && q.x > -90 && q.d > -60 && q.d < 230; };
     state_js_1.G.hoops.off = f => state_js_1.G.mode == 'free' && state_js_1.G.floats.off(f);
@@ -515,7 +516,7 @@ function frame(dt, draw = true) {
     const sp = P.speed, spn = (0, env_js_1.clamp)(sp / 42);
     P.trickQuat(tq);
     const q = S.root, lean = P.lean, c = P.cur;
-    lq.setFromAxisAngle(Z, lean * (P.ground ? .36 : .46) + (P.wob > 0 ? Math.sin(state_js_1.G.t * 30) * .16 * P.wob : 0));
+    lq.setFromAxisAngle(Z, lean * (P.ground ? .36 + .40 * (P.dl = (0, env_js_1.damp)(P.dl || 0, P.home || P.tube ? 0 : (0, env_js_1.clamp)((Math.abs(lean) - .35) * 1.6) * (0, env_js_1.clamp)((sp - 12) / 12), 3.5, d)) : .46) + (P.wob > 0 ? Math.sin(state_js_1.G.t * 30) * .16 * P.wob : 0));
     state_js_1.G.squash = (state_js_1.G.squash || 0) * Math.exp(-d * 9);
     if (!state_js_1.G.pose) {
         q.quaternion.copy(P.q).multiply(lq).multiply(tq);
@@ -567,6 +568,7 @@ function frame(dt, draw = true) {
     if (d > 0 && !state_js_1.G.cine)
         state_js_1.G.fx.crests(P.p, P.v, d, sea_js_1.sea.amp);
     state_js_1.G.tube.update(d, state_js_1.G.fx, P.p);
+    state_js_1.G.crest.update(d);
     state_js_1.G.fx.update(d);
     state_js_1.G.pod.update(d, P.p, P.v, !K.rain && !K.moon && !P.home && !tube_js_1.tb.on && ['ride', 'line', 'free', 'title'].includes(state_js_1.G.mode), (x, y, z, k) => { tp.set(x, y, z); state_js_1.G.fx.burst(tp, 26 * k, 5.5 * k, .9); const q = Math.hypot(x - P.p.x, z - P.p.z); if (q < 40 && state_js_1.G.mode != 'title')
         (0, audio_js_1.play)('land', .12); });
@@ -695,7 +697,7 @@ function frame(dt, draw = true) {
     o.gain.value = dv ? 1.30 : K.gain * (1 - .38 * (state_js_1.G.dim || 0));
     post.render(scene, cam, ss, rk);
 }
-const tc = (0, env_js_1.V)(), td = (0, env_js_1.V)(), lt = {};
+const height0 = (x, z) => (0, sea_js_1.height)(x, z), tc = (0, env_js_1.V)(), td = (0, env_js_1.V)(), lt = {};
 function camera(dt) {
     const P = state_js_1.G.player;
     let fov;
@@ -739,15 +741,15 @@ function camera(dt) {
         let h = P.h;
         if (!cy.ok)
             Object.assign(cy, { h, y: P.p.y, vy: 0, ok: 1, r: 0, f: 62, d: 13.5, g: (0, sea_js_1.height)(P.p.x, P.p.z) });
-        cy.h += (0, env_js_1.wrap)(h - cy.h) * (1 - Math.exp(-dt * (P.ground ? 4.2 : 3.2)));
+        cy.h += (0, env_js_1.wrap)(h - cy.h) * (1 - Math.exp(-dt * (P.ground ? (0, env_js_1.mix)(4.2, 2.9, cy.nk ?? 0) : (0, env_js_1.mix)(3.2, 2.2, cy.nk ?? 0))));
         {
-            const w = 17, k = cy.vy || 0, x = cy.y - P.p.y, q = (k + w * x) * dt, e = Math.exp(-w * dt);
+            const nt = P.home || P.tube || P.calm || state_js_1.G.camD || state_js_1.G.carry || state_js_1.G.camO !== undefined ? 0 : 1; cy.nk = (0, env_js_1.damp)(cy.nk ?? nt, nt, 2.2, dt); const w = 17 - 7 * cy.nk, k = cy.vy || 0, x = cy.y - P.p.y, q = (k + w * x) * dt, e = Math.exp(-w * dt);
             cy.vy = (k - w * q) * e;
             cy.y = P.p.y + (x + q) * e;
         }
         const alt = P.ground ? 0 : Math.max(0, P.p.y - (0, sea_js_1.height)(P.p.x, P.p.z));
         cy.d = (0, env_js_1.damp)(cy.d, (state_js_1.G.camD || 11.6) + sp * .05 + Math.min(6, alt * .16), 3.5, dt);
-        cy.r = (0, env_js_1.damp)(cy.r, -P.lean * (reduce ? 0 : P.ground ? .09 : .16), 4, dt);
+        cy.r = (0, env_js_1.damp)(cy.r, -P.lean * (reduce ? 0 : P.ground ? .09 : .16) * (1 - .55 * (cy.nk || 0)), 4, dt);
         cy.v = (0, env_js_1.damp)(cy.v || 0, P.ground ? 0 : (0, env_js_1.clamp)(P.v.y * .05, -1, 1), 3, dt);
         const s = Math.sin(cy.h), c = Math.cos(cy.h), D = cy.d * (cam.aspect < 1 ? 1.14 : 1), sh = (state_js_1.G.camO ?? .9) * (cam.aspect < 1 ? .3 : 1);
         cp.set(P.p.x - s * D - c * sh, cy.y + 4.2 + Math.min(3, alt * .07) - cy.v * 1.6 + (state_js_1.G.camH || 0), P.p.z - c * D + s * sh);
@@ -757,6 +759,25 @@ function camera(dt) {
                 cp.y = g + (q < -1.6 ? 0 : (q + 1.6) * (q + 1.6) / 6.4);
         }
         cl.set(P.p.x + s * 10 - c * sh * .6, cy.y + 1.7 + cy.v * 3 - Math.min(4, alt * .10), P.p.z + c * 10 + s * sh * .6);
+        if (cy.nk > .002) {
+            // the view swings with the ride: low behind the rider under a wave, level with the flight, down on the landing
+            const vy = P.v.y, air = !P.ground, am = (0, env_js_1.clamp)(alt / (P.big ? 2.2 : 6.5)); if (!air) P.big = 0;
+            cy.am = air ? Math.max((cy.am || 0) * Math.exp(-dt * .25), am) : (0, env_js_1.damp)(cy.am || 0, 0, 1.5, dt);
+            const k0 = !air && state_js_1.G.crest.at(P.p), climb = k0 && k0.u > 0 ? (0, env_js_1.clamp)(vy / 15) : 0;
+            cy.up = (0, env_js_1.damp)(cy.up || 0, air ? (0, env_js_1.clamp)((vy + 2.5) / 8) * cy.am : climb * .7, air ? 5 : 3.2, dt);
+            cy.dn = (0, env_js_1.damp)(cy.dn || 0, air ? (0, env_js_1.clamp)((-vy - 1.5) / 8) * cy.am : cy.am * .9, 4, dt);
+            const q = reduce ? .35 : 1, u = cy.up * q, n = cy.dn * q, of = 5.7 - 5.4 * u + 1.9 * n, pt = -.170 + .300 * u - .175 * n;
+            const g = height0(cp.x, cp.z) + 1.9; let y = Math.max(cy.y + of + (state_js_1.G.camH || 0), g), oc = 0;
+            // water between the camera and the rider: lift the camera until the rider shows
+            if (state_js_1.G.crest.at(cp) || state_js_1.G.crest.at(P.p)) for (const f of [.3, .55, .8]) oc = Math.max(oc, (height0(cp.x + (P.p.x - cp.x) * f, cp.z + (P.p.z - cp.z) * f) + .5 - (y + (P.p.y + 1.2 - y) * f)) / (1 - f * .85));
+            cy.oc = (0, env_js_1.damp)(cy.oc || 0, (0, env_js_1.clamp)(oc, 0, 7), oc > (cy.oc || 0) ? 9 : 2.5, dt); y += cy.oc;
+            cy.fl = y > cy.y + of + .01 ? 1 : 0;
+            cp.y = (0, env_js_1.mix)(cp.y, y, cy.nk);
+            const dx = cl.x - cp.x, dz = cl.z - cp.z, L = Math.hypot(dx, dz), ty = Math.atan2(P.p.y + 1.2 - cp.y, Math.hypot(P.p.x - cp.x, P.p.z - cp.z)), hf = (cy.f || 62) * (cam.aspect < 1 ? 1.25 : 1) * .00873;
+            // the rider never leaves the middle band of the picture
+            const pc = (0, env_js_1.clamp)(pt, ty - hf * .42, ty + hf * .50);
+            cl.y = (0, env_js_1.mix)(cl.y, cp.y + Math.tan(pc) * L, cy.nk);
+        }
         if (state_js_1.G.lookAt) {
             cl.lerp(v2.copy(state_js_1.G.lookAt).sub(cp).setLength(14).add(cp), state_js_1.G.lookK || .3);
         }
@@ -13006,7 +13027,23 @@ const T = __importStar(require("vendor/three.js"));
 const env_js_1 = require("js/env.js");
 const DEF = [[.10, -1, 104, 4.9, 9.5, 1], [-.30, -1, 163, 2.7, 12, 1], [.52, -1, 63, 1.15, 8, 1], [-.85, -.7, 37, .52, 7.4, 0], [.9, -.55, 22, .27, 5.8, 0], [-.2, -1, 13.5, .15, 4.6, 0]];
 const N = DEF.length, W = DEF.map(([x, z, L, A, c, pk], i) => { const n = Math.hypot(x, z), k = 2 * env_js_1.PI / L; return { x: x / n * k, z: z / n * k, A, om: k * c, p: i * 1.7, pk, L }; });
-exports.sea = { t: 0, amp: 1, ampTo: 1, hump: { x: 0, z: 0, dx: 0, dz: -1, a: 0, to: 0, w: 34, l: 95, c: 12 }, uW: { value: W.map(() => new T.Vector4) }, uH: { value: new T.Vector4 }, uH2: { value: new T.Vector4(0, -1, 34, 95) }, uSt: { value: 0 } };
+ // set waves: x, z middle of the crest; dx, dz where the wave travels; m runs along the crest, lp = where it breaks; u is ahead of the crest
+const SETS = exports.SETS = [0, 1].map(() => ({ live: 0, x: 0, z: 0, dx: 0, dz: 1, side: 1, W: 12, H: 0, Hto: 0, lp: 36, c: 5.5, t: 0 }));
+const KF = 1.55, KB = 4.2, KP = 2.2, KE = .07, KR = Math.sqrt(1 + KE * KE) - KE, ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+const setEnv = exports.setEnv = (m, lp, W) => ss(-230, -90, m) * (1 - ss(lp - 12, lp + 24, m)) * (1 + .05 * Math.sin(m * .045 + W) + .03 * Math.sin(m * .11 + W * 2));
+exports.setAt = function (s, x, z, o) {
+    const X = x - s.x, Z = z - s.z, u = o.u = X * s.dx + Z * s.dz, m = o.m = (-X * s.dz + Z * s.dx) * s.side;
+    o.in = 0; o.y = o.gu = o.gm = 0;
+    if (u > KF * s.W || u < -KB * s.W || m < -230 || m > s.lp + 24 || s.H <= .05) return o;
+    let g, d;
+    if (u > 0) { const w = u / (KF * s.W), r = Math.sqrt(w * w + KE * KE), b = Math.max(0, 1 - (r - KE) / KR); g = Math.pow(b, KP); d = -KP * Math.pow(b, KP - 1) * w / r / KR / (KF * s.W); }
+    else { const w = -u / (KB * s.W), b = 1 - w * w; g = b * b; d = 4 * w * b / (KB * s.W); }
+    const e = setEnv(m, s.lp, s.W);
+    o.in = 1; o.y = s.H * e * g; o.gu = s.H * e * d; o.gm = s.H * g * (setEnv(m + .5, s.lp, s.W) - setEnv(m - .5, s.lp, s.W));
+    return o;
+};
+const KO = {};
+exports.sea = { t: 0, amp: 1, ampTo: 1, hump: { x: 0, z: 0, dx: 0, dz: -1, a: 0, to: 0, w: 34, l: 95, c: 12 }, uW: { value: W.map(() => new T.Vector4) }, uH: { value: new T.Vector4 }, uH2: { value: new T.Vector4(0, -1, 34, 95) }, uSt: { value: 0 }, uK1: { value: [new T.Vector4, new T.Vector4] }, uK2: { value: [new T.Vector4(0, 1, 1, 12), new T.Vector4(0, 1, 1, 12)] } };
 const ph = new Float32Array(N);
 function tickSea(dt) {
     exports.sea.t += dt;
@@ -13019,6 +13056,7 @@ function tickSea(dt) {
     exports.sea.uSt.value = exports.sea.t * .07;
     exports.sea.uH.value.set(H.x, H.z, H.a, 0);
     exports.sea.uH2.value.set(H.dx, H.dz, H.w, H.l);
+    SETS.forEach((s, i) => { exports.sea.uK1.value[i].set(s.x, s.z, s.H, s.lp); exports.sea.uK2.value[i].set(s.dx, s.dz, s.side, s.W); });
 }
 tickSea(0);
 const SET = [.24, .30, .34], SK = .0145;
@@ -13055,6 +13093,16 @@ function seaAt(x, z, o = exports.S, chop = 1) {
             vt -= du * H.c;
         }
     }
+    for (let i = 0; i < 2; i++) {
+        const s = SETS[i];
+        if (s.H > .05 && exports.setAt(s, x, z, KO).in) {
+            const gm = KO.gm * s.side;
+            y += KO.y;
+            gx += KO.gu * s.dx - gm * s.dz;
+            gz += KO.gu * s.dz + gm * s.dx;
+            vt -= KO.gu * s.c;
+        }
+    }
     o.y = y;
     o.gx = gx;
     o.gz = gz;
@@ -13066,11 +13114,19 @@ exports.height = height;
 const TMP = {};
 const normal = (x, z, o) => { seaAt(x, z, TMP); return o.set(-TMP.gx, 1, -TMP.gz).normalize(); };
 exports.normal = normal;
-exports.WAVE = `uniform vec4 uW[${N}];uniform vec4 uH,uH2;uniform float uSt;
+exports.WAVE = `uniform vec4 uW[${N}];uniform vec4 uH,uH2,uK1[2],uK2[2];uniform float uSt;varying float vK;varying vec2 vFc;
+float kE(float m,float lp,float W){return smoothstep(-230.,-90.,m)*(1.-smoothstep(lp-12.,lp+24.,m))*(1.+.05*sin(m*.045+W)+.03*sin(m*.11+W*2.));}
 varying float vTail;
 // xyz: slope x, height, slope z. w: how close to a crest
-vec4 wave(vec2 p,float D){float y=0.,cr=0.;vec2 g=vec2(0.);vTail=0.;for(int i=0;i<${N};i++){vec4 w=uW[i];float fd=1.-smoothstep(9.,26.,D*length(w.xy)*.159);float a=dot(p,w.xy)+w.w,s=sin(a),c=cos(a),A=w.z*fd;if(i<3){float sk=i==0?.24:i==1?.30:.34;A*=1.-sk+sk*sin(dot(p,vec2(-w.y,w.x))*.0145/length(w.xy)+float(i)*2.1+uSt);float q=(s+1.)*.5,r=sqrt(max(q,0.));y+=A*(2.*q*r-.85);g+=A*1.5*r*c*w.xy;cr+=A*q*q*q;if(i!=1){float tl=mod(1.5708-a,6.28318);vTail+=A*exp(-tl*(i==0?1.15:1.5))*smoothstep(0.,.12,tl);}}else{y+=A*s;g+=A*c*w.xy;cr+=A*s*.8;}}
- vec2 X=p-uH.xy;vec2 u=vec2(dot(X,uH2.xy)/uH2.z,dot(X,vec2(-uH2.y,uH2.x))/uH2.w);float e=uH.z*exp(-dot(u,u));y+=e;g+=e*-2.*(u.x/uH2.z*uH2.xy+u.y/uH2.w*vec2(-uH2.y,uH2.x));cr+=e*.55*smoothstep(.25,1.,exp(-u.x*u.x*3.));return vec4(g.x,y,g.y,cr);}`;
+vec4 wave(vec2 p,float D){float y=0.,cr=0.;vec2 g=vec2(0.);vTail=0.;vK=0.;vFc=vec2(0.);for(int i=0;i<${N};i++){vec4 w=uW[i];float fd=1.-smoothstep(9.,26.,D*length(w.xy)*.159);float a=dot(p,w.xy)+w.w,s=sin(a),c=cos(a),A=w.z*fd;if(i<3){float sk=i==0?.24:i==1?.30:.34;A*=1.-sk+sk*sin(dot(p,vec2(-w.y,w.x))*.0145/length(w.xy)+float(i)*2.1+uSt);float q=(s+1.)*.5,r=sqrt(max(q,0.));y+=A*(2.*q*r-.85);g+=A*1.5*r*c*w.xy;cr+=A*q*q*q;if(i!=1){float tl=mod(1.5708-a,6.28318);vTail+=A*exp(-tl*(i==0?1.15:1.5))*smoothstep(0.,.12,tl);}}else{y+=A*s;g+=A*c*w.xy;cr+=A*s*.8;}}
+ vec2 X=p-uH.xy;vec2 u=vec2(dot(X,uH2.xy)/uH2.z,dot(X,vec2(-uH2.y,uH2.x))/uH2.w);float e=uH.z*exp(-dot(u,u));y+=e;g+=e*-2.*(u.x/uH2.z*uH2.xy+u.y/uH2.w*vec2(-uH2.y,uH2.x));cr+=e*.55*smoothstep(.25,1.,exp(-u.x*u.x*3.));
+ for(int i=0;i<2;i++){vec4 a=uK1[i],b=uK2[i];if(a.z<.05)continue;float W=b.w;vec2 Y=p-a.xy;float t=dot(Y,b.xy),m=dot(Y,vec2(-b.y,b.x))*b.z;if(t>2.2*W||t<-4.2*W||m<-230.||m>a.w+90.)continue;float h,d;
+  if(t>0.){float w=t/(1.55*W),r=sqrt(w*w+.0049),q=max(0.,1.-(r-.07)/.932447);h=pow(q,2.2);d=q>0.?-2.2*pow(q,1.2)*w/r/.932447/(1.55*W):0.;}else{float w=-t/(4.2*W),q=1.-w*w;h=q*q;d=4.*w*q/(4.2*W);}
+  float en=kE(m,a.w,W),k=a.z/W;y+=a.z*en*h;float gm=a.z*h*(kE(m+.5,a.w,W)-kE(m-.5,a.w,W))*b.z;g+=a.z*en*d*b.xy+gm*vec2(-b.y,b.x);cr+=k*en*(t>0.?4.4*h*sqrt(h):2.4*h);
+  if(t>0.&&k*en*h>vFc.x)vFc=vec2(k*en*h,m);
+  float bk=smoothstep(a.w-8.,a.w+12.,m)*(1.-smoothstep(a.w+45.,a.w+88.,m));
+  vK+=k*(en*(.62*exp(-t*t/(.012*W*W))+(t<0.?.50*exp(t/(1.5*W)):0.))+bk*(t>0.?1.-smoothstep(.55*W,1.7*W,t):exp(t/(1.5*W)))*.62);}
+ return vec4(g.x,y,g.y,cr);}`;
 class Water {
     constructor(low) {
         const n = low ? 72 : 104, s0 = low ? 1.1 : .8, Lv = 8;
@@ -13088,11 +13144,11 @@ class Water {
             } const g = new T.BufferGeometry; g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(id); return g; };
         const A = geo(0), B = geo(1);
         this.n = n;
-        this.u = { ...env_js_1.U, uW: exports.sea.uW, uH: exports.sea.uH, uH2: exports.sea.uH2, uSt: exports.sea.uSt, uPl: { value: new T.Vector4(0, 0, 99, 0) }, uPd: { value: new T.Vector2(0, 1) }, uL: { value: Array.from({ length: 8 }, () => (0, env_js_1.V)(0, -999, 0)) }, uLC: { value: Array.from({ length: 8 }, () => (0, env_js_1.C)(0)) }, uAmp: { value: 1 }, uGust: { value: .5 }, uPulse: { value: new T.Vector4(0, 0, 0, 0) }, uMk: { value: new T.Vector4(0, 0, 0, 0) } };
+        this.u = { ...env_js_1.U, uW: exports.sea.uW, uH: exports.sea.uH, uH2: exports.sea.uH2, uSt: exports.sea.uSt, uK1: exports.sea.uK1, uK2: exports.sea.uK2, uPl: { value: new T.Vector4(0, 0, 99, 0) }, uPd: { value: new T.Vector2(0, 1) }, uL: { value: Array.from({ length: 8 }, () => (0, env_js_1.V)(0, -999, 0)) }, uLC: { value: Array.from({ length: 8 }, () => (0, env_js_1.C)(0)) }, uAmp: { value: 1 }, uGust: { value: .5 }, uPulse: { value: new T.Vector4(0, 0, 0, 0) }, uMk: { value: new T.Vector4(0, 0, 0, 0) } };
         for (let i = 0; i < Lv; i++) {
             const s = s0 * 2 ** i, m = new T.ShaderMaterial({ uniforms: { ...this.u, uO: { value: new T.Vector4(0, 0, s, 0) }, uIn: { value: new T.Vector3(0, 0, 0) } }, vertexShader: exports.WAVE + `uniform vec4 uO;uniform sampler2D uRip;uniform vec3 uRc;varying vec3 vP,vG;varying vec2 vB;varying float vC;void main(){vec2 k=abs(position.xz)/${(n / 2).toFixed(1)};float m=smoothstep(.72,.96,max(k.x,k.y));vec2 q=position.xz;vec2 od=mod(q,2.);q-=od*m*(step(q,vec2(0.))*0.+1.);vec2 p=uO.xy+q*uO.z;vB=p;float D=length(p-cameraPosition.xz);vec4 w=wave(p,D);float cv=D*D*2.6e-7;if(uO.z<1.7){vec2 ru=(p-uRc.xy)/uRc.z+.5;if(all(greaterThan(ru,vec2(.01)))&&all(lessThan(ru,vec2(.99))))w.y+=texture2D(uRip,ru).r*.8;}vP=vec3(p.x,w.y,p.y);vG=vec3(w.x,w.z,0.);vC=w.w;gl_Position=projectionMatrix*viewMatrix*vec4(p.x,w.y-cv*30.,p.y,1.);}`,
                 fragmentShader: `uniform float uKS;uniform vec4 uTb,uTc;
-#define RN ${low ? '224.' : '320.'}\n#define GD ${low ? '90.' : '260.'}\n` + env_js_1.SKY + `varying vec3 vP,vG;varying vec2 vB;varying float vC;varying float vTail;uniform sampler2D tW,uRip;uniform vec3 uIn,uRc;uniform vec4 uPl,uPulse,uMk;uniform vec2 uPd;uniform float uAmp,uGust;uniform vec3 uL[8],uLC[8];uniform vec4 uW[${N}];
+#define RN ${low ? '224.' : '320.'}\n#define GD ${low ? '90.' : '260.'}\n` + env_js_1.SKY + `varying vec3 vP,vG;varying vec2 vB;varying float vC;varying float vTail;varying float vK;varying vec2 vFc;uniform sampler2D tW,uRip;uniform vec3 uIn,uRc;uniform vec4 uPl,uPulse,uMk;uniform vec2 uPd;uniform float uAmp,uGust;uniform vec3 uL[8],uLC[8];uniform vec4 uW[${N}];
 void main(){vec2 bi=abs(vB-uIn.xy);if(max(bi.x,bi.y)<uIn.z)discard;vec3 v=vP-cameraPosition;float D=length(v);vec3 I=v/D;vec2 q=vP.xz;
  // rings and wakes that really travel: height field around the rider
  vec4 rp=vec4(0.);vec2 rs=vec2(0.);{vec2 ru=(q-uRc.xy)/uRc.z+.5;vec2 ed=min(ru,1.-ru);float re=smoothstep(0.,.08,min(ed.x,ed.y));if(re>0.){float e=1.2/RN;rp=texture2D(uRip,ru)*re;rs=vec2(texture2D(uRip,ru+vec2(e,0.)).r-texture2D(uRip,ru-vec2(e,0.)).r,texture2D(uRip,ru+vec2(0.,e)).r-texture2D(uRip,ru-vec2(0.,e)).r)*re/(2.*e*uRc.z);float sl0=length(rs);rs*=.30*sl0/(.30+sl0)/max(sl0,.001)*1.25;}}
@@ -13112,6 +13168,8 @@ void main(){vec2 bi=abs(vB-uIn.xy);if(max(bi.x,bi.y)<uIn.z)discard;vec3 v=vP-cam
  float toC=clamp(dot(vG.xy,normalize(I.xz))*2.4+.30,0.,1.);float th=smoothstep(-.06,.92,cr+(str-.48)*.42)*toC;
  vec3 Li=uSky*.50+uSunC*.24*(.35+.65*clamp(dot(N,uSun)*2.2,0.,1.))*cs;vec3 body=uDeep*Li*(1.15+.9*smoothstep(-.2,.8,cr))+uDeep*.6*pt*Li;
  body+=uSss*Li*(th*th*(.80+1.55*back)+th*.30+.075+.15*smoothstep(-.4,.6,cr))*(.62+.76*mot)*(1.-.35*uMoon);
+ // on the face of a set wave the water is drawn up towards the lip in long streaks
+ float sk=0.;if(vFc.x>.03){float up=vP.y*.055-uTime*.22;float k1=fb(vec2(vFc.y*.17,up)),k2=fb(vec2(vFc.y*.60,up*1.9)+5.),k3=fb(vec2(vFc.y*1.9,up*3.)+9.);float fk=smoothstep(.03,.30,vFc.x);body*=mix(1.,.42+.62*k1+.42*k2+.22*k3,fk);sk=fk*smoothstep(.60,.80,k1*.45+k2*.42+k3*.25+.06*vFc.x)*.34;}
  vec3 col=mix(body,rf,clamp(F,0.,1.));
  // the sun on the water: every little slope is a mirror. Slopes too small to see widen the path instead (Cox and Munk)
  vec3 Hh=normalize(uSun-I+vec3(0.,1e-4,0.));float hy=max(Hh.y,.06),up=smoothstep(.0,.09,uSun.y);vec2 hd=sl+Hh.xz/hy;float s2=.0011+(.0035+.020*far)*rg*rg;float pd=exp(-dot(hd,hd)/(2.*s2))/(6.2832*s2);float Fh=.02+.98*pow(clamp(1.-dot(Hh,-I),0.,1.),5.);float sg=pd*Fh/(4.*max(nv,.16)*pow(hy,4.));col+=up*uKS*uSunC*min(sg*.50,1.9)*(1.-uMoon*.35)*cs*cs;
@@ -13121,13 +13179,13 @@ void main(){vec2 bi=abs(vB-uIn.xy);if(max(bi.x,bi.y)<uIn.z)discard;vec3 v=vP-cam
  vec4 f1=texture2D(tN,q*.031+a.xy*.02),f2=texture2D(tN,q*vec2(.13,.11)+3.),f3=texture2D(tN,q*.41+f1.xy*.3);
  float w0=dot(q,uW[0].xy)+uW[0].w,tb=mod(1.5708-w0,6.28318),tf=6.28318-tb;vec2 wd=normalize(uW[0].xy);float br=smoothstep(.565,.65,fb((q-wd*9.5*uTime)*vec2(.013,.0045)+11.))*smoothstep(.62,1.0,uAmp);
  float ed=(f1.r-.5)*.9+(f2.g-.5)*.5;float wh=br*(smoothstep(.36,.04,tb+ed)*.46+smoothstep(1.6,.2,tb+ed*1.8)*.26+smoothstep(.85,.12,tf+ed)*.98);
- float m=smoothstep(.88,1.18,cr)*.25+gm*.08+smoothstep(1.25,1.6,uAmp)*.10+wh;m+=clamp(vTail/(uAmp*5.2)-.12,0.,1.)*(.09+.14*br)*smoothstep(.36,.60,fb(q*.021+3.));m+=pt*.06;
+ float m=smoothstep(.88,1.18,cr)*.25+gm*.08+smoothstep(1.25,1.6,uAmp)*.10+wh;m+=clamp(vTail/(uAmp*5.2)-.12,0.,1.)*(.09+.14*br)*smoothstep(.36,.60,fb(q*.021+3.));m+=pt*.06+vK;
  // where the great wave falls and where it closes
  if(uTb.z>.01){float td=dot(q-uTb.xy,uTc.xy),tx=dot(q-uTb.xy,uTc.zw);float a0=smoothstep(-60.,-10.,td)*(1.-smoothstep(30.,85.,td));m+=uTb.z*a0*(1.05*exp(-tx*tx*.10)+.55*smoothstep(-1.,3.,tx)*exp(-max(tx,0.)*.10));m+=uTb.z*(1.-smoothstep(-14.,8.,td))*smoothstep(-160.,-90.,td)*smoothstep(-uTb.w*2.2,-uTb.w,tx)*exp(-max(tx,0.)*.05)*.95;}
  m+=smoothstep(850.,1000.,q.x)*(.10+.55*smoothstep(.50,.66,fb(vec2(q.x*.045+uTime*.10,q.y*.006))));
  vec2 lw=(a.xy*.35+b.xy*.12);vec3 l1=texture2D(tL,q*.047+lw*.16).rgb,l2=texture2D(tL,mat2(.77,.64,-.64,.77)*q*.171+lw*.2).rgb;float lace=.20+.60*l1.r+.40*l2.r+(f1.b-.5)*.18;float nr=1.-smoothstep(18.,75.,D);float fine=${low ? '0.' : 'nr>0.?(texture2D(tL,q*.71+lw*.3).g-.5)*nr*.6:0.'};lace+=fine*.30;float fo=smoothstep(1.06-m*.66,1.26-m*.42,lace)*smoothstep(.02,.2,m);fo=clamp(max(fo,smoothstep(.85,1.25,m)*(.75+.35*f3.g)),0.,1.);col+=uSss*Li*(.26+.3*back)*smoothstep(.12,.62,m)*(.35+.9*l1.b);
  float fw=0.,fr=clamp(max(rp.b,smoothstep(.10,.42,rp.r+length(rs)*.55-.10)*.55),0.,1.);if(fr>.01){float w4=${low ? 'l2.r*.45+texture2D(tL,q.yx*.62+.4).r*.55' : 'texture2D(tL,q*.33+f1.xy*.10).r*.55+texture2D(tL,q.yx*.83+.4).r*.45'};float co=smoothstep(.42,.95,fr);fw=smoothstep(1.10-co*.66,1.34-co*.50,.24+.92*w4+fine*.4+f3.g*.10)*.86*smoothstep(.10,.40,fr);fw=max(fw,co*co*(.30+.45*f2.g));col=mix(col,(uSss*.95+uFoam*.15)*Li*(.75+.5*f2.g),smoothstep(.34,.95,clamp(rp.b,0.,1.)+(l2.r-.5)*.45)*.52);}
- float fa=max(fo*(.68+.3*f2.r),fw);if(fa>.004){
+ float fa=max(max(fo*(.68+.3*f2.r),fw),sk);if(fa>.004){
   // bubbles piled up have bumps with a lit and a shaded side
   float r1=texture2D(tN,(q+sx*.55)*vec2(.13,.11)+3.).b-f2.b,r2=texture2D(tN,(q+sx*.16)*.41+f1.xy*.3).b-f3.b;float lit=clamp(dot(N,uSun)*1.5+.16-(r1*1.3+r2*1.1)+fine*.35,0.,1.35);
   vec3 fl=uFoam*(uSky*.36*(.7+.5*f2.g)+uSunC*(.045+.235*lit+.05*back));col=mix(col,fl,fa*(1.-.25*far));}
@@ -13163,7 +13221,7 @@ class Wake {
                 id.push(k, k + 3, k + 1, k + 1, k + 3, k + 4);
             }
         g.setIndex(id);
-        this.u = { ...env_js_1.U, uW: exports.sea.uW, uH: exports.sea.uH, uH2: exports.sea.uH2, uSt: exports.sea.uSt, uGl: { value: (0, env_js_1.C)(0) } };
+        this.u = { ...env_js_1.U, uW: exports.sea.uW, uH: exports.sea.uH, uH2: exports.sea.uH2, uSt: exports.sea.uSt, uK1: exports.sea.uK1, uK2: exports.sea.uK2, uGl: { value: (0, env_js_1.C)(0) } };
         this.o = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: 2, uniforms: this.u, vertexShader: exports.WAVE + `attribute vec4 a;attribute vec2 b;varying vec3 vP;varying vec4 vA;varying vec2 vB2;void main(){vA=a;vB2=b;float D=length(a.xy-cameraPosition.xz);vec4 w=wave(a.xy,D);vP=vec3(a.x,w.y+.10,a.y);vec4 p=viewMatrix*vec4(vP,1.);p.xyz*=1.-min(.02,.3/max(1.,-p.z));gl_Position=projectionMatrix*p;}`,
             fragmentShader: env_js_1.SKY + `varying vec3 vP;varying vec4 vA;varying vec2 vB2;uniform vec3 uGl;void main(){vec4 f=texture2D(tN,vP.xz*.075),f2=texture2D(tN,vP.xz*.29+.3),f3=texture2D(tN,vP.xz*.83+f.xy*.2);float e0=abs(vB2.x),age=vA.z,k=vA.w,e=e0+(f.g-.5)*.34+(f2.b-.5)*.22;float m=(exp(-pow((e-.70)*6.,2.))*.62*smoothstep(0.,.12,age)+exp(-e*e*18.)*.95*pow(1.-age,2.))*k*pow(1.-age,1.1);float fo=smoothstep(1.04-m*.62,1.24-m*.42,f.b*.42+f2.b*.40+f3.b*.34+f3.g*.10)*smoothstep(.0,.3,m);vec3 c=uFoam*(uSky*.38+uSunC*.17)*(.7+.6*f2.g);vec3 gl=uGl*exp(-e*e*22.)*k*pow(1.-age,2.5);fo*=.42*smoothstep(.05,.3,age);float al=clamp(fo*.55+dot(gl,vec3(.25)),0.,1.);gl_FragColor=vec4(fogc(c*fo/max(al,.01)*.55+gl/max(al,.05),vP),al*(1.-smoothstep(.72,1.,e0)));}` }));
         this.o.frustumCulled = false;
@@ -14752,7 +14810,7 @@ class Player {
         this.air = 0;
         (0, sea_js_1.seaAt)(p.x, p.z, W, CH);
         n.set(-W.gx, 1, -W.gz).normalize();
-        this.h -= st * (0, env_js_1.mix)(2.3, 1.25, (0, env_js_1.clamp)((sp - 10) / 32)) * (press ? .85 : 1) * dt;
+        this.tr = (0, env_js_1.damp)(this.tr || 0, st * (0, env_js_1.mix)(2.15, 1.15, (0, env_js_1.clamp)((sp - 10) / 32)) * (press ? .85 : 1), Math.abs(st) < .1 ? 15 : 12, dt); this.h -= this.tr * dt;
         f.set(Math.sin(this.h), 0, Math.cos(this.h));
         f.addScaledVector(n, -f.dot(n)).normalize();
         const s0 = v.length();
@@ -14842,7 +14900,7 @@ class Player {
         this.addEnergy(.03 * this.cv);
         this.emit('kick', this.cv);
     } }
-    leave(vy, c) { this.cv = this.cs = 0; const v = this.v; this.ground = false; this.air = 0; this.jet = 0; this.alt = 0; this.glideT = 0; this.peak = this.p.y; this.h0 = this.p.y; v.y = Math.min(vy, 27); this.p.y += .05; this.cur = null; this.nx = []; if (this.launch) {
+    leave(vy, c) { this.cv = this.cs = 0; const v = this.v; this.ground = false; this.air = 0; this.jet = 0; this.alt = 0; this.glideT = 0; this.peak = this.p.y; this.h0 = this.p.y; v.y = Math.min(vy, 27); this.p.y += .05; if (state_js_1.G.crest && !this.home && !this.launch) state_js_1.G.crest.launch(this, c); this.cur = null; this.nx = []; if (this.launch) {
         const L = this.launch(c);
         if (L)
             return;
@@ -15284,7 +15342,7 @@ class Tube {
                 const a = i * (ns + 1) + j, b = a + ns + 1;
                 id.push(a, b, a + 1, a + 1, b, b + 1);
             } const g = new T.BufferGeometry; g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(id); return g; };
-        this.u = { ...env_js_1.U, uA: exports.tb.uA, uB: exports.tb.uB, uC: exports.tb.uC, uW: sea_js_1.sea.uW, uH: sea_js_1.sea.uH, uH2: sea_js_1.sea.uH2, uSt: sea_js_1.sea.uSt, uFo: { value: 1 } };
+        this.u = { ...env_js_1.U, uA: exports.tb.uA, uB: exports.tb.uB, uC: exports.tb.uC, uW: sea_js_1.sea.uW, uH: sea_js_1.sea.uH, uH2: sea_js_1.sea.uH2, uSt: sea_js_1.sea.uSt, uK1: sea_js_1.sea.uK1, uK2: sea_js_1.sea.uK2, uFo: { value: 1 } };
         this.g = new T.Group;
         this.g.visible = false;
         scene.add(this.g);
@@ -15483,6 +15541,122 @@ function rideTube(P, dt, inp, take) {
     return q;
 }
 const UP = (0, env_js_1.V)(0, 1, 0);
+
+},
+"js/crest.js":function(exports,require){"use strict";
+// Set waves: big waves that cross the rider's path. The face is part of the sea itself (sea.js: SETS), so it is
+// ridden with the normal physics; this file adds the thin curling lip, the spray, and decides when a wave comes.
+Object.defineProperty(exports, "__esModule", { value: true });
+const T = require("vendor/three.js"), env = require("js/env.js"), sj = require("js/sea.js"), { G } = require("js/state.js"), { ui } = require("js/ui.js"), { play } = require("js/audio.js");
+const { inp } = require("js/input.js");
+const { sea, SETS, setAt, setEnv } = sj, { clamp, damp, mix, sst } = env, R = (a = 1) => (Math.random() - .5) * 2 * a, q = {};
+const curl = (m, lp) => .15 + .85 * Math.pow(sst(lp - 118, lp - 6, m), 1.35);
+class Crest {
+    constructor(scene, low) {
+        this.low = low; this.acc = 0; this.n = 0; this.on = 0; this.gap = 0; this.best = 0;
+        const nl = low ? 90 : 170, ns = low ? 9 : 16, p = [], id = [];
+        for (let i = 0; i <= nl; i++) for (let j = 0; j <= ns; j++) p.push(i / nl, j / ns, 0);
+        for (let i = 0; i < nl; i++) for (let j = 0; j < ns; j++) { const a = i * (ns + 1) + j, b = a + ns + 1; id.push(a, b, a + 1, a + 1, b, b + 1); }
+        const g = new T.BufferGeometry; g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(id);
+        this.m = SETS.map((s, i) => {
+            const m = new T.ShaderMaterial({ transparent: true, side: 2, uniforms: { ...env.U, uW: sea.uW, uH: sea.uH, uH2: sea.uH2, uSt: sea.uSt, uK1: sea.uK1, uK2: sea.uK2 }, defines: { I: i }, vertexShader: sj.WAVE + `
+varying vec3 vP,vN;varying vec4 vL;
+vec3 lip(float m,float s,out float c){vec4 a=uK1[I],b=uK2[I];float W=b.w,lp=a.w;c=.15+.85*pow(max(0.,smoothstep(lp-118.,lp-6.,m)),1.35);vec2 S=vec2(-b.y,b.x);vec2 p=a.xy+S*(m*b.z);
+ float e=kE(m,lp,W),h=a.z*e/W;c*=smoothstep(.45,1.,a.z/W);float L=W*(.03+.60*c)*h;float wob=1.+.16*sin(m*.52+W)+.10*sin(m*1.31);L*=wob;float u=mix(-.10*W,L,s),t=clamp(u/max(L,.01),0.,1.);
+ float fd=1.-pow(max(0.,1.-L/(1.55*W)),2.2);float y=W*h*(.07*c*t*(1.-t)-fd*mix(.60,.98,smoothstep(.80,1.,c))*t*t);vec2 X=p+b.xy*u;vec4 w=wave(u<0.?X:p,0.);return vec3(X.x,w.y+.07+y,X.y);}
+void main(){vec4 a=uK1[I];float m=mix(-210.,a.w+16.,1.-pow(1.-position.x,1.7)),s=position.y,c,c2;vP=lip(m,s,c);float e=s>.95?-.03:.03;vec3 A=lip(m,s+e,c2)-vP,B=lip(m+.7,s,c2)-vP;vN=normalize(cross(A*sign(e),B)+vec3(0.,1e-4,0.));vL=vec4(m,s,c,a.z*kE(m,a.w,uK2[I].w));gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
+                fragmentShader: env.SKY + `uniform vec4 uK1[2];uniform sampler2D tW;varying vec3 vP,vN;varying vec4 vL;
+void main(){vec3 v=vP-cameraPosition;float D=length(v);vec3 I_=v/D,N=normalize(vN);if(dot(N,I_)>0.)N=-N;float m=vL.x,s=vL.y,c=vL.z;float fl=s*(3.+7.*c)-uTime*3.2;
+ vec2 st=vec2(m*.34,fl*.10);float s1=fb(st),s2=fb(st*vec2(3.3,2.1)+4.),s3=fb(vec2(m*2.4,fl*.35)+9.);
+ vec3 n=normalize(N+vec3(texture2D(tW,vec2(m*.10,fl*.05)).xy*.30,0.).xzy);float nv=max(dot(n,-I_),0.);float F=min(.02+.98*pow(1.-nv,5.),.26);
+ vec3 rf=skyc(normalize(vec3(reflect(I_,n).x,abs(reflect(I_,n).y)*.8+.05,reflect(I_,n).z)),4.);float rl=dot(rf,vec3(.3,.5,.2));rf=mix(rf,rl*normalize(uSss+uDeep)*1.5,.5*(1.-uMoon))*.8;
+ float back=pow(max(dot(I_,uSun),0.),2.);vec3 Li=uSky*.55+uSunC*.22;vec3 body=uDeep*Li*1.1+uSss*(uSky*.5+uSunC*.34)*.80*(1.-.45*uMoon)*(.45+.95*back+.25*s1)*(.55+.55*s2+.30*s3);
+ vec3 col=mix(body,rf,F);col+=uSunC*pow(max(dot(n,normalize(uSun-I_)),0.),380.)*1.3*(1.-uMoon*.5);
+ float edge=s+(s2-.5)*.16+(s3-.5)*.20;float lace=smoothstep(.56,.80,s1*.42+s2*.40+s3*.26+.12*s);float fo=max(smoothstep(.82,.97,edge),lace*(.12+.62*s));
+ vec3 fc=uFoam*(uSky*.42*(.75+.5*s2)+uSunC*(.13+.12*clamp(dot(n,uSun)+.3,0.,1.)+.14*back));col=mix(col,fc,clamp(fo,0.,1.)*.93);
+ float al=smoothstep(0.,.22,s)*(1.-smoothstep(.90,1.0,edge*.97+.02))*smoothstep(1.2,4.5,vL.w)*smoothstep(-205.,-150.,m)*(1.-smoothstep(uK1[I].w-2.,uK1[I].w+11.+4.*s2,m));if(al<.02)discard;gl_FragColor=vec4(fogc(col,vP),al);}` });
+            m.uniforms.tW = env.U.tW;
+            const o = new T.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 3; o.visible = false; scene.add(o); return o;
+        });
+    }
+    // which wave is under this point, and where on it
+    at(p) { for (const s of SETS) if (s.H > 2) { setAt(s, p.x, p.z, q); if (q.in && q.y > .5) return Object.assign(q, { s }); } return null; }
+    off() { this.on = 0; SETS.forEach((s, i) => { s.H = s.Hto = 0; s.live = 0; this.m[i].visible = false; }); }
+    fade() { this.on = 0; SETS.forEach(s => s.Hto = 0); }
+    start(gap = 2) { this.on = 1; this.gap = gap; this.n = 0; }
+    rise(x, z, h, W) {
+        const s = SETS.find(s => !s.live); if (!s) { const o = SETS.filter(s => s.done).sort((a, b) => b.t - a.t)[0]; if (o) o.Hto = 0; return false; }
+        // the crest lies along the ride: the rider meets it at about 35 degrees and runs beside it towards the breaking end
+        const sd = this.n++ % 2 ? -1 : 1, a = h + Math.PI + sd * .96;
+        Object.assign(s, { live: 1, x, z, dx: Math.sin(a), dz: Math.cos(a), W, H: 0, Hto: W, lp: 124, late: 0, t: 0, c: 5, done: 0, fly: 0, off: 0, ride: 0 });
+        s.side = -s.dz * Math.sin(h) + s.dx * Math.cos(h) > 0 ? 1 : -1;
+        play('wave'); return s;
+    }
+    // way(ahead) gives a point on the route and its heading, or null when no wave fits there
+    tick(d, way) {
+        const P = G.player;
+        if (this.on && !P.tube && !P.deep && !P.home && P.down <= 0) {
+            const ahead = SETS.some(s => s.live && s.Hto && !s.done && !s.late);
+            if (!ahead && (this.gap -= d) < 0) { const w = way(Math.max(125, P.speed * 4.2 + 20)); if (w) this.gap = this.rise(w.x, w.z, w.h, [12.5, 11, 14, 12][this.n % 4]) ? .5 : .15; else this.gap = .4; }
+        }
+        for (const s of SETS) if (s.live && !s.done) {
+            setAt(s, P.p.x, P.p.z, q);
+            if (!s.late && q.m > s.lp - 42 && q.m < s.lp + 12) s.late = 1;
+            // the rider turned away: let this wave go, the next one rises in front again
+            const far = -(q.u - 6) / Math.min(-1, P.v.x * s.dx + P.v.z * s.dz - s.c);
+            s.off = !s.ride && !s.fly && s.t > 1.5 && (q.u > 22 && far > 7) ? (s.off || 0) + d : 0;
+            if (s.off > .8) { s.done = 1; s.Hto = 0; this.gap = .1; continue; }
+            if (q.u < -6 || s.t > 22 || q.m > s.lp + 12 || q.m < -200 || q.u > 170) { s.done = 1; this.gap = Math.max(this.gap, .4); continue; }
+            // the top: the board leaves the water by itself. Holding jump on the way up makes it higher
+            if (P.ground && !P.tube && s.ride > .25 && q.u < s.W * .13 && q.u > -5 && q.m < s.lp - 4 && s.H > 6) { const c = P.press > .3 || P.hold > 0 ? Math.min(1, P.hold / .7) : 0; P.hold = P.buf = 0; s.ride = 0; P.leave(Math.max(P.v.y, 8), c); continue; }
+            if (!P.ground || P.tube || q.u < 0 || q.u > s.W * 1.7 || s.H < 5 || q.m > s.lp) continue;
+            const Sx = -s.dz * s.side, Sz = s.dx * s.side, sp = P.v.length(), al = Math.sin(P.h) * Sx + Math.cos(P.h) * Sz; if (al < .2) continue;
+            // the moving wall carries the rider: never stall on the face
+            if (sp < 29) P.v.multiplyScalar(1 + Math.min(.6, 15 * d / Math.max(4, sp)));
+            // the line of the ride: a long bottom turn, along the face, then up to the lip. The player's own steering wins
+            const w = q.u / s.W, st = inp.enabled ? inp.steer : 0, up = w > 1.25 ? .52 : w > .5 ? mix(.26, .22, (w - .5) / .75) : mix(.55, .26, w * 2);
+            const h = Math.atan2(Sx * Math.cos(up) - s.dx * Math.sin(up), Sz * Math.cos(up) - s.dz * Math.sin(up));
+            P.h += env.wrap(h - P.h) * Math.min(1, 2.6 * d * (1 - .85 * Math.abs(st)));
+            this.side = damp(this.side || 0, 1, 4, d); s.ride = (s.ride || 0) + d; if ((this.pt = (this.pt || 0) + d * 160) > 10) { this.pt -= 10; P.score += 10; }
+        }
+    }
+    // called by the rider at every take off. Returns true when it was the top of a set wave
+    launch(P, c) {
+        const k = this.at(P.p); if (!k || k.y < k.s.H * .62 || k.u > k.s.W * .42) return false;
+        const s = k.s, Sx = -s.dz * s.side, Sz = s.dx * s.side, al = Math.sin(P.h) * Sx + Math.cos(P.h) * Sz, to = -(Math.sin(P.h) * s.dx + Math.cos(P.h) * s.dz); if (al < -.3) return false;
+        P.v.y = clamp(P.v.y, 11, 12.5) + 4.5 * c + (P.boosting ? 2 : 0);
+        // steering into the wave goes over the back; otherwise the rider drops in again in front of it
+        const st = inp.enabled ? inp.steer : 0, r = Math.cos(P.h) * s.dx - Math.sin(P.h) * s.dz, over = to > .8 || st * r > .35, sp = clamp(Math.hypot(P.v.x, P.v.z), 25, 60), n0 = over ? -Math.max(9, to * sp) : s.c + 3.5, a0 = Math.sqrt(Math.max(100, sp * sp - n0 * n0));
+        P.v.x = Sx * a0 + s.dx * n0; P.v.z = Sz * a0 + s.dz * n0; if (over) s.done = 1; s.fly++;
+        this.best++; P.big = 1; P.addEnergy(.12);
+        G.fx.burst(P.p, 90, 9, 1.8); for (let i = 0; i < 26; i++) G.fx.sand.add(P.p.x + R(1.2), P.p.y + R(.6), P.p.z + R(1.2), P.v.x * .55 + R(5), P.v.y * (.3 + Math.random() * .7), P.v.z * .55 + R(5), 1.1 + Math.random() * .6, .5 + Math.random() * .7, 3, 1, 1, 1, .32, 6, .9);
+        G.fovK = 6; G.shake = Math.max(G.shake, .18); play('splash'); play('good', Math.min(8, this.best));
+        const n = Math.round((200 + 200 * c) * P.mul); P.score += n; ui.stamp((ENGLISH ? "Off the top!" : 'من قمة الموجة!'), `${n.toLocaleString('en-US')} ${ENGLISH ? "points" : "نقطة"}`);
+        return true;
+    }
+    update(d) {
+        const P = G.player; let any = 0;
+        SETS.forEach((s, i) => {
+            const o = this.m[i]; if (!s.live) { o.visible = false; return; }
+            s.t += d; s.x += s.dx * s.c * d; s.z += s.dz * s.c * d; s.lp -= 3.2 * d * clamp(s.H / 8);
+            if (s.done && s.t > 1) { setAt(s, P.p.x, P.p.z, q); if (Math.abs(q.u) > 45 || q.m > s.lp + 45 || s.t > 20) s.Hto = 0; }
+            s.H = damp(s.H, s.Hto, s.Hto ? 1.15 : 1.5, d); if (!s.Hto && s.H < .35) { s.live = 0; s.H = 0; }
+            o.visible = s.H > 2; any = 1;
+            if (d <= 0 || s.H < 4) return;
+            setAt(s, P.p.x, P.p.z, q); const pm = q.m, Sx = -s.dz * s.side, Sz = s.dx * s.side;
+            this.acc += d * (this.low ? 75 : 190) * clamp(s.H / s.W);
+            while (this.acc > 1) {
+                this.acc--; const z = Math.random(), peel = z < .30, m = peel ? s.lp + R(16) - 2 : pm + R(75); if (m > s.lp + 14 || m < -200) continue;
+                const e = s.H * setEnv(m, s.lp, s.W), c = curl(m, s.lp), u = peel ? Math.random() * .75 * s.W : c * .5 * s.W * Math.random(), x = s.x + Sx * m + s.dx * u, zz = s.z + Sz * m + s.dz * u, y = sj.height(s.x + Sx * m, s.z + Sz * m);
+                if (peel) G.fx.sand.add(x, y * Math.random() * .9 + .5, zz, s.dx * (4 + R(4)) + Sx * R(3), 3 + Math.random() * 6, s.dz * (4 + R(4)) + Sz * R(3), 1.1 + Math.random() * .8, .9 + Math.random() * 1.1, 3.2, 1, 1, 1, .32, 3, 1);
+                else if (z < .72) G.fx.sand.add(x, y + .2, zz, -s.dx * (5 + Math.random() * 6) + R(1), 2.5 + Math.random() * 3.5, -s.dz * (5 + Math.random() * 6) + R(1), 1.1 + Math.random() * .7, .5 + Math.random() * .7, 2.6, 1, 1, 1, .20, 1.6, .8);
+                else G.fx.sand.add(x, y + .1, zz, -s.dx * 5 + R(2), 2 + Math.random() * 4, -s.dz * 5 + R(2), .7 + Math.random() * .5, .06 + Math.random() * .11, .2, 1, 1, 1, .8, 9, .4);
+            }
+        });
+        return any;
+    }
+}
+exports.Crest = Crest;
 
 },
 "js/dive.js":function(exports,require){"use strict";
@@ -16295,6 +16469,7 @@ class Pool {
     } for (const b of this.b)
         b.needsUpdate = true; }
 }
+const SA = {};
 const R = (a = 1) => (Math.random() - .5) * 2 * a;
 class FX {
     constructor(low) { this.sand = new Pool(low ? 600 : 1500, 0); this.lite = new Pool(low ? 400 : 1100, 1); this.g = new THREE.Group(); this.g.add(this.sand.m, this.lite.m); this.acc = 0; this.am = 0; this.k = low ? .5 : 1; }
@@ -16348,7 +16523,7 @@ class FX {
     crests(p, v, dt, amp) { this.cr = (this.cr || 0) + dt * 60 * this.k * Math.min(1.6, amp); while (this.cr > 1) {
         this.cr--;
         const a = Math.atan2(v.x, v.z) + R(1.1), d = 10 + Math.random() * 75, x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d, y = (0, sea_js_1.height)(x, z);
-        if (y < amp * 4.1)
+        if (y < amp * 4.1 || sea_js_1.SETS.some(s => s.H > .5 && sea_js_1.setAt(s, x, z, SA).in))
             continue;
         this.sand.add(x, y + .4, z, 1 + R(1), 1.6 + Math.random() * 1.6, -6 - Math.random() * 5, 1.5 + Math.random() * .8, .7 + Math.random() * .6, 2.4, 1, 1, 1, .16, .6, .7);
         for (let i = 0; i < 6; i++)
@@ -17124,7 +17299,7 @@ function hold(on) { const P = state_js_1.G.player; P.frozen = on; input_js_1.inp
     P.press = 0;
     P.crouch = 0;
 } }
-const K = () => ui_js_1.ui.touch ? { st: (ENGLISH?"Move the stick to steer the board":'حرك العصا لتوجه اللوح'), bo: (ENGLISH?"Press <b>Jet</b>":'اضغط <b>نفاث</b>'), tr: (ENGLISH?"Press <b>Trick</b> again and again!":'اضغط <b>حركة</b> مرة بعد مرة!'), pr: (ENGLISH?"Hold <b>Jump</b> as you ride down the wave to go faster":'اضغط مطولا على <b>اقفز</b> وأنت تنزل الموجة لتسرع'), wl: (ENGLISH?"Stick left takes you up the wall of water":'العصا يسارا تصعد بك جدار الماء'), dv: (ENGLISH?"The stick steers you in every direction":'العصا توجهك في كل الاتجاهات') } : { st: `${ENGLISH?"Steer the board with":"وجه اللوح بالسهمين"} ${ENGLISH ? (0, ui_js_1.key)('L') + (0, ui_js_1.key)('R') : (0, ui_js_1.key)('R') + (0, ui_js_1.key)('L')}`, bo: `${ENGLISH?"Press":"اضغط"} ${(0, ui_js_1.key)('Shift')} ${ENGLISH?"for jets":"للنفاثات"}`, tr: `${ENGLISH?"Press":"اضغط"} ${(0, ui_js_1.key)('E')} ${ENGLISH?"again and again!":"مرة بعد مرة!"}`, pr: `${ENGLISH?"Hold":"اضغط مطولا على"} ${(0, ui_js_1.key)((ENGLISH?"Space":'المسافة'))} ${ENGLISH?"as you ride down the wave to go faster":"وأنت تنزل الموجة لتسرع"}`, wl: `${(0, ui_js_1.key)('L')} ${ENGLISH?"takes you up the wall of water":"يصعد بك جدار الماء"}`, dv: `${ENGLISH?"The arrows steer you":"الأسهم توجهك"} ${(0, ui_js_1.key)('U')}${(0, ui_js_1.key)('D')}${ENGLISH ? (0, ui_js_1.key)('L') + (0, ui_js_1.key)('R') : (0, ui_js_1.key)('R') + (0, ui_js_1.key)('L')}` };
+const K = () => ui_js_1.ui.touch ? { st: (ENGLISH?"Move the stick to steer the board":'حرك العصا لتوجه اللوح'), up: (ENGLISH?"Ride along the wave, then fly off the top!":'انزلق بمحاذاة الموجة، ثم طر من قمتها!'), bo: (ENGLISH?"Press <b>Jet</b>":'اضغط <b>نفاث</b>'), tr: (ENGLISH?"Press <b>Trick</b> again and again!":'اضغط <b>حركة</b> مرة بعد مرة!'), pr: (ENGLISH?"Hold <b>Jump</b> as you ride down the wave to go faster":'اضغط مطولا على <b>اقفز</b> وأنت تنزل الموجة لتسرع'), wl: (ENGLISH?"Stick left takes you up the wall of water":'العصا يسارا تصعد بك جدار الماء'), dv: (ENGLISH?"The stick steers you in every direction":'العصا توجهك في كل الاتجاهات') } : { st: `${ENGLISH?"Steer the board with":"وجه اللوح بالسهمين"} ${ENGLISH ? (0, ui_js_1.key)('L') + (0, ui_js_1.key)('R') : (0, ui_js_1.key)('R') + (0, ui_js_1.key)('L')}`, up: (ENGLISH?"Ride along the wave, then fly off the top!":'انزلق بمحاذاة الموجة، ثم طر من قمتها!'), bo: `${ENGLISH?"Press":"اضغط"} ${(0, ui_js_1.key)('Shift')} ${ENGLISH?"for jets":"للنفاثات"}`, tr: `${ENGLISH?"Press":"اضغط"} ${(0, ui_js_1.key)('E')} ${ENGLISH?"again and again!":"مرة بعد مرة!"}`, pr: `${ENGLISH?"Hold":"اضغط مطولا على"} ${(0, ui_js_1.key)((ENGLISH?"Space":'المسافة'))} ${ENGLISH?"as you ride down the wave to go faster":"وأنت تنزل الموجة لتسرع"}`, wl: `${(0, ui_js_1.key)('L')} ${ENGLISH?"takes you up the wall of water":"يصعد بك جدار الماء"}`, dv: `${ENGLISH?"The arrows steer you":"الأسهم توجهك"} ${(0, ui_js_1.key)('U')}${(0, ui_js_1.key)('D')}${ENGLISH ? (0, ui_js_1.key)('L') + (0, ui_js_1.key)('R') : (0, ui_js_1.key)('R') + (0, ui_js_1.key)('L')}` };
 const RIDE = ['ride', 'dive', 'jump', 'line', 'storm', 'home', 'free'];
 function common(d) {
     const P = state_js_1.G.player, on = RIDE.includes(state_js_1.G.mode) && !state_js_1.G.cine && !P.frozen;
@@ -17291,7 +17466,7 @@ state_js_1.G.cb = { float(f) { const P = state_js_1.G.player; D.fl = (D.fl || 0)
 state_js_1.G.onGust = () => { (0, audio_js_1.play)('gust'); D.gust = (D.gust || 0) + 1; if (D.gust == 1)
     ui_js_1.ui.radio(N, (ENGLISH?"The wind lifts the board's wings up!":'تيار الريح يحمل جناحي اللوح إلى أعلى!'), 4); };
 const follow = (k = .8, off = 0) => p => ({ h: Math.atan2((0, map_js_1.pathX)(p.z - 85) + off - p.x, -85), k }), goto = (x, z, k = 1.1) => p => ({ h: Math.atan2(x - p.x, z - p.z), k });
-function resetFor() { run++; const P = state_js_1.G.player; P.inf = P.calm = 0; P.tube = null; state_js_1.G.tube.off(); tube_js_1.tb.foam = 1; tube_js_1.tb.kr = 0; state_js_1.G.foam = state_js_1.G.foamTo = 0; state_js_1.G.tcam = 0; P.rail = P.deep = null; dive_js_1.DU.uOn.value = 0; tick = null; ui_js_1.ui.abort = true; setTimeout(() => ui_js_1.ui.abort = false, 80); ui_js_1.ui.sayEnd(); (0, ui_js_1.$)('#dSkip').onclick = skipTalk; ui_js_1.ui.hint(''); (0, ui_js_1.$)('#radio').classList.remove('go'); state_js_1.G.tow.off(); state_js_1.G.player.blocks = state_js_1.G.player.blocks.filter(b => !b.raft); Object.assign(state_js_1.G, { cine: null, fadeTo: 0, stand: 0, cheer: 0, hips: 0, think: 0, point: 0, pose: 0, poseY: 0, camD: 0, camH: 0, camO: undefined, lookAt: null, lookK: 0, lookYaw: 0, lookPitch: 0, standYaw: undefined, onLand: null, onTake: null, onFloat: null, onHoop: null, carry: false, slowTo: 1, slow: 1, ampK: 1, raftUp: 0 }); beamAt = mapTo = null; Object.assign(P, { assist: null, arena: null, home: null, launch: null, noTrick: false, stick: false, steerK: 1, cruise: 21, streak: 0, mul: 1, fever: 0 }); state_js_1.G.plug.visible = state_js_1.G.raft.visible = state_js_1.G.tip.visible = false; state_js_1.G.cables.forEach(c => c.o.visible = false); state_js_1.G.link.o.visible = false; state_js_1.G.hoops.clear(); Object.assign(sea_js_1.sea.hump, { to: 0, a: 0, w: 34, l: 95 }); state_js_1.G.dim = 0; state_js_1.G.water.u.uMk.value.w = 0; state_js_1.G.logo.o.visible = false; state_js_1.G.city.to = state_js_1.G.city.lit = 0; ui_js_1.ui.show('#sky', 0); ui_js_1.ui.show('#gauge', 1); ui_js_1.ui.meter(0); hold(false); (0, ui_js_1.$)('#end').classList.add('off'); }
+function resetFor() { run++; const P = state_js_1.G.player; P.inf = P.calm = 0; P.tube = null; state_js_1.G.tube.off(); tube_js_1.tb.foam = 1; tube_js_1.tb.kr = 0; state_js_1.G.foam = state_js_1.G.foamTo = 0; state_js_1.G.tcam = 0; P.rail = P.deep = null; state_js_1.G.crest.off(); dive_js_1.DU.uOn.value = 0; tick = null; ui_js_1.ui.abort = true; setTimeout(() => ui_js_1.ui.abort = false, 80); ui_js_1.ui.sayEnd(); (0, ui_js_1.$)('#dSkip').onclick = skipTalk; ui_js_1.ui.hint(''); (0, ui_js_1.$)('#radio').classList.remove('go'); state_js_1.G.tow.off(); state_js_1.G.player.blocks = state_js_1.G.player.blocks.filter(b => !b.raft); Object.assign(state_js_1.G, { cine: null, fadeTo: 0, stand: 0, cheer: 0, hips: 0, think: 0, point: 0, pose: 0, poseY: 0, camD: 0, camH: 0, camO: undefined, lookAt: null, lookK: 0, lookYaw: 0, lookPitch: 0, standYaw: undefined, onLand: null, onTake: null, onFloat: null, onHoop: null, carry: false, slowTo: 1, slow: 1, ampK: 1, raftUp: 0 }); beamAt = mapTo = null; Object.assign(P, { assist: null, arena: null, home: null, launch: null, noTrick: false, stick: false, steerK: 1, cruise: 21, streak: 0, mul: 1, fever: 0 }); state_js_1.G.plug.visible = state_js_1.G.raft.visible = state_js_1.G.tip.visible = false; state_js_1.G.cables.forEach(c => c.o.visible = false); state_js_1.G.link.o.visible = false; state_js_1.G.hoops.clear(); Object.assign(sea_js_1.sea.hump, { to: 0, a: 0, w: 34, l: 95 }); state_js_1.G.dim = 0; state_js_1.G.water.u.uMk.value.w = 0; state_js_1.G.logo.o.visible = false; state_js_1.G.city.to = state_js_1.G.city.lit = 0; ui_js_1.ui.show('#sky', 0); ui_js_1.ui.show('#gauge', 1); ui_js_1.ui.meter(0); hold(false); (0, ui_js_1.$)('#end').classList.add('off'); }
 const LK = ['morning', 'morning', 'gold', 'gold', 'gold'];
 function world(c) { (0, env_js_1.setLook)(LK[c]); state_js_1.G.turb.forEach((t, i) => { t.yaw = 0; const run = i < 3 ? 0 : i == 3 ? c > 2 : i < 9 ? c > 3 : 0; t.on = t.onTo = run ? 1 : 0; t.w = t.wTo = run ? 1.3 : 0; t.gap = 0; if (i == 9) {
     t.fix();
@@ -17333,7 +17508,9 @@ async function ride1() {
     state_js_1.G.mode = 'ride';
     P.cruise = 24;
     P.assist = follow(.7);
-    state_js_1.G.ampK = .95;
+    state_js_1.G.ampK = .62;
+    state_js_1.G.crest.start(2.2);
+    tick = d => state_js_1.G.crest.tick(d, a => { const z = P.p.z - a; return z < map_js_1.MAP.rise + 40 ? null : { x: (0, env_js_1.mix)((0, map_js_1.pathX)(z), P.p.x + (P.ground ? .6 : 1.4) * P.v.x, .75), z, h: env_js_1.PI }; });
     audio_js_1.audio.int = .45;
     state_js_1.G.pod.wait = 2;
     const x = (0, dive_js_1.lane)(map_js_1.MAP.dive.z0);
@@ -17342,9 +17519,12 @@ async function ride1() {
     ui_js_1.ui.goal((ENGLISH?"Ride over the waves":'انطلق فوق الموج'));
     ui_js_1.ui.hint(k.st);
     let sd = 0;
-    await until(d => { sd += Math.abs(input_js_1.inp.steer) * d; return P.p.z < map_js_1.MAP.ride - 75 || sd > 1.1 && P.p.z < map_js_1.MAP.ride - 50; });
+    await until(d => { sd += Math.abs(input_js_1.inp.steer) * d; return P.p.z < START[0] - 75 || sd > 1.1 && P.p.z < START[0] - 50; });
+    ui_js_1.ui.hint(k.up);
+    wait(5).then(() => ui_js_1.ui.hint('')).catch(() => { });
     ui_js_1.ui.radio(N, (ENGLISH?"The storm stopped the turbines. I'll bring back the light.":'أوقفت العاصفة التوربينات. سأعيد النور.'), 3.6);
-    await until(() => P.p.z < map_js_1.MAP.rise);
+    await until(() => P.p.z < map_js_1.MAP.rise && (P.ground || P.p.z < map_js_1.MAP.rise - 60));
+    state_js_1.G.crest.fade();
     ui_js_1.ui.hint('');
     audio_js_1.audio.int = .95;
     await greatWave({ z0: P.p.z, zT: map_js_1.MAP.tube, z2: map_js_1.MAP.dive.z0, x, look: 1, dive: 1, onRun: () => { ui_js_1.ui.goal((ENGLISH?"Ride the big wave":'انطلق فوق الموجة الكبيرة')); }, onIn: () => { audio_js_1.audio.int = .55; wait(1.7).then(() => ui_js_1.ui.hint(k.wl, 4)).catch(() => { }); wait(7).then(() => ui_js_1.ui.radio(F, (ENGLISH?"Wind makes the waves, and it turns the turbines too.":'الريح تصنع الموج، وتدير التوربينات أيضا.'), 4.5)).catch(() => { }); } });
@@ -18128,8 +18308,10 @@ async function free(sky) {
     let n = 0, cur = null, snap, gap = 3, bs = store.get().free || 0;
     const next = () => { cur = DARE[n++ % DARE.length]; snap = { ...D }; P.kinds.clear(); ui_js_1.ui.goal(cur[0], `${ENGLISH?"Reward:":"مكافأة"} ${cur[1].toLocaleString('en-US')} ${ENGLISH?"points":"نقطة"}${bs ? (ENGLISH?". Best score: ":'. أفضل نتيجة: ') + bs.toLocaleString('en-US') : ''}`); };
     ui_js_1.ui.goal((ENGLISH?"Free roam":'تجول حر'));
-    const curl = curls(P.arena);
-    tick = d => { cables(); curl(d); if (cur && cur[2](snap)) {
+    const curl = curls(P.arena), A = P.arena, K0 = state_js_1.G.crest;
+    K0.start(3);
+    const way = a => { const x = Math.sin(P.h), z = Math.cos(P.h), X = P.p.x + x * a, Z = P.p.z + z * a; return tube_js_1.tb.on || Math.hypot(X - A.x, Z - A.z) > A.r - 60 || X > 640 || state_js_1.G.turb.some(t => { const u = (t.x - P.p.x) * x + (t.z - P.p.z) * z, s = -(t.x - P.p.x) * z + (t.z - P.p.z) * x; return u > 30 && u < a + 70 && Math.abs(s) < 16; }) ? null : { x: X, z: Z, h: P.h }; };
+    tick = d => { cables(); curl(d); K0.on = tube_js_1.tb.on ? 0 : 1; K0.tick(d, way); if (cur && cur[2](snap)) {
         P.score += cur[1];
         const c = cur;
         cur = null;
@@ -18147,17 +18329,17 @@ async function free(sky) {
 }
 function curls(A) {
     const P = state_js_1.G.player, q = {};
-    let st = 0, t = 0, gap = 4, n = 0, cool = 0, u = 0;
+    let st = 0, t = 0, gap = 24, n = 0, cool = 0, u = 0;
     D.curl = 0;
     const clear = h => { const x = Math.sin(h), z = Math.cos(h), X = P.p.x + x * 480 - A.x, Z = P.p.z + z * 480 - A.z; if (Math.hypot(X, Z) > A.r || P.p.x + x * 480 > 540 || P.p.x > 560)
         return false; return state_js_1.G.turb.every(T => { const a = T.x - P.p.x, b = T.z - P.p.z, f = a * x + b * z, s = -a * z + b * x; return f < -90 || f > 860 || s > 75 || s < -150; }); };
     const end = r => { state_js_1.G.tube.end(r); st = 3; state_js_1.G.lookAt = null; state_js_1.G.lookK = 0; }, leave = (f, s, y) => { const { F, S } = tube_js_1.tb; P.tube = null; P.ground = false; P.air = 0; P.jet = 0; P.alt = 2; P.peak = P.p.y; P.p.y = Math.max(P.p.y, (0, sea_js_1.height)(P.p.x, P.p.z) + .3); P.v.set(F.x * f + S.x * s, y, F.z * f + S.z * s); P.hold = P.buf = 0; };
     return d => {
-        state_js_1.G.ampK = st == 1 || st == 2 ? .42 : 1;
+        state_js_1.G.ampK = st == 1 || st == 2 ? .42 : .62;
         if (!st) {
             if ((gap -= d) < 0) {
                 gap = .3;
-                if (P.speed > 10 && (P.ground || P.alt < 14) && clear(P.h)) {
+                if (P.speed > 10 && (P.ground || P.alt < 14) && !sea_js_1.SETS.some(s => s.live && !s.done) && clear(P.h)) {
                     const x = Math.sin(P.h), z = Math.cos(P.h);
                     n++;
                     t = cool = 0;
@@ -18260,12 +18442,12 @@ function curls(A) {
             tube_js_1.tb.go(-8 * d, -14 * d);
         else {
             st = 0;
-            gap = 6 + Math.random() * 5;
+            gap = 22 + Math.random() * 8;
         }
     };
 }
 const skyBtn = n => document.querySelectorAll('#sky button').forEach(b => b.classList.toggle('on', b.dataset.s == n));
-const START = [map_js_1.MAP.ride, map_js_1.MAP.dive.z0, map_js_1.MAP.dive.tz + 165, -4060, -6260, -7500, -8900];
+const START = [-1490, map_js_1.MAP.dive.z0, map_js_1.MAP.dive.tz + 165, -4060, -6260, -7500, -8900];
 async function begin(c) {
     const P = state_js_1.G.player;
     (0, ui_js_1.$)('#title').classList.add('gone');
