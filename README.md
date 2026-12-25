@@ -21,7 +21,7 @@ One welcome page for four energy games by Mishkat Interactive Center (مركز �
 
 - **Change game:** touch a name at the bottom, swipe, or use the arrow keys.
 - **Start a game:** press and hold the button until it fills. A click from a keyboard or a screen reader starts it at once.
-- **Sound:** each game's own music and effects play while that game is showing. Browsers keep every page silent until the first touch. The speaker button turns the sound off and remembers the choice.
+- **Sound:** each game has its own music on its page. Solar and wind use the music of their games. Hydrogen and geothermal have livelier music made for this page, and inside those two games the music is as before. Browsers keep every page silent until the first touch. The speaker button turns the sound off and remembers the choice.
 - **Back to the arcade:** the «كل الألعاب» button (All games in English) shows on a game's menus, on pause and at the ending, and hides during play. When the page was opened by double click it is a small square at the top centre that stays visible.
 - **Finished games** get a tick beside their name.
 - **Exhibition screen:** open `index.html#kiosk` from a web address. After 90 seconds without a touch it asks, then clears the last visitor's progress and returns to the start, in Arabic. For an exhibition screen that starts in English, use `index.html?lang=en#kiosk`.
@@ -34,7 +34,7 @@ One welcome page for four energy games by Mishkat Interactive Center (مركز �
 | `games/` | the four games. Each file holds everything it needs: 3D models, pictures, fonts and sound |
 | `js/games.js` | game names, texts and colours in Arabic and English |
 | `js/arcade.js` | the page itself: changing games, transitions, sound, opening and closing a game |
-| `js/reactor.js` | the 3D core inside the rings (uses `js/three.js`) |
+| `js/reactor.js` | the 3D core and the rings that turn around it (uses `js/three.js`) |
 | `js/rings.js` | the Mishkat logo rings |
 | `js/track.js` | sends visits and scores to the Google Sheet. In a game opened by its own address it also adds the way back to the arcade |
 | `css/arcade.css` | the look of the page |

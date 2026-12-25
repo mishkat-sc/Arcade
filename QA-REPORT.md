@@ -1,11 +1,17 @@
-# QA report, Mishkat Arcade V7
+# QA report, Mishkat Arcade V8
 
-Date: 25 December 2026. New in V7: all four games in English, chosen by the language of the welcome page. Arabic stays the default.
+Date: 25 December 2026. New in V8, on the welcome page only: new footage for solar and hydrogen, new music for hydrogen and geothermal, and rings that turn by themselves. The four game files are the same as in V7, byte for byte.
 
 Tested: the folder extracted from the ZIP into a new directory, opened both from a local web server and by double click (`file://`).
 Tool: Google Chrome driven by automatic tests, with real clicks, key presses and touches.
 
 **Result: every automatic test passes. No script errors and no missing files.** Four things could not be tested here and need a person: iPhone and Safari, a real touchscreen, smoothness on real graphics hardware, and how the sound is heard. The exact steps are at the end.
+
+## What was repeated for V8
+
+- **Tested again on the V8 files:** everything in the welcome page and moving tables, the language table on the welcome page and at the start of each game, the new footage on wide and upright screens, and the new music (it starts, changes with the page, stops, and its loop joins without a jump).
+- **Tested again in the games:** all buttons, in English and Arabic, at one size per language for each game, turning the phone, and one full play of each game to its ending (solar and geothermal in English, wind and hydrogen in Arabic).
+- **Not repeated:** the other screen sizes of the games, the second language of each full play, and losing and trying again. These results come from V7, and the game files have not changed since then.
 
 ## What was tested and passed
 
@@ -61,13 +67,14 @@ Button and layout sizes in English: 1280×720, 844×390, 390×844, 667×375, 820
 - All paths are relative. No path to any computer, no test address, no outside font, script or picture.
 - The only outside address is the Google Sheet link in `js/track.js`. Test rows were caught and never sent. The sheet needs no change. It does not record which language a game was played in.
 
-## Problems found and fixed in V7
+## What changed in V8
 
-1. The loading screen of hydrogen and geothermal showed a very large logo, and on a sideways phone the loading line was below the screen. This was in V6 too. Fixed in both languages.
-2. On small phones some English titles and buttons did not fit. They were made to fit.
-3. The two games' menus in English had buttons slightly too low for a finger on small phones. They are now at least 36 px.
+1. Solar page: more fast surfing on the sand, seen from the side, from behind and from the front. The mirror building Maraya stays.
+2. Hydrogen page: the spark racing along the sea cable, the splitting with its glowing blade, then the launch.
+3. Hydrogen and geothermal pages: new, livelier music, made for this page. The music inside the games was not changed.
+4. The rings turn by themselves on all four pages. With the reduced motion setting they turn slowly.
 
-Game rules, stages, scores and the Arabic texts were not changed.
+The wind page keeps its footage and music. Game rules, stages, scores and texts were not changed.
 
 ## Known limits
 
@@ -91,4 +98,4 @@ These could not be tested automatically here.
 4. **Exhibition touchscreen** (10 minutes). Open `index.html#kiosk` from the web address in full screen. Hold the button with one finger: the game should open and no menu of the browser should appear. Play each game with touch only, to the end if possible. In hydrogen, swipe to split the water. In geothermal, draw circles in the generator. Then leave the screen alone for two minutes: it should ask, then return to the start in Arabic.
 5. **Smoothness.** On the real screen, play the curling wave in wind, the last race in solar, and the drilling in geothermal. If the picture stutters, open pause and change Quality («الجودة») to fast in solar or wind.
 6. **Sound by ear.** Listen to all four pages for 40 seconds each: the music should repeat without a click, and the change from one game to the next should be soft.
-7. **Google Sheet.** Open one game and return. A new row should appear in the GAMES sheet, with version V7.
+7. **Google Sheet.** Open one game and return. A new row should appear in the GAMES sheet, with version V8.

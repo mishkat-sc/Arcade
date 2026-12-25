@@ -71,7 +71,7 @@ function makeReactor(canvas, calm) {
   Object.entries(COLORS).forEach(([k, c]) => { const g = new T.Group(), M = new T.MeshStandardMaterial({ color: c, metalness: .35, roughness: .38, emissive: c, emissiveIntensity: .2 });
     ARCS.filter(a => a[4] === k).forEach(([r, w, m, h]) => { const s = new T.Shape(), R = 1.62 + (r - 125) / 292 * .5, W = w / 292 * .5 * .8, a = (m - h) * Math.PI / 180, b = (m + h) * Math.PI / 180; s.absarc(0, 0, R + W, a, b, false); s.absarc(0, 0, R - W, b, a, true);
       const e = new T.ExtrudeGeometry(s, { depth: .05, bevelEnabled: true, bevelSize: .008, bevelThickness: .008, bevelSegments: 2, curveSegments: 90 }); e.translate(0, 0, -.025); g.add(new T.Mesh(e, M)); });
-    RING[k] = { g, M, tilt: 0 }; ringG.add(g); });
+    RING[k] = { g, M, tilt: 0, turn: 0, roll: 0 }; ringG.add(g); });
   scene.add(new T.AmbientLight('#8fa6d0', 1.1)); const lamp = new T.PointLight('#fff', 30, 14, 1.6); scene.add(lamp); const sunL = new T.DirectionalLight('#fff', 1.6); sunL.position.set(2, 4, 5); scene.add(sunL);
   // soft light around the core
   const glowM = new T.ShaderMaterial({ uniforms: { c: { value: new T.Color(GAMES[0].color) }, k: { value: .5 } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform vec3 c;uniform float k;void main(){float r=length(u);float a=pow(max(0.,1.-r),2.6);gl_FragColor=vec4(mix(c,vec3(1.,.96,.88),a*k*.9),a*k);}' });
@@ -116,7 +116,12 @@ function makeReactor(canvas, calm) {
     Object.entries(RING).forEach(([k, r], i) => {
       const on = GAMES[cur].ring === k, s = U.t.value;
       r.tilt += ((on ? 0 : 1) - r.tilt) * Math.min(1, dt * 2.6);
-      r.g.rotation.set(r.tilt * (i % 2 ? 1.12 : -1.16) + Math.sin(s * .3 + i) * .08, r.tilt * [.5, -.42, .2, -.15][i] + yaw * .4 + kick * .09, s * (i % 2 ? -.12 : .1) * (1 + charge * 2) + spin * (1 + i * .22) + charge * 5 * (i % 2 ? 1 : -1));
+      // The rings never stop: the one of this energy rolls around its own middle, the others also tumble around the core like a gyroscope
+      const go = dt * (calm ? .15 : 1) * (1 + charge * 2), way = i % 2 ? -1 : 1;
+      r.roll += go * way * (on ? .55 : .8);
+      r.turn = on ? r.turn * (1 - Math.min(1, dt * 2.6)) : (r.turn + go * way * (.5 + i * .07) + Math.PI) % (Math.PI * 2) - Math.PI;
+      if (r.turn < -Math.PI) r.turn += Math.PI * 2;
+      r.g.rotation.set(r.tilt * (i % 2 ? 1.12 : -1.16) + r.turn + Math.sin(s * .5 + i) * (on ? .16 : .08), r.tilt * [.5, -.42, .2, -.15][i] + Math.cos(s * .42 + i) * (on ? .2 : .1) + yaw * .4 + kick * .09, r.roll + spin * (1 + i * .22) + charge * 5 * way);
       r.M.emissiveIntensity += ((on ? .85 + charge : .1) - r.M.emissiveIntensity) * .08;
     });
     ringG.scale.setScalar(core.scale.x * (1 - ch * .3)); lamp.color.lerp(col.set(color), .06); lamp.intensity = 26 + charge * 90;
