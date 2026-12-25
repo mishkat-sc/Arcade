@@ -33,11 +33,12 @@ The addresses will be (put your GitHub user name in place of `USER`; the capital
 - Hydrogen: `https://USER.github.io/Mishkat_Arcade/games/hydrogen.html`
 - Geothermal: `https://USER.github.io/Mishkat_Arcade/games/geothermal.html`
 - Exhibition screen: `https://USER.github.io/Mishkat_Arcade/index.html#kiosk`
+- In English: `https://USER.github.io/Mishkat_Arcade/?lang=en`, and the same `?lang=en` at the end of a game's own address
 
 ## 4. Check it
 
 1. Open the arcade address on a computer and on a phone.
-2. Start each game once and come back.
+2. Start each game once and come back. Then change the page to English and open one game again: it should be in English.
 3. Look at the GAMES sheet: a new visit and one row for each game should appear.
 
 After any later change, wait two minutes and reload. If an old version still shows, reload with Ctrl+F5, or open the page in a private window.

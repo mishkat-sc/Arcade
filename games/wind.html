@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script>/* language: Arabic, or English with ?lang=en */var ENGLISH=new URLSearchParams(location.search).get("lang")==="en";ENGLISH&&(document.documentElement.lang="en",document.documentElement.dir="ltr",document.documentElement.classList.add("en"),addEventListener("DOMContentLoaded",()=>{document.title="Wind Energy"}))</script>
 <title>طاقة الرياح</title>
 <meta name="claude:search" content="Arabic 3D browser game about wind energy. A lone sea engineer rides a flying surfboard over big rolling ocean waves in a bright morning, at golden sunset and in a stormy night. Ride inside a curling giant wave, dive to a coral reef to plug in a sea cable, burst out of the water into a giant jump, connect the wind turbines, repair a blade in the storm and light up a floating city. Mishkat identity.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
@@ -148,6 +148,13 @@ html,body{touch-action:none}button{touch-action:manipulation}#touch button{touch
 @media(max-height:480px){#game.touch:has(#sky:not(.off)) #mark{top:calc(128px + var(--t))}}
 @media(max-width:760px) and (min-height:481px){#end{gap:12px}#end dl>div:nth-child(n+4){display:none}#end h2{font-size:34px}#end .stars svg{width:40px;height:40px}}
 @media(max-width:760px) and (max-height:740px) and (min-height:481px){#end{gap:9px}#end h2{font-size:30px}#end .stars svg{width:30px;height:30px}}
+
+/* English: reads left to right. The menus stay on the right, where the scenes leave room for them */
+.en #score,.en #streak{direction:ltr}.en #goal{justify-items:end;text-align:right}.en #goal.pop{justify-items:center;text-align:center}
+.en #meter i::after{transform-origin:left}.en #radio{text-align:right}.en #radio span,.en #title p,.en #goal *{text-wrap:balance}
+@media(min-width:761px),(max-height:480px){.en #title{padding-left:54vw}.en #end{padding-left:max(48vw,calc(94vw - 640px))}}
+@media(max-height:480px){.en #end{padding-left:max(50vw,calc(94vw - 640px));padding-right:16px}}
+@media(max-width:760px) and (max-height:480px){.en #end>*,.en #end ol{max-width:47.5vw}.en #end dl{gap:4px 16px}.en #end .btns{gap:10px}.en #end .btns button{padding-inline:22px}.en #title h1{font-size:42px;white-space:nowrap}.en #title #bStart{white-space:nowrap;padding-inline:20px;font-size:18px}}
 </style>
 </head>
 <body><script src="../js/track.js" data-game="wind"></script>
@@ -191,6 +198,7 @@ html,body{touch-action:none}button{touch-action:manipulation}#touch button{touch
   <div id="end" class="off"></div>
   <div id="lost" hidden><h2>توقفت الرسوم</h2><p>أعاد الجهاز تشغيل بطاقة الرسوم. اضغط الزر لتعود اللعبة، وستجد تقدمك محفوظا.</p><button class="main">أعد تشغيل اللعبة</button></div>
 </div>
+<script>if(ENGLISH){const T={"لعبة طاقة الرياح":"Wind Energy game","مركز مشكاة التفاعلي":"Mishkat Interactive Center","إيقاف مؤقت":"Pause","نقطة":"points","كم/س":"km/h","طاقة النفاثات":"Jet energy","سلسلة الموج":"wave streak","صباح مشرق":"Bright morning","غروب الشمس":"Sunset","عاصفة ليلية":"Night storm","حركة":"Trick","نفاث":"Jet","اقفز":"Jump","التالي":"Next","تخطي المشهد":"Skip scene","طاقة الرياح":"Wind Energy","الرياح ما زالت تهب، لكن العاصفة أوقفت التوربينات. أصلحها، وحول الهواء إلى طاقة!":"The wind is still blowing, but the storm stopped the turbines. Repair them and turn the air into energy!","جار التحميل":"Loading","أكمل من حيث توقفت":"Continue","تجول حر":"Free roam","استراحة":"Paused","تابع اللعب":"Resume","أعد هذه المرحلة":"Restart this stage","الصوت: يعمل":"Sound: on","الجودة: تلقائية":"Quality: auto","المراحل":"Stages","توقفت الرسوم":"The graphics stopped","أعاد الجهاز تشغيل بطاقة الرسوم. اضغط الزر لتعود اللعبة، وستجد تقدمك محفوظا.":"Your device restarted its graphics card. Press the button to bring the game back. Your progress is saved.","أعد تشغيل اللعبة":"Restart the game"},w=document.createTreeWalker(document.body,4);for(let n;n=w.nextNode();){const k=n.data.trim();if(T[k])n.data=n.data.replace(k,()=>T[k])}document.querySelectorAll("[alt],[aria-label]").forEach(e=>["alt","aria-label"].forEach(a=>{const v=T[e.getAttribute(a)];v&&e.setAttribute(a,v)}))}</script>
 <script>(()=>{const D={"js/main.js":function(exports,require){"use strict";
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
@@ -279,7 +287,7 @@ addEventListener('resize', size);
     } }).observe(g);
 }
 (0, ui_js_1.$)('#view').addEventListener('webglcontextlost', e => { e.preventDefault(); state_js_1.G.lost = 1; state_js_1.G.paused = ui_js_1.ui.hold = true; const b = (0, ui_js_1.$)('#lost'); b.hidden = false; b.querySelector('button').onclick = () => location.reload(); });
-const setLoad = p => { (0, ui_js_1.$)('#bStart').textContent = `جار التحميل ${Math.round(p * 100)}%`; }, nx = () => new Promise(r => setTimeout(r));
+const setLoad = p => { (0, ui_js_1.$)('#bStart').textContent = `${ENGLISH?"Loading":"جار التحميل"} ${Math.round(p * 100)}%`; }, nx = () => new Promise(r => setTimeout(r));
 async function boot() {
     if (document.fonts)
         document.fonts.load('700 20px HNA').catch(() => { });
@@ -372,7 +380,7 @@ async function boot() {
     vis.forEach(o => o.visible = false);
     setLoad(1);
     (0, ui_js_1.$)('#bStart').disabled = false;
-    (0, ui_js_1.$)('#bStart').textContent = 'ابدأ المغامرة';
+    (0, ui_js_1.$)('#bStart').textContent = (ENGLISH?"Start the adventure":'ابدأ المغامرة');
     window.__ready = 1;
     last = performance.now();
     if (!qp.test)
@@ -420,11 +428,11 @@ function wire() {
         land: (vn, q, air, long) => { const a = (0, env_js_1.clamp)(vn / 20); buzz(12 + a * 28); (0, audio_js_1.play)('land', a); state_js_1.G.fx.burst(P.p, 20 + a * 70, 4 + a * 10, 1 + a * .5); state_js_1.G.shake = Math.max(state_js_1.G.shake, a * .2); state_js_1.G.squash = .12 + a * .2; if (q) {
             state_js_1.G.fovK = 5 + q * 2;
             (0, audio_js_1.play)('good', Math.min(8, P.streak));
-            ui_js_1.ui.stamp(q == 2 ? 'هبوط مثالي!' : 'هبوط ناعم', P.streak > 1 ? `سلسلة ${P.streak}` : '');
+            ui_js_1.ui.stamp(q == 2 ? (ENGLISH?"Perfect landing!":'هبوط مثالي!') : (ENGLISH?"Smooth landing":'هبوط ناعم'), P.streak > 1 ? `${ENGLISH?"Streak":"سلسلة"} ${P.streak}` : '');
             state_js_1.G.fx.sparks(tp.copy(P.p).setY(P.p.y + .5), 16 + q * 14, 7, q == 2 ? ORG : BLU, 3, .16);
         } state_js_1.G.onLand && state_js_1.G.onLand(vn, q, air, long); },
-        trick: (n, p, m) => { buzz(14); (0, audio_js_1.play)('trick', Math.min(4, m | 0)); ui_js_1.ui.stamp(n, `${p.toLocaleString('en-US')} نقطة`); state_js_1.G.fx.sparks(tp.copy(P.p).setY(P.p.y + 1.4), 26, 7, m % 2 >= 1 ? ORG : BLU, 3, .16); state_js_1.G.fovK = 4; },
-        fall: () => { (0, audio_js_1.play)('splash'); state_js_1.G.shake = .5; state_js_1.G.fx.burst(P.p, 150, 13, 1.8); ui_js_1.ui.stamp('سقطت في الماء', 'لا بأس، اللوح يعيدك'); },
+        trick: (n, p, m) => { buzz(14); (0, audio_js_1.play)('trick', Math.min(4, m | 0)); ui_js_1.ui.stamp(n, `${p.toLocaleString('en-US')} ${ENGLISH?"points":"نقطة"}`); state_js_1.G.fx.sparks(tp.copy(P.p).setY(P.p.y + 1.4), 26, 7, m % 2 >= 1 ? ORG : BLU, 3, .16); state_js_1.G.fovK = 4; },
+        fall: () => { (0, audio_js_1.play)('splash'); state_js_1.G.shake = .5; state_js_1.G.fx.burst(P.p, 150, 13, 1.8); ui_js_1.ui.stamp((ENGLISH?"You fell in the water":'سقطت في الماء'), (ENGLISH?"No problem, the board brings you back":'لا بأس، اللوح يعيدك')); },
         up: () => { (0, audio_js_1.play)('jump'); state_js_1.G.fx.burst(P.p, 60, 8, 1.3); },
         bump: s => { if (s > 7) {
             (0, audio_js_1.play)('land', .6);
@@ -798,7 +806,7 @@ window.__G = state_js_1.G;
 window.__inp = input_js_1.inp;
 window.__sea = sea_js_1.sea;
 window.__h = sea_js_1.height;
-boot().catch(e => { console.error(e); (0, ui_js_1.$)('#bStart').textContent = 'تعذر تشغيل اللعبة على هذا المتصفح'; (0, ui_js_1.$)('#title p').textContent = 'تحتاج اللعبة إلى متصفح حديث يدعم WebGL2. جرب Chrome أو Safari أو Edge بآخر إصدار.'; });
+boot().catch(e => { console.error(e); (0, ui_js_1.$)('#bStart').textContent = (ENGLISH?"The game cannot run in this browser":'تعذر تشغيل اللعبة على هذا المتصفح'); (0, ui_js_1.$)('#title p').textContent = (ENGLISH?"The game needs a recent browser with WebGL2. Try the latest Chrome, Safari or Edge.":'تحتاج اللعبة إلى متصفح حديث يدعم WebGL2. جرب Chrome أو Safari أو Edge بآخر إصدار.'); });
 
 },
 "vendor/three.js":function(exports,require){"use strict";
@@ -14642,13 +14650,13 @@ const state_js_1 = require("js/state.js");
 const n = (0, env_js_1.V)(), f = (0, env_js_1.V)(), r = (0, env_js_1.V)(), t1 = (0, env_js_1.V)(), q1 = new T.Quaternion, m4 = new T.Matrix4, UP = (0, env_js_1.V)(0, 1, 0), W = {};
 const CH = .4;
 exports.TR = {
-    spin: { n: 'دورة كاملة', d: .62, p: 100, e: .10, t: [0, 1, 0] },
-    grab: { n: 'مسكة اللوح', d: .60, p: 120, e: .10, m: 'grab', tilt: 1 },
-    front: { n: 'شقلبة أمامية', d: .72, p: 160, e: .13, t: [1, 0, 0] },
-    back: { n: 'شقلبة خلفية', d: .72, p: 160, e: .13, t: [-1, 0, 0] },
-    barrel: { n: 'البرميل', d: .80, p: 220, e: .16, t: [0, 0, 1], m: 'fly' },
-    storm: { n: 'دوامة الريح', d: 1.0, p: 380, e: .22, t: [0, 1, 1], m: 'grab' },
-    glide: { n: 'التحليق الطويل', p: 150, e: .12 }
+    spin: { n: (ENGLISH?"Full spin":'دورة كاملة'), d: .62, p: 100, e: .10, t: [0, 1, 0] },
+    grab: { n: (ENGLISH?"Board grab":'مسكة اللوح'), d: .60, p: 120, e: .10, m: 'grab', tilt: 1 },
+    front: { n: (ENGLISH?"Front flip":'شقلبة أمامية'), d: .72, p: 160, e: .13, t: [1, 0, 0] },
+    back: { n: (ENGLISH?"Back flip":'شقلبة خلفية'), d: .72, p: 160, e: .13, t: [-1, 0, 0] },
+    barrel: { n: (ENGLISH?"Barrel":'البرميل'), d: .80, p: 220, e: .16, t: [0, 0, 1], m: 'fly' },
+    storm: { n: (ENGLISH?"Wind vortex":'دوامة الريح'), d: 1.0, p: 380, e: .22, t: [0, 1, 1], m: 'grab' },
+    glide: { n: (ENGLISH?"Long glide":'التحليق الطويل'), p: 150, e: .12 }
 };
 const E = t => t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
 class Player {
@@ -16370,7 +16378,7 @@ exports.ui = { touch: false,
     show(id, on) { (0, exports.$)(id).classList.toggle('off', !on); },
     goal(t, s = '') { const g = (0, exports.$)('#goal'), same = (0, exports.$)('#goalT').textContent == t, r = () => { g.classList.remove('pop'); root().classList.remove('popping'); }; this.sub(s); if (same)
         return; clearTimeout(this._g); (0, exports.$)('#goalT').textContent = t; r(); if (!t)
-        return; const W = innerWidth, H = innerHeight, up = W <= 760 && H > 480; g.style.transition = 'none'; const b = (0, exports.$)('#goalT').getBoundingClientRect(), k = Math.min(up ? 1.7 : 1.9, (W - 36) / Math.max(1, b.width)); g.style.setProperty('--k', k.toFixed(3)); g.style.setProperty('--dx', (W / 2 + b.width * k / 2 - b.right).toFixed(0) + 'px'); g.style.setProperty('--dy', (H * (up ? .22 : H <= 480 ? .17 : .13) - b.top).toFixed(0) + 'px'); g.classList.add('pop'); root().classList.add('popping'); void g.offsetWidth; g.style.transition = ''; this._g = setTimeout(r, 1500); }, sub(s) { if (this._s !== s) {
+        return; const W = innerWidth, H = innerHeight, up = W <= 760 && H > 480; g.style.transition = 'none'; const b = (0, exports.$)('#goalT').getBoundingClientRect(), k = Math.min(up ? 1.7 : 1.9, (W - (ENGLISH ? 170 : 36)) / Math.max(1, b.width)); g.style.setProperty('--k', k.toFixed(3)); g.style.setProperty('--dx', (W / 2 + b.width * k / 2 - b.right).toFixed(0) + 'px'); g.style.setProperty('--dy', (H * (up ? .22 : H <= 480 ? .17 : .13) - b.top).toFixed(0) + 'px'); g.classList.add('pop'); root().classList.add('popping'); void g.offsetWidth; g.style.transition = ''; this._g = setTimeout(r, 1500); }, sub(s) { if (this._s !== s) {
         this._s = s;
         (0, exports.$)('#goalS').textContent = s;
     } },
@@ -16403,7 +16411,7 @@ exports.ui = { touch: false,
     } this._sp.style.strokeDashoffset = (1 - Math.min(1, kmh / top)).toFixed(3); const k = Math.round(kmh); if (k !== this._k) {
         this._k = k;
         (0, exports.$)('#spd').textContent = k;
-    } (0, exports.$)('#gauge').classList.toggle('full', e > .5); const L = inf ? (exports.ui.touch ? 'نفاث بلا حدود' : 'Shift نفاث بلا حدود') : e > .5 && !boost ? (exports.ui.touch ? 'اضغط نفاث' : 'Shift للنفاثات') : 'طاقة النفاثات'; if (L !== this._l) {
+    } (0, exports.$)('#gauge').classList.toggle('full', e > .5); const L = inf ? (exports.ui.touch ? (ENGLISH?"Unlimited jets":'نفاث بلا حدود') : (ENGLISH?"Shift: unlimited jets":'Shift نفاث بلا حدود')) : e > .5 && !boost ? (exports.ui.touch ? (ENGLISH?"Press Jet":'اضغط نفاث') : (ENGLISH?"Shift for jets":'Shift للنفاثات')) : (ENGLISH?"Jet energy":'طاقة النفاثات'); if (L !== this._l) {
         this._l = L;
         (0, exports.$)('#gLab').textContent = L;
     } },
@@ -17079,7 +17087,7 @@ const input_js_1 = require("js/input.js");
 const audio_js_1 = require("js/audio.js");
 const v = (0, env_js_1.V)(), w = (0, env_js_1.V)(), a0 = (0, env_js_1.V)();
 let run = 0, tick = null, beamAt = null, mapTo = null, D = {}, T0 = 0;
-const CH = ['الموجة الكبيرة', 'الغوص إلى الكابل', 'أعلى قفزة', 'صل التوربينات', 'إصلاح العاصفة'], N = 'ملاحظة', F = 'فكرة', X = 'تجربة', Y = 'نتيجة', chs = {};
+const CH = [(ENGLISH?"The big wave":'الموجة الكبيرة'), (ENGLISH?"Dive to the cable":'الغوص إلى الكابل'), (ENGLISH?"The highest jump":'أعلى قفزة'), (ENGLISH?"Connect the turbines":'صل التوربينات'), (ENGLISH?"Storm repair":'إصلاح العاصفة')], N = (ENGLISH?"Observation":'ملاحظة'), F = (ENGLISH?"Idea":'فكرة'), X = (ENGLISH?"Experiment":'تجربة'), Y = (ENGLISH?"Result":'نتيجة'), chs = {};
 const store = { get() { try {
         return JSON.parse(localStorage.getItem('mishkat-wavewind') || '{}');
     }
@@ -17116,7 +17124,7 @@ function hold(on) { const P = state_js_1.G.player; P.frozen = on; input_js_1.inp
     P.press = 0;
     P.crouch = 0;
 } }
-const K = () => ui_js_1.ui.touch ? { st: 'حرك العصا لتوجه اللوح', bo: 'اضغط <b>نفاث</b>', tr: 'اضغط <b>حركة</b> مرة بعد مرة!', pr: 'اضغط مطولا على <b>اقفز</b> وأنت تنزل الموجة لتسرع', wl: 'العصا يسارا تصعد بك جدار الماء', dv: 'العصا توجهك في كل الاتجاهات' } : { st: `وجه اللوح بالسهمين ${(0, ui_js_1.key)('R')}${(0, ui_js_1.key)('L')}`, bo: `اضغط ${(0, ui_js_1.key)('Shift')} للنفاثات`, tr: `اضغط ${(0, ui_js_1.key)('E')} مرة بعد مرة!`, pr: `اضغط مطولا على ${(0, ui_js_1.key)('المسافة')} وأنت تنزل الموجة لتسرع`, wl: `${(0, ui_js_1.key)('L')} يصعد بك جدار الماء`, dv: `الأسهم توجهك ${(0, ui_js_1.key)('U')}${(0, ui_js_1.key)('D')}${(0, ui_js_1.key)('R')}${(0, ui_js_1.key)('L')}` };
+const K = () => ui_js_1.ui.touch ? { st: (ENGLISH?"Move the stick to steer the board":'حرك العصا لتوجه اللوح'), bo: (ENGLISH?"Press <b>Jet</b>":'اضغط <b>نفاث</b>'), tr: (ENGLISH?"Press <b>Trick</b> again and again!":'اضغط <b>حركة</b> مرة بعد مرة!'), pr: (ENGLISH?"Hold <b>Jump</b> as you ride down the wave to go faster":'اضغط مطولا على <b>اقفز</b> وأنت تنزل الموجة لتسرع'), wl: (ENGLISH?"Stick left takes you up the wall of water":'العصا يسارا تصعد بك جدار الماء'), dv: (ENGLISH?"The stick steers you in every direction":'العصا توجهك في كل الاتجاهات') } : { st: `${ENGLISH?"Steer the board with":"وجه اللوح بالسهمين"} ${ENGLISH ? (0, ui_js_1.key)('L') + (0, ui_js_1.key)('R') : (0, ui_js_1.key)('R') + (0, ui_js_1.key)('L')}`, bo: `${ENGLISH?"Press":"اضغط"} ${(0, ui_js_1.key)('Shift')} ${ENGLISH?"for jets":"للنفاثات"}`, tr: `${ENGLISH?"Press":"اضغط"} ${(0, ui_js_1.key)('E')} ${ENGLISH?"again and again!":"مرة بعد مرة!"}`, pr: `${ENGLISH?"Hold":"اضغط مطولا على"} ${(0, ui_js_1.key)((ENGLISH?"Space":'المسافة'))} ${ENGLISH?"as you ride down the wave to go faster":"وأنت تنزل الموجة لتسرع"}`, wl: `${(0, ui_js_1.key)('L')} ${ENGLISH?"takes you up the wall of water":"يصعد بك جدار الماء"}`, dv: `${ENGLISH?"The arrows steer you":"الأسهم توجهك"} ${(0, ui_js_1.key)('U')}${(0, ui_js_1.key)('D')}${ENGLISH ? (0, ui_js_1.key)('L') + (0, ui_js_1.key)('R') : (0, ui_js_1.key)('R') + (0, ui_js_1.key)('L')}` };
 const RIDE = ['ride', 'dive', 'jump', 'line', 'storm', 'home', 'free'];
 function common(d) {
     const P = state_js_1.G.player, on = RIDE.includes(state_js_1.G.mode) && !state_js_1.G.cine && !P.frozen;
@@ -17160,7 +17168,7 @@ function common(d) {
         const hy = (-sy * .5 + .5) * innerHeight;
         wy.style.opacity = ds < 40 || (innerWidth < 760 && (0, ui_js_1.$)('#hint').classList.contains('go') && Math.abs(hy - innerHeight * .31) < 64) || (innerHeight < 480 && hy < 125 && Math.abs(sx) < .5 && (0, ui_js_1.$)('#hint').classList.contains('go')) ? 0 : 1;
         wy.style.transform = `translate(${(sx * .5 + .5) * innerWidth}px,${(-sy * .5 + .5) * innerHeight}px) translate(-50%,-50%)`;
-        wy.lastElementChild.textContent = `${Math.round(ds)} م`;
+        wy.lastElementChild.textContent = `${Math.round(ds)} ${ENGLISH?"m":"م"}`;
         wy.firstElementChild.style.transform = Math.abs(ex) >= m - .01 ? `rotate(${ex > 0 ? 90 : -90}deg)` : 'rotate(180deg)';
     }
     else
@@ -17279,9 +17287,9 @@ function drawMap(d, to) {
 state_js_1.G.cb = { float(f) { const P = state_js_1.G.player; D.fl = (D.fl || 0) + 1; P.score += Math.round(20 * P.mul); P.addEnergy(.045); (0, audio_js_1.play)('orb'); state_js_1.G.fx.sparks(v.set(f.x, f.y + 4.6, f.z), 10, 5, [1, .55, .12], 1, .15); state_js_1.G.onFloat && state_js_1.G.onFloat(f); }, hoop(r) { const P = state_js_1.G.player; P.score += Math.round(150 * P.mul); P.addEnergy(.16); const s = P.speed; if (s < 50 && !P.home) {
         P.v.x *= 1 + 6 / s;
         P.v.z *= 1 + 6 / s;
-    } state_js_1.G.fovK = 9; (0, audio_js_1.play)('ring'); ui_js_1.ui.stamp('حلقة الضوء', `${Math.round(150 * P.mul)} نقطة`); D.hoop = (D.hoop || 0) + 1; state_js_1.G.fx.sparks(v.set(r.x, r.y, r.z), 50, 10, [.1, .6, 1.3], 0, .22); state_js_1.G.onHoop && state_js_1.G.onHoop(r); } };
+    } state_js_1.G.fovK = 9; (0, audio_js_1.play)('ring'); ui_js_1.ui.stamp((ENGLISH?"Ring of light":'حلقة الضوء'), `${Math.round(150 * P.mul)} ${ENGLISH?"points":"نقطة"}`); D.hoop = (D.hoop || 0) + 1; state_js_1.G.fx.sparks(v.set(r.x, r.y, r.z), 50, 10, [.1, .6, 1.3], 0, .22); state_js_1.G.onHoop && state_js_1.G.onHoop(r); } };
 state_js_1.G.onGust = () => { (0, audio_js_1.play)('gust'); D.gust = (D.gust || 0) + 1; if (D.gust == 1)
-    ui_js_1.ui.radio(N, 'تيار الريح يحمل جناحي اللوح إلى أعلى!', 4); };
+    ui_js_1.ui.radio(N, (ENGLISH?"The wind lifts the board's wings up!":'تيار الريح يحمل جناحي اللوح إلى أعلى!'), 4); };
 const follow = (k = .8, off = 0) => p => ({ h: Math.atan2((0, map_js_1.pathX)(p.z - 85) + off - p.x, -85), k }), goto = (x, z, k = 1.1) => p => ({ h: Math.atan2(x - p.x, z - p.z), k });
 function resetFor() { run++; const P = state_js_1.G.player; P.inf = P.calm = 0; P.tube = null; state_js_1.G.tube.off(); tube_js_1.tb.foam = 1; tube_js_1.tb.kr = 0; state_js_1.G.foam = state_js_1.G.foamTo = 0; state_js_1.G.tcam = 0; P.rail = P.deep = null; dive_js_1.DU.uOn.value = 0; tick = null; ui_js_1.ui.abort = true; setTimeout(() => ui_js_1.ui.abort = false, 80); ui_js_1.ui.sayEnd(); (0, ui_js_1.$)('#dSkip').onclick = skipTalk; ui_js_1.ui.hint(''); (0, ui_js_1.$)('#radio').classList.remove('go'); state_js_1.G.tow.off(); state_js_1.G.player.blocks = state_js_1.G.player.blocks.filter(b => !b.raft); Object.assign(state_js_1.G, { cine: null, fadeTo: 0, stand: 0, cheer: 0, hips: 0, think: 0, point: 0, pose: 0, poseY: 0, camD: 0, camH: 0, camO: undefined, lookAt: null, lookK: 0, lookYaw: 0, lookPitch: 0, standYaw: undefined, onLand: null, onTake: null, onFloat: null, onHoop: null, carry: false, slowTo: 1, slow: 1, ampK: 1, raftUp: 0 }); beamAt = mapTo = null; Object.assign(P, { assist: null, arena: null, home: null, launch: null, noTrick: false, stick: false, steerK: 1, cruise: 21, streak: 0, mul: 1, fever: 0 }); state_js_1.G.plug.visible = state_js_1.G.raft.visible = state_js_1.G.tip.visible = false; state_js_1.G.cables.forEach(c => c.o.visible = false); state_js_1.G.link.o.visible = false; state_js_1.G.hoops.clear(); Object.assign(sea_js_1.sea.hump, { to: 0, a: 0, w: 34, l: 95 }); state_js_1.G.dim = 0; state_js_1.G.water.u.uMk.value.w = 0; state_js_1.G.logo.o.visible = false; state_js_1.G.city.to = state_js_1.G.city.lit = 0; ui_js_1.ui.show('#sky', 0); ui_js_1.ui.show('#gauge', 1); ui_js_1.ui.meter(0); hold(false); (0, ui_js_1.$)('#end').classList.add('off'); }
 const LK = ['morning', 'morning', 'gold', 'gold', 'gold'];
@@ -17331,15 +17339,15 @@ async function ride1() {
     const x = (0, dive_js_1.lane)(map_js_1.MAP.dive.z0);
     mapTo = [x, map_js_1.MAP.dive.z0];
     await wait(.35);
-    ui_js_1.ui.goal('انطلق فوق الموج');
+    ui_js_1.ui.goal((ENGLISH?"Ride over the waves":'انطلق فوق الموج'));
     ui_js_1.ui.hint(k.st);
     let sd = 0;
     await until(d => { sd += Math.abs(input_js_1.inp.steer) * d; return P.p.z < map_js_1.MAP.ride - 75 || sd > 1.1 && P.p.z < map_js_1.MAP.ride - 50; });
-    ui_js_1.ui.radio(N, 'أوقفت العاصفة التوربينات. سأعيد النور.', 3.6);
+    ui_js_1.ui.radio(N, (ENGLISH?"The storm stopped the turbines. I'll bring back the light.":'أوقفت العاصفة التوربينات. سأعيد النور.'), 3.6);
     await until(() => P.p.z < map_js_1.MAP.rise);
     ui_js_1.ui.hint('');
     audio_js_1.audio.int = .95;
-    await greatWave({ z0: P.p.z, zT: map_js_1.MAP.tube, z2: map_js_1.MAP.dive.z0, x, look: 1, dive: 1, onRun: () => { ui_js_1.ui.goal('انطلق فوق الموجة الكبيرة'); }, onIn: () => { audio_js_1.audio.int = .55; wait(1.7).then(() => ui_js_1.ui.hint(k.wl, 4)).catch(() => { }); wait(7).then(() => ui_js_1.ui.radio(F, 'الريح تصنع الموج، وتدير التوربينات أيضا.', 4.5)).catch(() => { }); } });
+    await greatWave({ z0: P.p.z, zT: map_js_1.MAP.tube, z2: map_js_1.MAP.dive.z0, x, look: 1, dive: 1, onRun: () => { ui_js_1.ui.goal((ENGLISH?"Ride the big wave":'انطلق فوق الموجة الكبيرة')); }, onIn: () => { audio_js_1.audio.int = .55; wait(1.7).then(() => ui_js_1.ui.hint(k.wl, 4)).catch(() => { }); wait(7).then(() => ui_js_1.ui.radio(F, (ENGLISH?"Wind makes the waves, and it turns the turbines too.":'الريح تصنع الموج، وتدير التوربينات أيضا.'), 4.5)).catch(() => { }); } });
 }
 async function dive() {
     const P = state_js_1.G.player, D3 = state_js_1.G.deep, M = map_js_1.MAP.dive, k = K();
@@ -17385,15 +17393,15 @@ async function dive() {
     } if (ph == 2)
         dive_js_1.DU.uHead.value -= (P.p.z < dive_js_1.DU.uHead.value + 26 ? 33 : 27.5) * d; };
     await wait(.7);
-    ui_js_1.ui.goal('اتبع الكابل');
+    ui_js_1.ui.goal((ENGLISH?"Follow the cable":'اتبع الكابل'));
     mapTo = [e0.x, e0.z];
     await wait(1.7);
     ui_js_1.ui.hint(k.dv, 3.4);
     await wait(4);
-    ui_js_1.ui.radio(N, 'الكابل مفصول. لذلك لا تعمل التوربينات.', 4);
+    ui_js_1.ui.radio(N, (ENGLISH?"The cable is unplugged. That's why the turbines don't work.":'الكابل مفصول. لذلك لا تعمل التوربينات.'), 4);
     const go = (e, near) => P => ({ x: e.x, y: e.y - 1.2, z: e.z, k: (0, env_js_1.sst)(near, near * .45, P.p.z - e.z), hard: P.p.z - e.z < near * .45 });
     await until(() => P.p.z < M.gap + 85);
-    ui_js_1.ui.goal('التقط الكابل');
+    ui_js_1.ui.goal((ENGLISH?"Grab the cable":'التقط الكابل'));
     beamAt = [e0.x, e0.z, e0.y + 4];
     q.want = go(e0, 80);
     await until(() => P.p.z < M.gap + 2);
@@ -17404,10 +17412,10 @@ async function dive() {
     (0, audio_js_1.play)('lock');
     state_js_1.G.fovK = 6;
     D3.burst(e0, 60, 9, .14);
-    ui_js_1.ui.stamp('الكابل معك!', '500 نقطة');
+    ui_js_1.ui.stamp((ENGLISH?"You have the cable!":'الكابل معك!'), (ENGLISH?"500 points":'500 نقطة'));
     P.score += 500;
     await wait(.55);
-    ui_js_1.ui.goal('صل الكابل');
+    ui_js_1.ui.goal((ENGLISH?"Connect the cable":'صل الكابل'));
     beamAt = [e1.x, e1.z, e1.y + 4];
     mapTo = [e1.x, e1.z];
     q.want = go(e1, 75);
@@ -17427,7 +17435,7 @@ async function dive() {
     state_js_1.G.flash = .16;
     state_js_1.G.shake = .5;
     D3.burst(e1, 150, 15, .2);
-    ui_js_1.ui.stamp('عاد الاتصال!', '1,000 نقطة');
+    ui_js_1.ui.stamp((ENGLISH?"Connected again!":'عاد الاتصال!'), (ENGLISH?"1,000 points":'1,000 نقطة'));
     P.score += 1000;
     P.energy = 1;
     q.want = next;
@@ -17439,16 +17447,16 @@ async function dive() {
     state_js_1.G.slowTo = 1;
     mapTo = [state_js_1.G.turb[3].x, state_js_1.G.turb[3].z];
     await wait(.5);
-    ui_js_1.ui.goal('اسبق الضوء');
+    ui_js_1.ui.goal((ENGLISH?"Outrun the light":'اسبق الضوء'));
     ui_js_1.ui.hint(k.bo, 2.5);
     await wait(1.5);
-    ui_js_1.ui.radio(Y, 'كابلات قاع البحر تنقل كهرباء التوربينات إلى المدينة.', 4);
+    ui_js_1.ui.radio(Y, (ENGLISH?"Cables on the seabed carry the turbines' electricity to the city.":'كابلات قاع البحر تنقل كهرباء التوربينات إلى المدينة.'), 4);
     await until(() => P.p.z < M.tz + 165);
     ui_js_1.ui.hint('');
     if (P.p.z < dive_js_1.DU.uHead.value) {
         P.score += 700;
         (0, audio_js_1.play)('good', 6);
-        ui_js_1.ui.stamp('سبقت الضوء!', '700 نقطة');
+        ui_js_1.ui.stamp((ENGLISH?"You outran the light!":'سبقت الضوء!'), (ENGLISH?"700 points":'700 نقطة'));
     }
 }
 async function burst() {
@@ -17475,7 +17483,7 @@ async function burst() {
     tick = d => { cables(); dive_js_1.DU.uHead.value -= 60 * d; state_js_1.G.fovK = Math.max(state_js_1.G.fovK || 0, 5); state_js_1.G.shake = Math.max(state_js_1.G.shake, .16); };
     (0, audio_js_1.play)('gust');
     (0, audio_js_1.play)('wave');
-    ui_js_1.ui.goal('انطلق إلى الأعلى');
+    ui_js_1.ui.goal((ENGLISH?"Launch upward":'انطلق إلى الأعلى'));
     ui_js_1.ui.hint(k.bo);
     let bo = 0;
     await until(() => { if (P.boosting)
@@ -17528,12 +17536,12 @@ async function burst() {
     state_js_1.G.camH = 1;
     state_js_1.G.fovK = 17;
     P.score += bo ? 1500 : 1000;
-    ui_js_1.ui.stamp('إلى السماء!', bo ? '1,500 نقطة' : '1,000 نقطة');
+    ui_js_1.ui.stamp((ENGLISH?"To the sky!":'إلى السماء!'), bo ? (ENGLISH?"1,500 points":'1,500 نقطة') : (ENGLISH?"1,000 points":'1,000 نقطة'));
     tick = cables;
     await wait(.5);
     wake(T);
     await wait(.7);
-    ui_js_1.ui.goal('نفذ الحركات');
+    ui_js_1.ui.goal((ENGLISH?"Do your tricks":'نفذ الحركات'));
     ui_js_1.ui.hint(k.tr, 5);
     await until(() => P.ground);
     state_js_1.G.slowTo = 1;
@@ -17547,7 +17555,7 @@ async function burst() {
     (0, audio_js_1.play)('splash');
     (0, audio_js_1.play)('clean');
     P.score += 1000 + nt * 150;
-    ui_js_1.ui.stamp('أعلى قفزة!', `${Math.round(top)} م، ${nt} ${nt > 2 && nt < 11 ? 'حركات' : 'حركة'}`);
+    ui_js_1.ui.stamp((ENGLISH?"Highest jump!":'أعلى قفزة!'), `${Math.round(top)} ${ENGLISH?"m,":"م،"} ${nt} ${(ENGLISH ? nt !== 1 : nt > 2 && nt < 11) ? (ENGLISH?"tricks":'حركات') : (ENGLISH?"trick":'حركة')}`);
     await wait(1.3);
     state_js_1.G.hoops.clear();
     mapTo = null;
@@ -17627,11 +17635,11 @@ async function greatWave(o) {
         (0, audio_js_1.play)('good', Math.min(8, 1 + best));
         state_js_1.G.fovK = 4 + best;
         state_js_1.G.buzz(18);
-        ui_js_1.ui.stamp('قريب من الجدار!', `${n.toLocaleString('en-US')} نقطة`);
+        ui_js_1.ui.stamp((ENGLISH?"Close to the wall!":'قريب من الجدار!'), `${n.toLocaleString('en-US')} ${ENGLISH?"points":"نقطة"}`);
     } return P.p.z < o.z2 + 185; });
     if (o.dive) {
         ui_js_1.ui.hint('');
-        ui_js_1.ui.goal('استعد للغوص');
+        ui_js_1.ui.goal((ENGLISH?"Get ready to dive":'استعد للغوص'));
         await until(() => P.p.z < o.z2 + 92);
         await shut(P);
         state_js_1.G.ampK = 1;
@@ -17640,7 +17648,7 @@ async function greatWave(o) {
     Object.assign(tube_js_1.tb, { o0To: 6, o1To: 70 });
     if (P.tube)
         P.tube.max = 74;
-    ui_js_1.ui.hint(ui_js_1.ui.touch ? 'اضغط <b>نفاث</b> واخرج!' : `اضغط ${(0, ui_js_1.key)('Shift')} واخرج!`);
+    ui_js_1.ui.hint(ui_js_1.ui.touch ? (ENGLISH?"Press <b>Jet</b> and get out!":'اضغط <b>نفاث</b> واخرج!') : `${ENGLISH?"Press":"اضغط"} ${(0, ui_js_1.key)('Shift')} ${ENGLISH?"and get out!":"واخرج!"}`);
     let bo = 0;
     await until(() => { if (P.boosting)
         bo = 1; return P.p.z < o.z2; });
@@ -17665,7 +17673,7 @@ async function greatWave(o) {
         state_js_1.G.fx.sand.add(P.p.x + (Math.random() - .5) * 12, 2 + Math.random() * 9, P.p.z + 6 + Math.random() * 10, (Math.random() - .5) * 8, 2 + Math.random() * 7, -34 - Math.random() * 22, 1.4 + Math.random() * .6, 1.2 + Math.random() * 1.6, 3.4, 1, 1, 1, .36, 3, .8);
     state_js_1.G.pod.leap(P.p.x + 6, P.p.z - 14, 30);
     P.score += bo ? 1000 : 600;
-    ui_js_1.ui.stamp('خرجت من الموجة!', bo ? '1,000 نقطة' : '600 نقطة');
+    ui_js_1.ui.stamp((ENGLISH?"Out of the wave!":'خرجت من الموجة!'), bo ? (ENGLISH?"1,000 points":'1,000 نقطة') : (ENGLISH?"600 points":'600 نقطة'));
     state_js_1.G.tube.end(.9);
     tick = cables;
 }
@@ -17707,7 +17715,7 @@ function strike(T, aim, hit, o = {}) {
                 const T = m / vh, wy = (s.y - P.p.y) / T;
                 P.v.y += (wy - P.v.y) * Math.min(1, k * .8);
             }
-        } } }; (0, audio_js_1.play)('super', q == 1 ? 3 : 1); state_js_1.G.fovK = 8; state_js_1.G.shake = .3; state_js_1.G.flash = .05; state_js_1.G.fx.burst(P.p, 130, 14, 1.7); ui_js_1.ui.stamp(q == 1 ? 'إقلاع مثالي!' : 'إقلاع!', ''); ui_js_1.ui.hint(o.fly || ''); H.to = 0; P.addEnergy(q == 1 ? .2 : .1); if (q == 1)
+        } } }; (0, audio_js_1.play)('super', q == 1 ? 3 : 1); state_js_1.G.fovK = 8; state_js_1.G.shake = .3; state_js_1.G.flash = .05; state_js_1.G.fx.burst(P.p, 130, 14, 1.7); ui_js_1.ui.stamp(q == 1 ? (ENGLISH?"Perfect takeoff!":'إقلاع مثالي!') : (ENGLISH?"Takeoff!":'إقلاع!'), ''); ui_js_1.ui.hint(o.fly || ''); H.to = 0; P.addEnergy(q == 1 ? .2 : .1); if (q == 1)
         P.score += 200; P.nl = (P.nl || 0) + 1; return true; };
     tick = d => {
         cables();
@@ -17771,7 +17779,7 @@ function strike(T, aim, hit, o = {}) {
                 ph = 'back';
                 miss++;
                 ui_js_1.ui.hint('');
-                ui_js_1.ui.radio(N, o.miss || 'لم أصل هذه المرة. ستأتي موجة أخرى.', 3.4);
+                ui_js_1.ui.radio(N, o.miss || (ENGLISH?"I didn't make it this time. Another wave will come.":'لم أصل هذه المرة. ستأتي موجة أخرى.'), 3.4);
             }
         }
         else if (ph == 'drop') {
@@ -17808,11 +17816,11 @@ async function line() {
     env_js_1.look.name == 'gold' || (0, env_js_1.toLook)('gold', 8);
     const n = map_js_1.MAP.line.length - 1;
     ui_js_1.ui.meter(n);
-    ui_js_1.ui.goal('صل التوربينات');
+    ui_js_1.ui.goal((ENGLISH?"Connect the turbines":'صل التوربينات'));
     P.cruise = 26;
     let i = 0;
     const cur = state_js_1.G.cables[n];
-    ui_js_1.ui.radio(X, 'الكابل معي الآن. كل توربين أمر به ينضم إلى الشبكة.', 5);
+    ui_js_1.ui.radio(X, (ENGLISH?"I have the cable now. Every turbine I pass joins the grid.":'الكابل معي الآن. كل توربين أمر به ينضم إلى الشبكة.'), 5);
     for (let k = 0; k < n; k++) {
         const A = state_js_1.G.turb[map_js_1.MAP.line[k]], B = state_js_1.G.turb[map_js_1.MAP.line[k + 1]];
         for (const f of [.38, .68]) {
@@ -17841,14 +17849,14 @@ async function line() {
             P.v.z *= 1 + 7 / s0;
         }
         state_js_1.G.fovK = 9;
-        ui_js_1.ui.stamp(i < n ? 'استيقظ!' : 'اكتمل الخط!', `${i} من ${n}`);
+        ui_js_1.ui.stamp(i < n ? (ENGLISH?"Awake!":'استيقظ!') : (ENGLISH?"Line complete!":'اكتمل الخط!'), `${i} ${ENGLISH?"of":"من"} ${n}`);
         if (i == 1)
-            ui_js_1.ui.radio(N, 'الريح تحرك الشفرات، والمولد يحول الحركة إلى كهرباء.', 5);
+            ui_js_1.ui.radio(N, (ENGLISH?"Wind moves the blades, and the generator turns that motion into electricity.":'الريح تحرك الشفرات، والمولد يحول الحركة إلى كهرباء.'), 5);
         if (i == 3)
-            ui_js_1.ui.radio(Y, 'كابلات البحر تجمع كهرباء التوربينات وتنقلها إلى المدينة.', 5.5);
+            ui_js_1.ui.radio(Y, (ENGLISH?"Sea cables gather the turbines' electricity and carry it to the city.":'كابلات البحر تجمع كهرباء التوربينات وتنقلها إلى المدينة.'), 5.5);
         if (i == n - 1) {
             (0, env_js_1.toLook)('storm', 22);
-            ui_js_1.ui.radio(N, 'الشمس تغيب، والغيوم تعود..', 4);
+            ui_js_1.ui.radio(N, (ENGLISH?"The sun is setting, and the clouds are back..":'الشمس تغيب، والغيوم تعود..'), 4);
         }
     }
     P.calm = 0;
@@ -17868,7 +17876,7 @@ async function storm() {
     P.assist = follow(.9);
     P.cruise = 24;
     ui_js_1.ui.meter(0);
-    ui_js_1.ui.goal('اتبع الضوء');
+    ui_js_1.ui.goal((ENGLISH?"Follow the light":'اتبع الضوء'));
     T.a = env_js_1.PI / 2 - .35;
     T.fix();
     T.on = T.onTo = 1;
@@ -17899,7 +17907,7 @@ async function storm() {
     } };
     tick = d => { cables(); f(d); };
     await wait(2.9);
-    await say(N, 'كسر البرق طرف الشفرة. على العوامة الزرقاء طرف احتياطي.');
+    await say(N, (ENGLISH?"Lightning broke the tip of the blade. There is a spare tip on the blue buoy.":'كسر البرق طرف الشفرة. على العوامة الزرقاء طرف احتياطي.'));
     talked();
     tick = cables;
     ui_js_1.ui.cine(false);
@@ -17912,7 +17920,7 @@ async function storm() {
     state_js_1.G.raftUp = 0;
     beamAt = [rx, rz, 12];
     audio_js_1.audio.int = 1;
-    ui_js_1.ui.goal('التقط طرف الشفرة', 'تجنب البرق');
+    ui_js_1.ui.goal((ENGLISH?"Grab the blade tip":'التقط طرف الشفرة'), (ENGLISH?"Avoid the lightning":'تجنب البرق'));
     P.arena = { x: rx, z: rz, r: 380 };
     state_js_1.G.tow.rest(state_js_1.G.raft);
     const blk = { x: rx, z: rz, r: 6.4, top: 0, raft: 1 };
@@ -17942,7 +17950,7 @@ async function storm() {
             }
             else if (dist(mk.x, mk.y) < 26) {
                 P.score += 150;
-                ui_js_1.ui.stamp('تفاديت البرق!', '150 نقطة');
+                ui_js_1.ui.stamp((ENGLISH?"You dodged the lightning!":'تفاديت البرق!'), (ENGLISH?"150 points":'150 نقطة'));
             }
         }
     }
@@ -17964,19 +17972,19 @@ async function storm() {
     P.calm = 0;
     (0, audio_js_1.play)('lock');
     (0, audio_js_1.play)('clean');
-    ui_js_1.ui.stamp('طرف الشفرة معك!', '500 نقطة');
+    ui_js_1.ui.stamp((ENGLISH?"You have the blade tip!":'طرف الشفرة معك!'), (ENGLISH?"500 points":'500 نقطة'));
     P.score += 500;
     P.addEnergy(.4);
     state_js_1.G.fx.sparks(state_js_1.G.tow.h, 50, 10, [.2, .7, 1.5], 2, .24);
     beamAt = [T.x, T.z, land_js_1.HUB];
-    ui_js_1.ui.goal('ركب الشفرة');
+    ui_js_1.ui.goal((ENGLISH?"Attach the blade":'ركب الشفرة'));
     P.assist = goto(T.x, T.z, 1.0);
     tick = d => { cables(); blk.top = state_js_1.G.raft.position.y + 3.4; zap(d, P.p.z - T.z > 360); };
     await until(() => P.p.z - T.z < 320);
     P.blocks = P.blocks.filter(b => b != blk);
     const tgt = o => { T.tip(.70, o); o.y += 3; return o; }, near = t => Math.hypot(P.p.x - t.x, P.p.y + 1.4 - t.y, P.p.z - t.z) < 8.5;
-    const H1 = ui_js_1.ui.touch ? 'أكبر موجة! اترك <b>اقفز</b> عند القمة' : `أكبر موجة! اترك ${(0, ui_js_1.key)('المسافة')} عند القمة`;
-    await strike(T, tgt, (d, L) => { const t = tgt(v); state_js_1.G.lookAt = state_js_1.G.lookAt || (0, env_js_1.V)(); state_js_1.G.lookAt.copy(t); state_js_1.G.lookK = .35; state_js_1.G.slowTo = L < 45 ? .45 : 1; return near(t) ? 1 : 0; }, { magnet: 3.2, h: 16, hint: H1, tick: d => zap(d, 0), miss: 'الريح قوية. سأعود مع موجة أخرى.' });
+    const H1 = ui_js_1.ui.touch ? (ENGLISH?"The biggest wave! Let go of <b>Jump</b> at the crest":'أكبر موجة! اترك <b>اقفز</b> عند القمة') : `${ENGLISH?"The biggest wave! Let go of":"أكبر موجة! اترك"} ${(0, ui_js_1.key)((ENGLISH?"Space":'المسافة'))} ${ENGLISH?"at the crest":"عند القمة"}`;
+    await strike(T, tgt, (d, L) => { const t = tgt(v); state_js_1.G.lookAt = state_js_1.G.lookAt || (0, env_js_1.V)(); state_js_1.G.lookAt.copy(t); state_js_1.G.lookK = .35; state_js_1.G.slowTo = L < 45 ? .45 : 1; return near(t) ? 1 : 0; }, { magnet: 3.2, h: 16, hint: H1, tick: d => zap(d, 0), miss: (ENGLISH?"The wind is strong. I'll come back with another wave.":'الريح قوية. سأعود مع موجة أخرى.') });
     P.v.set(P.v.x * .3, 15, -7);
     P.noTrick = true;
     P.home = { g: 13, over: 1 };
@@ -17995,7 +18003,7 @@ async function storm() {
     state_js_1.G.flash = .12;
     state_js_1.G.shake = .4;
     state_js_1.G.fx.sparks(T.tip(.72, v), 120, 15, [1, .6, .15], 3, .34);
-    ui_js_1.ui.stamp('عادت الشفرة كاملة!', '2,000 نقطة');
+    ui_js_1.ui.stamp((ENGLISH?"The blade is whole again!":'عادت الشفرة كاملة!'), (ENGLISH?"2,000 points":'2,000 نقطة'));
     P.score += 2000;
     P.v.set(P.v.x, 15, -32);
     P.home = null;
@@ -18006,13 +18014,13 @@ async function storm() {
     (0, audio_js_1.play)('super', 3);
     state_js_1.G.flash = .18;
     state_js_1.G.shake = .5;
-    ui_js_1.ui.stamp('عاد التوربين الأخير!', '2,000 نقطة');
+    ui_js_1.ui.stamp((ENGLISH?"The last turbine is back!":'عاد التوربين الأخير!'), (ENGLISH?"2,000 points":'2,000 نقطة'));
     P.score += 2000;
     state_js_1.G.turb.forEach(t => { t.onTo = 1; t.wTo = Math.max(t.wTo, 1.4); });
     (0, env_js_1.toLook)('night', 13);
     beamAt = null;
 }
-async function home() { const P = state_js_1.G.player, [dx, dz] = map_js_1.MAP.dock, T = state_js_1.G.turb[9], c = state_js_1.G.cables[5]; state_js_1.G.mode = 'home'; audio_js_1.audio.int = 1; P.assist = follow(.8); P.cruise = 30; P.arena = null; ui_js_1.ui.goal('أوصل الكهرباء'); mapTo = map_js_1.MAP.dock; await wait(1.4); ui_js_1.ui.radio(Y, 'كل التوربينات تدور. الكابل الأخير معي.', 4.5); P.energy = 1; state_js_1.G.raft.visible = true; state_js_1.G.raft.position.set(dx, 0, dz); state_js_1.G.raftUp = .6; c.from = null; for (let i = 0; i < 5; i++)
+async function home() { const P = state_js_1.G.player, [dx, dz] = map_js_1.MAP.dock, T = state_js_1.G.turb[9], c = state_js_1.G.cables[5]; state_js_1.G.mode = 'home'; audio_js_1.audio.int = 1; P.assist = follow(.8); P.cruise = 30; P.arena = null; ui_js_1.ui.goal((ENGLISH?"Deliver the power":'أوصل الكهرباء')); mapTo = map_js_1.MAP.dock; await wait(1.4); ui_js_1.ui.radio(Y, (ENGLISH?"All the turbines are spinning. I have the last cable.":'كل التوربينات تدور. الكابل الأخير معي.'), 4.5); P.energy = 1; state_js_1.G.raft.visible = true; state_js_1.G.raft.position.set(dx, 0, dz); state_js_1.G.raftUp = .6; c.from = null; for (let i = 0; i < 5; i++)
     state_js_1.G.hoops.add((0, env_js_1.mix)(T.x, dx, .2 + i * .15), 0, (0, env_js_1.mix)(T.z, dz, .2 + i * .15), env_js_1.PI, { float: 8 + i % 2 * 5 }); tick = d => { cables(); w.copy(P.p); w.y += 1.1; c.set(base(T, v), w, 10, true, state_js_1.G.cam.position); }; await until(() => P.p.z < -7760); mapTo = null; beamAt = [dx, dz, 14]; P.assist = goto(dx, dz, 1); P.arena = { x: dx, z: dz, r: 900 }; await until(() => dist(dx, dz) < 38); D.time = state_js_1.G.t - T0; }
 async function finale() {
     const P = state_js_1.G.player, [dx, dz] = map_js_1.MAP.dock, [cx, cz] = map_js_1.MAP.city;
@@ -18022,10 +18030,10 @@ async function finale() {
     tick = () => { P.p.y = state_js_1.G.raft.position.y + .75; };
     audio_js_1.audio.int = .25;
     await wait(1);
-    await say(N, 'المدينة مظلمة، والكهرباء وصلت إلى هذه المنصة.');
-    await say(X, 'سأغلق الدائرة، وأعيد النور.');
+    await say(N, (ENGLISH?"The city is dark, and the power has reached this platform.":'المدينة مظلمة، والكهرباء وصلت إلى هذه المنصة.'));
+    await say(X, (ENGLISH?"I'll close the circuit and bring back the light.":'سأغلق الدائرة، وأعيد النور.'));
     talked();
-    ui_js_1.ui.hint(ui_js_1.ui.touch ? 'المس الشاشة لإضاءة المدينة' : `اضغط ${(0, ui_js_1.key)('المسافة')} لإضاءة المدينة`);
+    ui_js_1.ui.hint(ui_js_1.ui.touch ? (ENGLISH?"Touch the screen to light the city":'المس الشاشة لإضاءة المدينة') : `${ENGLISH?"Press":"اضغط"} ${(0, ui_js_1.key)((ENGLISH?"Space":'المسافة'))} ${ENGLISH?"to light the city":"لإضاءة المدينة"}`);
     (0, input_js_1.flush)();
     (0, ui_js_1.$)('#game').classList.remove('cine');
     await until(() => (0, input_js_1.take)('J') || (0, input_js_1.take)('CLICK') || (0, input_js_1.take)('OK'));
@@ -18073,7 +18081,7 @@ async function finale() {
     await wait(1.2);
     (0, audio_js_1.play)('ring');
     await wait(8);
-    await say(Y, 'عادت المدينة تضيء، والريح لا تتوقف.');
+    await say(Y, (ENGLISH?"The city shines again, and the wind keeps blowing.":'عادت المدينة تضيء، والريح لا تتوقف.'));
     talked();
     const b = store.get(), nw = P.score > (b.best || 0);
     store.set({ done: 1, ch: 0, best: Math.max(b.best || 0, P.score) });
@@ -18081,8 +18089,8 @@ async function finale() {
 }
 const QX = () => innerWidth / innerHeight > 1.95 ? 410 : 190;
 const STARS = [35000, 65000];
-function endScreen(nw) { const P = state_js_1.G.player, st = P.score >= STARS[1] ? 3 : P.score >= STARS[0] ? 2 : 1, f = n => Math.round(n).toLocaleString('en-US'); state_js_1.G.mode = 'end'; (0, ui_js_1.$)('#end').innerHTML = `<h2>أضاءت المدينة!</h2><div class="stars">${[1, 2, 3].map(i => `<svg viewBox="0 0 24 24" class="${i <= st ? 'y' : ''}"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.4 7L12 17.7 5.8 21.2l1.4-7L2 9.4l7-.8z"/></svg>`).join('')}</div>${nw ? '<p class="new">أفضل نتيجة لك!</p>' : ''}<dl><div><dt>النقاط</dt><dd>${f(P.score)}</dd></div><div><dt>أطول سلسلة هبوط</dt><dd>${P.best}</dd></div><div><dt>الحركات</dt><dd>${P.nTricks}</dd></div><div><dt>عوامات قياس الريح</dt><dd>${D.fl || 0}</dd></div><div><dt>أعلى ارتفاع</dt><dd>${f(P.maxH)} م</dd></div></dl><ol><li>التوربين يعمل حين يواجه الريح.</li><li>الريح تحرك الشفرات، والمولد يحول الحركة إلى كهرباء.</li><li>كابلات قاع البحر تنقل كهرباء التوربينات إلى المدينة.</li><li class="ksa">بحلول عام 2030، من المخطط أن تضم المملكة 12 مشروعا لطاقة الرياح، تكفي لتزويد نحو مليوني منزل بالكهرباء.</li></ol><p class="go">استكشف معروضة طاقة الرياح في مركز مشكاة التفاعلي.</p><div class="btns"><button class="main" id="eF">تجول حر</button><button id="eA">العب مرة أخرى</button></div>`; ui_js_1.ui.show('#end', 1); ui_js_1.ui.show('#hud', 0); ui_js_1.ui.show('#touch', 0); chapters(); (0, ui_js_1.$)('#eA').onclick = () => { (0, audio_js_1.play)('ui'); begin(-1); }; (0, ui_js_1.$)('#eF').onclick = () => { (0, audio_js_1.play)('ui'); free(); }; }
-const DARE = [['اعبر 3 حلقات', 1000, s => D.hoop - s.hoop >= 3], ['نفذ حركتين في طيران واحد', 1000, () => !state_js_1.G.player.ground && state_js_1.G.player.combo.length >= 2], ['سلسلة من 4 هبوطات ناعمة', 1500, () => state_js_1.G.player.streak >= 4], ['أضئ 8 عوامات لقياس الريح', 1000, s => D.fl - s.fl >= 8], ['ادخل تيار ريح', 1000, s => D.gust - s.gust >= 1], ['طر 4 ثوان متواصلة', 2000, () => !state_js_1.G.player.ground && state_js_1.G.player.air >= 4], ['ارتفع 25 مترا فوق الماء', 2000, () => !state_js_1.G.player.ground && state_js_1.G.player.alt >= 25], ['نفذ دوامة الريح', 2000, () => state_js_1.G.player.combo.some(c => c.k == 'storm')], ['نفذ 5 حركات مختلفة', 2500, () => state_js_1.G.player.kinds.size >= 5]];
+function endScreen(nw) { const P = state_js_1.G.player, st = P.score >= STARS[1] ? 3 : P.score >= STARS[0] ? 2 : 1, f = n => Math.round(n).toLocaleString('en-US'); state_js_1.G.mode = 'end'; (0, ui_js_1.$)('#end').innerHTML = `<h2>${ENGLISH?"The city is alight!":"أضاءت المدينة!"}</h2><div class="stars">${[1, 2, 3].map(i => `<svg viewBox="0 0 24 24" class="${i <= st ? 'y' : ''}"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.4 7L12 17.7 5.8 21.2l1.4-7L2 9.4l7-.8z"/></svg>`).join('')}</div>${nw ? (ENGLISH?"<p class=\"new\">Your best score!</p>":'<p class="new">أفضل نتيجة لك!</p>') : ''}<dl><div><dt>${ENGLISH?"Score":"النقاط"}</dt><dd>${f(P.score)}</dd></div><div><dt>${ENGLISH?"Longest landing streak":"أطول سلسلة هبوط"}</dt><dd>${P.best}</dd></div><div><dt>${ENGLISH?"Tricks":"الحركات"}</dt><dd>${P.nTricks}</dd></div><div><dt>${ENGLISH?"Wind buoys":"عوامات قياس الريح"}</dt><dd>${D.fl || 0}</dd></div><div><dt>${ENGLISH?"Highest point":"أعلى ارتفاع"}</dt><dd>${f(P.maxH)} ${ENGLISH?"m":"م"}</dd></div></dl><ol><li>${ENGLISH?"A turbine works when it faces the wind.":"التوربين يعمل حين يواجه الريح."}</li><li>${ENGLISH?"Wind moves the blades, and the generator turns that motion into electricity.":"الريح تحرك الشفرات، والمولد يحول الحركة إلى كهرباء."}</li><li>${ENGLISH?"Cables on the seabed carry the turbines' electricity to the city.":"كابلات قاع البحر تنقل كهرباء التوربينات إلى المدينة."}</li><li class="ksa">${ENGLISH?"By 2030, Saudi Arabia plans to have 12 wind energy projects, enough to power about two million homes.":"بحلول عام 2030، من المخطط أن تضم المملكة 12 مشروعا لطاقة الرياح، تكفي لتزويد نحو مليوني منزل بالكهرباء."}</li></ol><p class="go">${ENGLISH?"Explore the Wind Energy exhibit at Mishkat Interactive Center.":"استكشف معروضة طاقة الرياح في مركز مشكاة التفاعلي."}</p><div class="btns"><button class="main" id="eF">${ENGLISH?"Free roam":"تجول حر"}</button><button id="eA">${ENGLISH?"Play again":"العب مرة أخرى"}</button></div>`; ui_js_1.ui.show('#end', 1); ui_js_1.ui.show('#hud', 0); ui_js_1.ui.show('#touch', 0); chapters(); (0, ui_js_1.$)('#eA').onclick = () => { (0, audio_js_1.play)('ui'); begin(-1); }; (0, ui_js_1.$)('#eF').onclick = () => { (0, audio_js_1.play)('ui'); free(); }; }
+const DARE = [[(ENGLISH?"Go through 3 rings":'اعبر 3 حلقات'), 1000, s => D.hoop - s.hoop >= 3], [(ENGLISH?"Do two tricks in one flight":'نفذ حركتين في طيران واحد'), 1000, () => !state_js_1.G.player.ground && state_js_1.G.player.combo.length >= 2], [(ENGLISH?"A streak of 4 smooth landings":'سلسلة من 4 هبوطات ناعمة'), 1500, () => state_js_1.G.player.streak >= 4], [(ENGLISH?"Light 8 wind buoys":'أضئ 8 عوامات لقياس الريح'), 1000, s => D.fl - s.fl >= 8], [(ENGLISH?"Enter a wind current":'ادخل تيار ريح'), 1000, s => D.gust - s.gust >= 1], [(ENGLISH?"Fly for 4 seconds without landing":'طر 4 ثوان متواصلة'), 2000, () => !state_js_1.G.player.ground && state_js_1.G.player.air >= 4], [(ENGLISH?"Rise 25 meters above the water":'ارتفع 25 مترا فوق الماء'), 2000, () => !state_js_1.G.player.ground && state_js_1.G.player.alt >= 25], [(ENGLISH?"Do the Wind vortex":'نفذ دوامة الريح'), 2000, () => state_js_1.G.player.combo.some(c => c.k == 'storm')], [(ENGLISH?"Do 5 different tricks":'نفذ 5 حركات مختلفة'), 2500, () => state_js_1.G.player.kinds.size >= 5]];
 async function free(sky) {
     const P = state_js_1.G.player;
     (0, ui_js_1.$)('#title').classList.add('gone');
@@ -18118,8 +18126,8 @@ async function free(sky) {
     }
     state_js_1.G.onHoop = r => { let k = 0; const id = run; until(d => (k += d) > 14, id).then(() => r.on = 1).catch(() => { }); };
     let n = 0, cur = null, snap, gap = 3, bs = store.get().free || 0;
-    const next = () => { cur = DARE[n++ % DARE.length]; snap = { ...D }; P.kinds.clear(); ui_js_1.ui.goal(cur[0], `مكافأة ${cur[1].toLocaleString('en-US')} نقطة${bs ? '. أفضل نتيجة: ' + bs.toLocaleString('en-US') : ''}`); };
-    ui_js_1.ui.goal('تجول حر');
+    const next = () => { cur = DARE[n++ % DARE.length]; snap = { ...D }; P.kinds.clear(); ui_js_1.ui.goal(cur[0], `${ENGLISH?"Reward:":"مكافأة"} ${cur[1].toLocaleString('en-US')} ${ENGLISH?"points":"نقطة"}${bs ? (ENGLISH?". Best score: ":'. أفضل نتيجة: ') + bs.toLocaleString('en-US') : ''}`); };
+    ui_js_1.ui.goal((ENGLISH?"Free roam":'تجول حر'));
     const curl = curls(P.arena);
     tick = d => { cables(); curl(d); if (cur && cur[2](snap)) {
         P.score += cur[1];
@@ -18128,7 +18136,7 @@ async function free(sky) {
         gap = 2.4;
         (0, audio_js_1.play)('clean');
         state_js_1.G.flash = .1;
-        ui_js_1.ui.goal('أحسنت!', `${c[1].toLocaleString('en-US')} نقطة`);
+        ui_js_1.ui.goal((ENGLISH?"Well done!":'أحسنت!'), `${c[1].toLocaleString('en-US')} ${ENGLISH?"points":"نقطة"}`);
         state_js_1.G.fx.sparks(v.copy(P.p).setY(P.p.y + 2), 50, 11, [1, .6, .15], 1, .22);
     }
     else if (!cur && (gap -= d) < 0)
@@ -18162,7 +18170,7 @@ function curls(A) {
                     tube_js_1.tb.kr = .6;
                     (0, audio_js_1.play)('wave');
                     if (n == 1)
-                        ui_js_1.ui.hint(ui_js_1.ui.touch ? 'العصا نحو الموجة لتنطلق فوقها' : `${(0, ui_js_1.key)('L')} نحو الموجة لتنطلق فوقها`, 4);
+                        ui_js_1.ui.hint(ui_js_1.ui.touch ? (ENGLISH?"Stick toward the wave to ride over it":'العصا نحو الموجة لتنطلق فوقها') : `${(0, ui_js_1.key)('L')} ${ENGLISH?"toward the wave to ride over it":"نحو الموجة لتنطلق فوقها"}`, 4);
                 }
             }
             return;
@@ -18243,7 +18251,7 @@ function curls(A) {
                     (0, audio_js_1.play)('super', 2);
                     (0, audio_js_1.play)('splash');
                     state_js_1.G.fx.burst(P.p, 90, 11, 1.7);
-                    ui_js_1.ui.stamp('خرجت من الموجة!', '600 نقطة');
+                    ui_js_1.ui.stamp((ENGLISH?"Out of the wave!":'خرجت من الموجة!'), (ENGLISH?"600 points":'600 نقطة'));
                     end(1.7);
                 }
             }
@@ -18303,7 +18311,7 @@ async function begin(c) {
 state_js_1.G.togglePause = () => { state_js_1.G.paused = ui_js_1.ui.hold = !state_js_1.G.paused; ui_js_1.ui.show('#pause', state_js_1.G.paused); (0, ui_js_1.$)('#game').classList.toggle('paused', state_js_1.G.paused); if (state_js_1.G.paused && !ui_js_1.ui.touch)
     (0, ui_js_1.$)('#pGo').focus(); };
 Object.assign(state_js_1.G, { begin, free, D: () => D, toLook: env_js_1.toLook, setLook: env_js_1.setLook });
-function chapters() { const on = store.get().done; (0, ui_js_1.$)('#pCh').innerHTML = CH.map((c, i) => `<button data-i="${i}">${c}</button>`).join('') + (on ? '<button data-i="f">تجول حر</button>' : ''); (0, ui_js_1.$)('#bSea').hidden = !on; }
+function chapters() { const on = store.get().done; (0, ui_js_1.$)('#pCh').innerHTML = CH.map((c, i) => `<button data-i="${i}">${c}</button>`).join('') + (on ? (ENGLISH?"<button data-i=\"f\">Free roam</button>":'<button data-i="f">تجول حر</button>') : ''); (0, ui_js_1.$)('#bSea').hidden = !on; }
 async function initStory() {
     ui_js_1.ui.touch = matchMedia('(pointer:coarse)').matches;
     (0, ui_js_1.$)('#game').classList.toggle('touch', ui_js_1.ui.touch);
@@ -18313,7 +18321,7 @@ async function initStory() {
         if (!state_js_1.G.cine)
             ui_js_1.ui.show('#touch', 1);
     } }, { passive: true });
-    (0, ui_js_1.$)('#keys').innerHTML = (ui_js_1.ui.touch ? ['العصا للتوجيه', '<b>اقفز</b> عند قمة الموجة', '<b>حركة</b> في الهواء', '<b>نفاث</b> للانطلاق'] : [`${(0, ui_js_1.key)('R')}${(0, ui_js_1.key)('L')} توجيه`, `${(0, ui_js_1.key)('المسافة')} اقفز عند قمة الموجة`, `${(0, ui_js_1.key)('E')} حركة في الهواء`, `${(0, ui_js_1.key)('Shift')} النفاثات`]).map(x => `<li>${x}</li>`).join('');
+    (0, ui_js_1.$)('#keys').innerHTML = (ui_js_1.ui.touch ? [(ENGLISH?"Stick to steer":'العصا للتوجيه'), (ENGLISH?"<b>Jump</b> at the crest of the wave":'<b>اقفز</b> عند قمة الموجة'), (ENGLISH?"<b>Trick</b> in the air":'<b>حركة</b> في الهواء'), (ENGLISH?"<b>Jet</b> for speed":'<b>نفاث</b> للانطلاق')] : [`${ENGLISH ? (0, ui_js_1.key)('L') + (0, ui_js_1.key)('R') : (0, ui_js_1.key)('R') + (0, ui_js_1.key)('L')} ${ENGLISH?"Steer":"توجيه"}`, `${(0, ui_js_1.key)((ENGLISH?"Space":'المسافة'))} ${ENGLISH?"Jump at the crest of the wave":"اقفز عند قمة الموجة"}`, `${(0, ui_js_1.key)('E')} ${ENGLISH?"Trick in the air":"حركة في الهواء"}`, `${(0, ui_js_1.key)('Shift')} ${ENGLISH?"Jets":"النفاثات"}`]).map(x => `<li>${x}</li>`).join('');
     const s = store.get();
     chapters();
     if (s.ch > 0) {
@@ -18324,9 +18332,9 @@ async function initStory() {
     (0, ui_js_1.$)('#bPause').onclick = state_js_1.G.togglePause;
     (0, ui_js_1.$)('#pGo').onclick = state_js_1.G.togglePause;
     (0, ui_js_1.$)('#pRe').onclick = () => { state_js_1.G.togglePause(); state_js_1.G.mode == 'free' ? free(env_js_1.look.name) : begin({ ride: 0, dive: 1, jump: 2, line: 3, storm: 4, home: 4 }[state_js_1.G.mode] ?? (store.get().ch || 0)); };
-    (0, ui_js_1.$)('#pSnd').onclick = e => { (0, audio_js_1.setSound)(!audio_js_1.audio.on); e.target.textContent = audio_js_1.audio.on ? 'الصوت: يعمل' : 'الصوت: صامت'; };
+    (0, ui_js_1.$)('#pSnd').onclick = e => { (0, audio_js_1.setSound)(!audio_js_1.audio.on); e.target.textContent = audio_js_1.audio.on ? (ENGLISH?"Sound: on":'الصوت: يعمل') : (ENGLISH?"Sound: off":'الصوت: صامت'); };
     let qi = 0;
-    (0, ui_js_1.$)('#pQ').onclick = e => { qi = (qi + 1) % 4; const o = [['تلقائية', 0], ['عالية', 1], ['متوسطة', .75], ['سريعة', .5]][qi]; e.target.textContent = 'الجودة: ' + o[0]; o[1] ? state_js_1.G.setQ(o[1]) : state_js_1.G.autoQ(); };
+    (0, ui_js_1.$)('#pQ').onclick = e => { qi = (qi + 1) % 4; const o = [[(ENGLISH?"auto":'تلقائية'), 0], [(ENGLISH?"high":'عالية'), 1], [(ENGLISH?"medium":'متوسطة'), .75], [(ENGLISH?"fast":'سريعة'), .5]][qi]; e.target.textContent = (ENGLISH?"Quality: ":'الجودة: ') + o[0]; o[1] ? state_js_1.G.setQ(o[1]) : state_js_1.G.autoQ(); };
     (0, ui_js_1.$)('#pCh').onclick = e => { const i = e.target.dataset.i; if (i !== undefined) {
         state_js_1.G.togglePause();
         i == 'f' ? free() : begin(+i);

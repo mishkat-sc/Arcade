@@ -11,14 +11,20 @@ One welcome page for four energy games by Mishkat Interactive Center (مركز �
 | وقود المستقبل (hydrogen) | `index.html#hydrogen` | `games/hydrogen.html` |
 | رحلة إلى باطن الأرض (geothermal) | `index.html#geothermal` | `games/geothermal.html` |
 
+## Arabic and English
+
+- Everything opens in Arabic. The language button on the welcome page changes the page to English, and every game opened after that is in English too. The choice is remembered on that device.
+- To share an English link, add `?lang=en`: `index.html?lang=en` for the arcade, `index.html?lang=en#wind` for one game inside it, `games/wind.html?lang=en` for a game by itself.
+- Each game file holds both languages. In the code, English and Arabic sit side by side as `ENGLISH ? "English" : "Arabic"`.
+
 ## How the welcome page works
 
 - **Change game:** touch a name at the bottom, swipe, or use the arrow keys.
 - **Start a game:** press and hold the button until it fills. A click from a keyboard or a screen reader starts it at once.
 - **Sound:** each game's own music and effects play while that game is showing. Browsers keep every page silent until the first touch. The speaker button turns the sound off and remembers the choice.
-- **Back to the arcade:** the «كل الألعاب» button shows on a game's menus, on pause and at the ending, and hides during play. When the page was opened by double click it is a small square at the top centre that stays visible.
+- **Back to the arcade:** the «كل الألعاب» button (All games in English) shows on a game's menus, on pause and at the ending, and hides during play. When the page was opened by double click it is a small square at the top centre that stays visible.
 - **Finished games** get a tick beside their name.
-- **Exhibition screen:** open `index.html#kiosk` from a web address. After 90 seconds without a touch it asks, then clears the last visitor's progress and returns to the start.
+- **Exhibition screen:** open `index.html#kiosk` from a web address. After 90 seconds without a touch it asks, then clears the last visitor's progress and returns to the start, in Arabic. For an exhibition screen that starts in English, use `index.html?lang=en#kiosk`.
 
 ## What is in the folder
 
@@ -42,4 +48,5 @@ One welcome page for four energy games by Mishkat Interactive Center (مركز �
 - **A name or a text:** edit `js/games.js`.
 - **A game:** replace its file in `games/`, keep the same name, and add this line right after `<body>`:
   `<script src="../js/track.js"></script>`
+  A new Arabic-only file has no English, so the game stays in Arabic until its English texts are added again.
 - **Tracking:** rows go to the sheet named GAMES. To stop it, empty the link in `js/track.js` (`const SHEET_LINK = '';`). No names or personal details are ever sent.

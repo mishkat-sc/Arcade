@@ -4,12 +4,13 @@
 const SHEET_LINK = 'https://script.google.com/macros/s/AKfycbz3xPbPtatDGqciA0Nz6vvqcjXKZWldu4NsWZEvGqZPfEJF0Ufuao-YOAtWxfEVfv_YWA/exec';
 
 {
-const VERSION = 'V6';
+const VERSION = 'V7';
 const me = document.currentScript;
 const game = me?.dataset.game || (location.pathname.match(/games\/(\w+)\.html/) || [])[1] || '';
 const ready = /^https:\/\/script\.google\.com\/.+\/exec$/.test(SHEET_LINK.trim());
 if (SHEET_LINK && !ready) console.warn('Mishkat tracker: the link must start with https://script.google.com/ and end with /exec');
 const inside = window.parent !== window;
+const english = document.documentElement.lang === 'en';
 const [, visitOfArcade = '', kioskFrame = ''] = inside && /^arcade\|/.test(window.name) ? window.name.split('|') : [];
 const kiosk = !!kioskFrame || (!game && location.hash === '#kiosk');
 const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -68,7 +69,7 @@ if (game) {
     const card = h.querySelector('.end');
     if (!card) return 'play';
     if (!card.classList.contains('cen')) return 'end';
-    return /نفد|لحق|تلوث/.test(card.querySelector('h1')?.textContent) ? 'fail' : 'pause';
+    return /نفد|لحق|تلوث|out of fuel|steam caught|contaminated/i.test(card.querySelector('h1')?.textContent) ? 'fail' : 'pause';
   }
   // hydrogen and geothermal keep the last stage's label under the menu and the ending: empty it there, the next stage writes its own
   const forget = () => { const e = !chapters && $('h')?.querySelector('.goal small'); if (e && e.textContent) e.textContent = ''; };
@@ -83,7 +84,7 @@ if (game) {
       row.on = 1;
       if (free) row.free = 1;
       else {
-        if (!chapters) { const m = $('h').querySelector('.goal small')?.textContent.match(/المرحلة (\d)/); if (m) stage = Math.max(stage, +m[1]); }
+        if (!chapters) { const m = $('h').querySelector('.goal small')?.textContent.match(/(?:المرحلة|Stage) (\d)/); if (m) stage = Math.max(stage, +m[1]); }
         row.s = Math.max(row.s, stage, 1);
       }
       row.sc = Math.max(row.sc, score());
@@ -120,13 +121,13 @@ if (game) {
     const gl = document.createElement('canvas').getContext('webgl2');
     if (gl) return gl.getExtension('WEBGL_lose_context')?.loseContext();
     $('ld')?.remove();
-    const d = Object.assign(document.createElement('div'), { textContent: 'تحتاج اللعبة إلى متصفح حديث يدعم الرسوم ثلاثية الأبعاد. جرب آخر إصدار من Chrome أو Safari أو Edge.' });
-    d.style.cssText = 'position:fixed;inset:0;z-index:98;display:grid;place-items:center;padding:24px;background:#030918;color:#fff;font:700 24px/1.7 HNA,HN,Helvetica,sans-serif;text-align:center;direction:rtl';
+    const d = Object.assign(document.createElement('div'), { textContent: english ? 'The game needs a recent browser with 3D graphics. Try the latest Chrome, Safari or Edge.' : 'تحتاج اللعبة إلى متصفح حديث يدعم الرسوم ثلاثية الأبعاد. جرب آخر إصدار من Chrome أو Safari أو Edge.' });
+    d.style.cssText = 'position:fixed;inset:0;z-index:98;display:grid;place-items:center;padding:24px;background:#030918;color:#fff;font:700 24px/1.7 HNA,HN,Helvetica,sans-serif;text-align:center';
     document.body.append(d);
   });
   // opened by its own address, outside the arcade: a way to the other games, on the menus only, never over the controls
   if (!inside) addEventListener('DOMContentLoaded', () => {
-    const a = Object.assign(document.createElement('a'), { href: '../index.html', textContent: 'كل الألعاب' });
+    const a = Object.assign(document.createElement('a'), { href: english ? '../index.html?lang=en' : '../index.html', textContent: english ? 'All games' : 'كل الألعاب' });
     a.style.cssText = 'position:fixed;z-index:99;left:calc(18px + env(safe-area-inset-left,0px));top:calc(16px + env(safe-area-inset-top,0px));display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:14px;background:rgba(3,9,24,.82);color:#fff;font:700 17px HNA,HN,Helvetica,sans-serif;text-decoration:none';
     document.body.append(a);
     const show = () => { a.hidden = look() === 'play' || look() === 'fail'; a.style.visibility = a.hidden ? 'hidden' : ''; };

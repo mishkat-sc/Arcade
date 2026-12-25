@@ -1,11 +1,14 @@
-// Mishkat Arcade: welcome page and the frame that hosts the games. The games themselves are never changed.
+// Mishkat Arcade: welcome page and the frame that hosts the games. A game opens in the language chosen here.
 {
 
 const $ = s => document.querySelector(s);
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const EASE = 'cubic-bezier(.77,0,.175,1)';
-let lang = 'ar';
-try { lang = localStorage.getItem('arcade-lang') === 'en' ? 'en' : 'ar'; } catch {}
+// Arabic, unless the visitor chose English before or the address says ?lang=en
+const linked = new URLSearchParams(location.search).get('lang');
+let lang = linked === 'en' ? 'en' : 'ar';
+if (!linked) try { lang = localStorage.getItem('arcade-lang') === 'en' ? 'en' : 'ar'; } catch {}
+const first = linked === 'en' ? 'en' : 'ar'; // the exhibition screen goes back to this one
 const emblem = g => rings(`only ${g.ring} ${g.move}`).replace('<svg', `<svg style="--c:${g.color}"`);
 const bolt = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.5 5 13.5h6l-1 8 8.5-11h-6z"/></svg>';
 const tick = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.8 4.8L19 7.5"/></svg>';
@@ -250,7 +253,7 @@ function enter(g, from) {
     $('#wait').classList.remove('gone');
     $('#waitRings').innerHTML = emblem(g);
     $('#wait b').textContent = g[lang].name;
-    frame = Object.assign(document.createElement('iframe'), { src: g.file, title: g[lang].name, allow: 'autoplay *; fullscreen *; gamepad *', name: Track.frameName() });
+    frame = Object.assign(document.createElement('iframe'), { src: g.file + (lang === 'en' ? '?lang=en' : ''), title: g[lang].name, allow: 'autoplay *; fullscreen *; gamepad *', name: Track.frameName() });
     Track.opened(g.id);
     frame.onload = () => {
       // hydrogen and geothermal keep loading after their file arrives (#ld): stay on this screen until they are ready
@@ -313,7 +316,7 @@ function route() {
 }
 const go = (g, from) => { pressed = from; location.hash = g.id; };
 $('#home').onclick = () => { location.hash = 'games'; };
-$('#lang').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('arcade-lang', lang); } catch {} speak(); Track.language(); };
+$('#lang').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('arcade-lang', lang); } catch {} if (linked && !kiosk) history.replaceState(null, '', location.pathname + location.hash); speak(); Track.language(); };
 addEventListener('hashchange', route);
 addEventListener('focus', lamp);
 
@@ -327,13 +330,13 @@ if (kiosk) {
   ['pointerdown', 'keydown'].forEach(n => addEventListener(n, touched, { passive: true, capture: true }));
   setInterval(() => {
     if (frame && !frame.contentDocument) return touched(); // opened by double click: touches in the game cannot be seen, so never interrupt
-    if (Date.now() - last < 90000 || (!open && cur === 0 && lang === 'ar' && !GAMES.some(g => g.finished()))) return;
+    if (Date.now() - last < 90000 || (!open && cur === 0 && lang === first && !GAMES.some(g => g.finished()))) return;
     if (open && !asked) asked = Date.now();
     const left = open ? 15 - Math.floor((Date.now() - asked) / 1000) : 0;
     if (left > 0) { $('#idle').hidden = false; $('#idle p').textContent = TEXT[lang].leave(left); return; }
     if (open) { why = 'idle'; location.hash = 'games'; }
     touched();
-    lang = 'ar';
+    lang = first;
     // wait until the game's frame is gone, so it cannot save again after the clearing
     setTimeout(() => {
       try { Object.keys(localStorage).filter(k => k.startsWith('mishkat-')).forEach(k => localStorage.removeItem(k)); } catch {}
