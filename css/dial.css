@@ -146,7 +146,7 @@ body.gated .logo{z-index:61}
   #name{margin:0 0 .28em;line-height:1.15}
   #text{max-width:21em;line-height:1.65;font-size:clamp(15px,2.5vw,50px)}
   #hold{margin-top:clamp(18px,3vh,60px)}
-  body:is(.nav-dock,.nav-cards,.nav-chips) .say{bottom:calc(clamp(18px,3.6vh,70px) + var(--dialh,80px) + 3.6vh + var(--b))}
+  body:is(.nav-dock,.nav-cards,.nav-chips) .say{bottom:calc(clamp(18px,3.6vh,70px) + var(--dialh,80px) + 5vh + var(--b))}
   #boot .gt{font-size:clamp(32px,8.4vw,120px)}
   #boot .gs{font-size:clamp(16px,4vw,50px);max-width:17em}
 }
