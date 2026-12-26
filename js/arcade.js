@@ -39,6 +39,7 @@ function speak() {
   GAMES.forEach(g => { g.btn.querySelector('b').textContent = g[lang].tab; });
   $('#dial').setAttribute('aria-label', t.pick);
   holdText(t.hold);
+  boot?.words();
   if (cur >= 0) words();
   requestAnimationFrame(glide);
   reactor?.size();
@@ -100,48 +101,68 @@ $('#hold').innerHTML = `${bolt}<span></span><div aria-hidden="true">${bolt}<span
 
 // ---------- gameplay behind everything: one layer per game, a still and the film that starts from it ----------
 const shots = $('.shots'), upright = matchMedia('(max-aspect-ratio:1/1)');
-// ---------- a short start: the first game's clip is fetched before the page shows, so it plays at once (at most 4 s) ----------
+// ---------- the gate: the first touch of every visit ----------
+// Phones and browsers may refuse to start a film or a sound before the visitor has touched the page (iPhones in Low Power
+// Mode refuse even silent films). So the visit begins with one button, «تصفح الألعاب»: while the first game's clip downloads
+// the button fills, and the touch on it starts the film and the music together. After it, nothing waits for a touch again.
 const boot = (() => {
   const el = Object.assign(document.createElement('div'), { id: 'boot' });
-  el.setAttribute('role', 'status');
-  el.innerHTML = rings('spin') + '<div class="bar"><i></i></div><span></span>';
+  el.innerHTML = rings('spin') + '<h2 class="gt"></h2><p class="gs"></p><button type="button" class="gb glass" disabled><span class="gf"></span><b></b></button><button type="button" class="gl glass"></button>';
   document.body.append(el);
-  const say = () => lang === 'ar' ? 'يجهز الأركيد' : 'Getting the arcade ready';
-  let done = false, t0 = performance.now();
+  const btn = el.querySelector('.gb');
+  let done = false, ready = false, shown = !/^#(solar|wind|hydrogen|geothermal|race)$/.test(location.hash);
+  if (!shown) el.style.display = 'none';
+  const words = () => {
+    el.querySelector('.gt').textContent = TEXT[lang].title;
+    el.querySelector('.gs').textContent = lang === 'ar' ? 'خمس ألعاب عن الطاقة' : 'Five energy games';
+    btn.querySelector('b').textContent = ready ? (lang === 'ar' ? 'تصفح الألعاب' : 'Explore the games') : (lang === 'ar' ? 'لحظات' : 'One moment');
+    btn.setAttribute('aria-label', btn.querySelector('b').textContent);
+    el.querySelector('.gl').textContent = TEXT[lang].lang;
+  };
   const b = {
     el,
-    show() {
-      if (done) return small();
-      const v = GAMES[Math.max(cur, 0)].film;
-      let p = 0;
-      try { if (v.duration && v.buffered.length) p = Math.min(1, v.buffered.end(v.buffered.length - 1) / Math.min(v.duration, 2.5)); } catch {}
-      el.querySelector('i').style.transform = `scaleX(${p.toFixed(3)})`;
-      el.querySelector('span').textContent = `${say()} ${Math.round(p * 100)}%`;
-    },
     get done() { return done; },
-    end() { if (done) return; done = true; el.classList.add('gone'); setTimeout(() => el.remove(), 700); small(); queue(); },
+    get ready() { return ready; },
+    // progress of the first clip fills the button from its start side
+    show() {
+      small();
+      if (ready) return;
+      const c = CLIPS[clipName(GAMES[Math.max(cur, 0)])];
+      const p = c?.url ? 1 : c?.size ? Math.min(1, c.got / c.size) : 0;
+      btn.style.setProperty('--p', p.toFixed(3));
+      if (p >= 1) b.open();
+    },
+    // the first clip is in (or 6 s have passed): the button can be pressed
+    open() { if (ready) return; ready = true; btn.disabled = false; btn.style.setProperty('--p', 1); el.classList.add('ready'); words(); queue(); tunes(GAMES[cur]); if (!shown) b.end(); },
+    // the touch: film and music start inside it, then the gate leaves
+    end() {
+      if (done) return; done = true;
+      el.classList.add('gone'); setTimeout(() => { el.style.display = 'none'; }, 700);
+      wake(); music(); queue(); small();
+    },
+    // the exhibition screen brings the gate back for the next visitor
+    again() { done = false; shown = true; el.style.display = ''; void el.offsetWidth; el.classList.remove('gone'); words(); if (ready) el.classList.add('ready'); },
+    words,
   };
-  // after the start, a tiny glass ring in the corner shows the other clips arriving, and leaves when all are in
+  btn.addEventListener('click', () => { if (ready) b.end(); });
+  el.querySelector('.gl').addEventListener('click', () => $('#lang').click()); // the language can be chosen before entering
+  setTimeout(() => b.open(), 6000); // a slow line: the button works anyway, the film then streams
+  // after the gate, a tiny glass ring at the top shows the other clips arriving, and leaves when all are in
   const dot = Object.assign(document.createElement('div'), { id: 'fetchdot', className: 'glass' });
   dot.setAttribute('aria-hidden', 'true');
   dot.innerHTML = '<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="14"/><circle class="p" cx="18" cy="18" r="14" pathLength="100"/></svg>';
   document.body.append(dot);
   function small() {
-    // the game on show streams by itself, so it does not count here
-    const names = GAMES.filter(g => !(g === GAMES[cur] && g.film.getAttribute('src') && !g.film.src.startsWith('blob:') && !CLIPS[clipName(g)])).map(clipName), all = names.length;
-    const have = names.filter(n => CLIPS[n]?.url).length, part = names.reduce((a, n) => a + (CLIPS[n]?.size ? Math.min(1, CLIPS[n].got / CLIPS[n].size) : 0), 0);
+    const names = GAMES.map(clipName), all = names.length;
+    const have = names.filter(n => CLIPS[n]?.url).length, part = names.reduce((a, n) => a + (CLIPS[n]?.url ? 1 : CLIPS[n]?.size ? Math.min(1, CLIPS[n].got / CLIPS[n].size) : 0), 0);
     dot.style.setProperty('--p', (part / all * 100).toFixed(1));
-    dot.classList.toggle('on', have < all && !names.some(n => CLIPS[n]?.failed));
+    dot.classList.toggle('on', done && have < all && !names.some(n => CLIPS[n]?.failed));
   }
-  // the page shows when the first clip plays, or after 4 s whatever happens (a still picture stands in)
-  setTimeout(() => b.end(), 4000);
-  // the first film may already be playing when this script arrives: then the start screen is not shown at all
-  const e = window.__early?.film;
-  if (e && !e.paused && e.readyState > 2) el.style.display = 'none';
-  e?.addEventListener('playing', () => b.end(), { once: true });
-  if (performance.now() - t0 > 4000) b.end();
   return b;
 })();
+// every touch also makes sure the shown film runs: a film the browser held back starts at the first touch, wherever it lands
+function wake() { const g = GAMES[cur]; if (!g || open || calm) return; if (!g.film.getAttribute('src')) load(g); if (g.film.paused) g.film.play().catch(() => {}); }
+['pointerdown', 'touchend', 'click', 'keydown'].forEach(n => addEventListener(n, wake, { passive: true, capture: true }));
 GAMES.forEach(g => {
   // the first game's picture and film were already started by the page itself (see index.html); they are used as they are
   const early = window.__early?.id === g.id ? window.__early : null;
@@ -151,8 +172,7 @@ GAMES.forEach(g => {
   if (early) g.shot = early.shot;
   g.film.tabIndex = -1;
   g.film.setAttribute('muted', ''); g.film.setAttribute('playsinline', '');
-  g.film.addEventListener('playing', () => { g.film.classList.add('on'); near(g); if (GAMES[cur] === g) boot.end(); });
-  g.film.addEventListener('progress', () => { if (GAMES[cur] === g) boot.show(); });
+  g.film.addEventListener('playing', () => { g.film.classList.add('on'); near(g); });
   if (!early) { g.layer.append(g.still, g.film); shots.append(g.layer); }
   else if (!g.film.paused && g.film.readyState > 2) { g.film.classList.add('on'); }
 });
@@ -160,6 +180,8 @@ GAMES.forEach(g => {
 // A downloaded clip plays from memory, so changing games never waits for the internet.
 const CLIPS = {}; // name -> { url (blob), got (bytes), size, wait (promise) }
 let fetching = null;
+// the first clip, already downloading since index.html, is known from the start so it is never fetched a second time
+if (window.__early?.clip) CLIPS[window.__early.shot] = window.__early.clip;
 const clipName = g => g.id + (upright.matches ? '-tall' : '');
 function clip(name) {
   if (CLIPS[name]) return CLIPS[name].wait;
@@ -171,7 +193,7 @@ function clip(name) {
     let blob;
     if (r.body && c.size) {
       const rd = r.body.getReader(), parts = [];
-      for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); c.got += value.length; boot.show?.(); }
+      for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); c.got += value.length; boot.show(); }
       blob = new Blob(parts, { type: 'video/mp4' });
     } else blob = await r.blob();
     c.url = URL.createObjectURL(blob);
@@ -189,7 +211,7 @@ function use(g, url) {
 }
 // the queue: the shown game, then the next and the one before, then the others; one download at a time
 function queue() {
-  if (fetching || cur < 0 || !boot.done) return; // nothing competes with the first film while the page starts
+  if (fetching || cur < 0 || !boot.ready) return; // nothing competes with the first clip while the page starts
   const n = GAMES.length, order = [0, 1, n - 1, 2, n - 2].map(d => GAMES[(cur + d) % n]);
   const streaming = g => g.film.getAttribute('src') && !g.film.src.startsWith('blob:'); // already coming by itself
   const next = order.find(g => !CLIPS[clipName(g)]?.url && !CLIPS[clipName(g)]?.failed && !(g === GAMES[cur] && streaming(g)));
@@ -207,7 +229,9 @@ function load(g) {
     else if (!g.film.getAttribute('src')?.endsWith(`/${name}.mp4`)) g.film.removeAttribute('src');
   }
   // the shown game plays at once from its address if its clip is not in memory yet: a film starts long before it is all downloaded
-  if (GAMES[cur] === g && !g.film.getAttribute('src')) { g.film.src = `assets/video/${name}.mp4`; g.film.preload = 'auto'; }
+  // (a clip that is already downloading is awaited instead, so it never comes twice; after the gate a slow one streams)
+  const coming = CLIPS[name] && !CLIPS[name].url && !CLIPS[name].failed;
+  if (GAMES[cur] === g && !g.film.getAttribute('src') && (!coming || boot.done)) { g.film.src = `assets/video/${name}.mp4`; g.film.preload = 'auto'; }
   queue();
 }
 // once a film runs, fetch the games on both sides of it, so the next change is immediate
@@ -297,7 +321,7 @@ function play(g) {
 }
 // the music files are fetched as soon as a game is shown, before any touch; the first touch then only has to start them
 function fetchTune(g) {
-  if (g.asked) return;
+  if (g.asked || !boot.ready) return; // the first clip goes first
   g.asked = true;
   document.body.append(Object.assign(document.createElement('script'), {
     src: `assets/sounds/${g.id}.js`,
@@ -313,7 +337,7 @@ function decode(g) {
 // the shown game first, then its two neighbours
 function tunes(g) {
   const i = GAMES.indexOf(g), n = GAMES.length;
-  if (!boot.done) return setTimeout(() => tunes(GAMES[cur]), 1200); // the first film goes first
+  if (!boot.ready) return; // the first clip goes first; the gate asks again when it is in
   fetchTune(g);
   setTimeout(() => [1, n - 1].forEach(d => fetchTune(GAMES[(i + d) % n])), 1200);
 }
@@ -542,6 +566,7 @@ if (kiosk) {
       hear(); music();
       speak();
       pick(0);
+      boot.again(); // the next visitor starts at the gate
     }, 500);
   }, 1000);
 }
@@ -549,7 +574,10 @@ $('#idle button').onclick = touched;
 
 speak();
 pick(Math.max(0, GAMES.findIndex(g => '#' + g.id === location.hash)));
-{ const f = GAMES[cur].film; if (!f.paused && f.readyState > 2) { f.classList.add('on'); near(GAMES[cur]); boot.end(); } }
+{ const f = GAMES[cur].film; if (!f.paused && f.readyState > 2) f.classList.add('on'); }
+// the first clip may have started downloading in index.html before this script: it joins the list of clips here
+{ const e = window.__early; if (e?.clip) { e.clip.wait.then(() => boot.show(), () => { delete CLIPS[e.shot]; boot.open(); }); e.clip.tick = () => boot.show(); boot.show(); } else boot.open(); }
+boot.words();
 route();
 requestAnimationFrame(tickFrame);
 

@@ -26,12 +26,17 @@
 <body>
 <main>
   <div class="room" aria-hidden="true"><div class="shots"></div></div>
-  <!-- the first game's film starts downloading here, before the heavy scripts, so it plays as soon as the page opens -->
+  <!-- the first game's clip starts downloading here, before the heavy scripts; the gate («تصفح الألعاب») shows its progress -->
   <script>(function(){var ids=['solar','wind','hydrogen','geothermal','race'],h=location.hash.slice(1),id=ids.indexOf(h)>=0?h:'solar',n=id+(matchMedia('(max-aspect-ratio:1/1)').matches?'-tall':'');
   var L=document.createElement('div'),im=new Image(),v=document.createElement('video');im.alt='';im.src='assets/images/'+n+'.jpg';
-  v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';v.src='assets/video/'+n+'.mp4';
+  v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';
   v.addEventListener('playing',function(){v.classList.add('on')});L.className='on';L.append(im,v);document.querySelector('.shots').append(L);
-  window.__early={id:id,layer:L,still:im,film:v,shot:n};if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(function(){})})()</script>
+  var c={got:0,size:0,url:null};
+  c.wait=fetch('assets/video/'+n+'.mp4').then(function(r){if(!r.ok)throw 0;c.size=+r.headers.get('content-length')||0;
+    if(!r.body||!c.size)return r.blob();var rd=r.body.getReader(),parts=[];
+    return (function pump(){return rd.read().then(function(x){if(x.done)return new Blob(parts,{type:'video/mp4'});parts.push(x.value);c.got+=x.value.length;if(c.tick)c.tick();return pump()})})()})
+   .then(function(b){c.url=URL.createObjectURL(b);if(!v.getAttribute('src')){v.src=c.url;if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(function(){})}return c.url});
+  window.__early={id:id,layer:L,still:im,film:v,shot:n,clip:c}})()</script>
   <canvas id="gl" aria-hidden="true"></canvas>
   <img class="logo" src="assets/branding/logo-white.webp" alt="مركز مشكاة التفاعلي" width="180" height="122">
   <div class="tools"><button id="sound" type="button"></button><button id="lang" type="button" lang="en">English</button></div>
