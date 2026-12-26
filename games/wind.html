@@ -155,6 +155,17 @@ html,body{touch-action:none}button{touch-action:manipulation}#touch button{touch
 @media(min-width:761px),(max-height:480px){.en #title{padding-left:54vw}.en #end{padding-left:max(48vw,calc(94vw - 640px))}}
 @media(max-height:480px){.en #end{padding-left:max(50vw,calc(94vw - 640px));padding-right:16px}}
 @media(max-width:760px) and (max-height:480px){.en #end>*,.en #end ol{max-width:47.5vw}.en #end dl{gap:4px 16px}.en #end .btns{gap:10px}.en #end .btns button{padding-inline:22px}.en #title h1{font-size:42px;white-space:nowrap}.en #title #bStart{white-space:nowrap;padding-inline:20px;font-size:18px}}
+/* message board: light blue glass at the top middle, one message at a time */
+#board{position:absolute;z-index:6;left:50%;top:calc(22px + var(--t));transform:translate(-50%,-8px);opacity:0;visibility:hidden;transition:opacity .18s,transform .18s,visibility 0s .18s;pointer-events:none;isolation:isolate;width:max-content;max-width:min(560px,60vw);padding:12px 44px 14px;border-radius:48px;text-align:center;text-wrap:balance;color:#fff;font-size:24px;line-height:1.42;font-weight:700;text-shadow:0 1px 3px rgba(3,9,24,.9),0 0 12px rgba(3,9,24,.6);background:radial-gradient(ellipse at center,rgba(6,34,74,.32) 40%,rgba(0,152,223,.62) 118%);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);box-shadow:inset 0 0 26px rgba(0,152,223,.75),0 6px 22px rgba(0,112,192,.3)}
+#board::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;padding:1.5px;background:linear-gradient(180deg,#D8F2FF,#35B9FA);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+#board.go{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .22s,transform .35s var(--out)}#board.new{animation:bd .34s var(--out)}@keyframes bd{from{opacity:.2;transform:translate(-50%,-10px) scale(.97)}}
+#board p{margin:0}#board small,#board em{display:block;font-size:15px;line-height:1.4;font-style:normal;color:#CDEEFF}#board em{color:#FFE0B0}#board small:empty,#board em:empty{display:none}#board kbd{min-width:32px;height:29px;padding:0 9px;font-size:15px}
+.paused #board{visibility:hidden}.popping #goal{opacity:0}#goal{transition:opacity .4s}
+#stamp{top:24%}#radio{top:calc(134px + var(--t))!important;max-width:clamp(190px,calc(50vw - 310px),340px)}
+@media(max-width:760px),(max-height:480px){#board{font-size:17px;padding:7px 28px 9px;border-radius:34px}#board small,#board em{font-size:13px}#board kbd{height:25px;font-size:13px}}
+@media(max-height:480px){#board{top:calc(10px + var(--t));max-width:46vw}#stamp{top:calc(104px + var(--t))}#stamp b{font-size:20px}#stamp span{max-width:200px;text-align:center;font-size:14px;line-height:1.35}#radio{top:calc(98px + var(--t))!important;max-width:25vw}}
+@media(max-width:760px) and (min-height:481px){#board{top:calc(212px + var(--t));font-size:18px;max-width:90vw}#board small,#board em{font-size:14px}#stamp{top:calc(324px + var(--t))}.touch #streak{top:calc(392px + var(--t))}#radio{top:calc(86px + var(--t))!important;max-width:calc(100vw - 216px)}}
+@media(prefers-reduced-motion:reduce){#board.new{animation:none}}
 </style>
 </head>
 <body><script src="../js/track.js" data-game="wind"></script>
@@ -173,7 +184,7 @@ html,body{touch-action:none}button{touch-action:manipulation}#touch button{touch
     <div id="way"><svg viewBox="0 0 24 24"><path d="M12 3l7 9h-4v8H9v-8H5z"/></svg><span></span></div>
   </div>
 
-  <div id="hint"></div>
+  <div id="board" role="status"><small></small><p></p><em></em></div>
   <div id="radio"><p><b></b><span></span></p></div>
   <div id="fact"><b></b><p></p></div>
 
@@ -16551,9 +16562,40 @@ const key = k => `<kbd>${ico[k] || k}</kbd>`;
 exports.key = key;
 exports.ui = { touch: false,
     show(id, on) { (0, exports.$)(id).classList.toggle('off', !on); },
-    goal(t, s = '') { const g = (0, exports.$)('#goal'), same = (0, exports.$)('#goalT').textContent == t, r = () => { g.classList.remove('pop'); root().classList.remove('popping'); }; this.sub(s); if (same)
-        return; clearTimeout(this._g); (0, exports.$)('#goalT').textContent = t; r(); if (!t)
-        return; const W = innerWidth, H = innerHeight, up = W <= 760 && H > 480; g.style.transition = 'none'; const b = (0, exports.$)('#goalT').getBoundingClientRect(), k = Math.min(up ? 1.7 : 1.9, (W - (ENGLISH ? 170 : 36)) / Math.max(1, b.width)); g.style.setProperty('--k', k.toFixed(3)); g.style.setProperty('--dx', (W / 2 + b.width * k / 2 - b.right).toFixed(0) + 'px'); g.style.setProperty('--dy', (H * (up ? .22 : H <= 480 ? .17 : .13) - b.top).toFixed(0) + 'px'); g.classList.add('pop'); root().classList.add('popping'); void g.offsetWidth; g.style.transition = ''; this._g = setTimeout(r, 1500); }, sub(s) { if (this._s !== s) {
+    // One message at a time. Order: a note that just appeared, a new task, a note, an instruction.
+    B: { task: null, note: null, hint: null },
+    put(k, m) { this.B[k] = m; this.turn(); if (!this._b)
+        this._b = setInterval(() => this.turn(.1), 100); },
+    turn(d = 0) { const B = this.B, c = root().classList, e = (0, exports.$)('#board'), n = this._on; if (d && !c.contains('paused') && n && B[n.k] === n) {
+        n.seen += d;
+        if (n.left && n.seen >= n.left)
+            B[n.k] = null;
+    } const m = c.contains('cine') ? null : B.note && B.note.seen > 0 && B.note.seen < 3 ? B.note : B.task || B.note || B.hint; if (m !== this._on) {
+        this._on = m;
+        c.toggle('popping', !!m && m.k == 'task');
+        e.classList.toggle('go', !!m);
+        if (m) {
+            e.children[0].textContent = m.label;
+            e.children[1].innerHTML = m.text;
+            e.children[2].textContent = m.sub || '';
+            e.classList.remove('new');
+            void e.offsetWidth;
+            e.classList.add('new');
+            this._r0 = e.getBoundingClientRect();
+        }
+    } if (!B.task && !B.note && !B.hint) {
+        clearInterval(this._b);
+        this._b = 0;
+    } },
+    msg(k, text, left, label, sub) { this.put(k, { k, text, left, label, sub, seen: 0 }); },
+    note(label, text, d) { this.msg('note', text, d, label); },
+    covers(x, y) { const o = this._on && this._r0, R = o || null; const st = this._st0; if (st && performance.now() - st.t < 1100 && x > st.left - 30 && x < st.right + 30 && y > st.top - 34 && y < st.bottom + 34)
+        return true; if (R && x > R.left - 30 && x < R.right + 30 && y > R.top - 34 && y < R.bottom + 34)
+        return true; const q = (0, exports.$)('#radio'); if (!q.classList.contains('go'))
+        return false; const r = this._rr; return r && x > r.left - 30 && x < r.right + 30 && y > r.top - 34 && y < r.bottom + 34; },
+    goal(t, s = '', now = (ENGLISH ? "Your task now" : 'مهمتك الآن')) { const same = (0, exports.$)('#goalT').textContent == t; this.sub(s); if (same)
+        return; (0, exports.$)('#goalT').textContent = t; if (!t)
+        return this.put('task', null); this.msg('task', t, s ? 2.6 : 2, now, s); }, sub(s) { if (this._s !== s) {
         this._s = s;
         (0, exports.$)('#goalS').textContent = s;
     } },
@@ -16561,18 +16603,14 @@ exports.ui = { touch: false,
         m.style.setProperty('--v', v.toFixed(3));
         m.classList.toggle('ok', !!ok);
     } },
-    hint(h, d = 0) { clearTimeout(this._h); const e = (0, exports.$)('#hint'); if (!h) {
-        e.classList.remove('go');
-        return;
-    } e.innerHTML = h; e.classList.add('go'); if (d)
-        this._h = setTimeout(() => e.classList.remove('go'), d * 1000); },
-    stamp(t, s) { const e = (0, exports.$)('#stamp'); e.children[0].textContent = t; e.children[1].textContent = s; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); },
-    radio(k, t, d) { clearTimeout(this._r); const e = (0, exports.$)('#radio'); e.querySelector('b').textContent = k; e.querySelector('span').textContent = t; e.classList.add('go'); (0, audio_js_1.play)('ui'); this._r = setTimeout(() => e.classList.remove('go'), (d || 1.8 + t.split(' ').length * .36) * 1000); },
+    hint(h, d = 0) { h ? this.msg('hint', h, d, (ENGLISH ? "Your task now" : 'مهمتك الآن')) : this.put('hint', null); },
+    stamp(t, s) { const e = (0, exports.$)('#stamp'); e.children[0].textContent = t; e.children[1].textContent = s; e.classList.remove('go'); const w = e.offsetWidth / 2, x = e.offsetLeft, y = e.offsetTop; this._st0 = { t: performance.now(), left: x - w, right: x + w, top: y, bottom: y + e.offsetHeight }; e.classList.add('go'); },
+    radio(k, t, d) { clearTimeout(this._r); const e = (0, exports.$)('#radio'); e.querySelector('b').textContent = k; e.querySelector('span').textContent = t; this._rr = { left: e.offsetLeft, top: e.offsetTop, right: e.offsetLeft + e.offsetWidth, bottom: e.offsetTop + e.offsetHeight }; e.classList.add('go'); (0, audio_js_1.play)('ui'); this._r = setTimeout(() => e.classList.remove('go'), (d || 1.8 + t.split(' ').length * .36) * 1000); },
     fact(t, s) { clearTimeout(this._f); const e = (0, exports.$)('#fact'); e.children[0].textContent = t; e.children[1].textContent = s; e.classList.add('go'); (0, audio_js_1.play)('fact'); this._f = setTimeout(() => e.classList.remove('go'), 9500); },
     cine(on) { root().classList.toggle('cine', on); exports.ui.show('#hud', !on); exports.ui.show('#touch', !on && exports.ui.touch); if (on) {
-        (0, exports.$)('#hint').classList.remove('go');
+        this.B = { task: null, note: null, hint: null };
         (0, exports.$)('#radio').classList.remove('go');
-    } },
+    } this.turn(); },
     say(kind, text) { return new Promise(res => { const d = (0, exports.$)('#dlg'), b = (0, exports.$)('.say'); d.classList.add('go'); (0, exports.$)('#dName').textContent = kind; (0, exports.$)('#dText').innerHTML = text.split(' ').map((w, i) => `<span style="--i:${i}">${w}</span>`).join(' '); b.classList.remove('in'); void b.offsetWidth; b.classList.add('in'); (0, audio_js_1.play)('ui'); (0, input_js_1.flush)(); let done = false, el = 0; const dur = 2400 + text.split(' ').length * 430; const fin = () => { if (done)
         return; done = true; clearInterval(iv); (0, exports.$)('#dNext').onclick = null; res(); }; (0, exports.$)('#dNext').onclick = fin; const iv = setInterval(() => { if (exports.ui.hold)
         return; el += 50; if (exports.ui.abort || (((0, input_js_1.take)('OK') || (0, input_js_1.take)('J')) && el > 250) || el > dur)
@@ -17299,7 +17337,7 @@ function hold(on) { const P = state_js_1.G.player; P.frozen = on; input_js_1.inp
     P.press = 0;
     P.crouch = 0;
 } }
-const K = () => ui_js_1.ui.touch ? { st: (ENGLISH?"Move the stick to steer the board":'حرك العصا لتوجه اللوح'), up: (ENGLISH?"Ride along the wave, then fly off the top!":'انزلق بمحاذاة الموجة، ثم طر من قمتها!'), bo: (ENGLISH?"Press <b>Jet</b>":'اضغط <b>نفاث</b>'), tr: (ENGLISH?"Press <b>Trick</b> again and again!":'اضغط <b>حركة</b> مرة بعد مرة!'), pr: (ENGLISH?"Hold <b>Jump</b> as you ride down the wave to go faster":'اضغط مطولا على <b>اقفز</b> وأنت تنزل الموجة لتسرع'), wl: (ENGLISH?"Stick left takes you up the wall of water":'العصا يسارا تصعد بك جدار الماء'), dv: (ENGLISH?"The stick steers you in every direction":'العصا توجهك في كل الاتجاهات') } : { st: `${ENGLISH?"Steer the board with":"وجه اللوح بالسهمين"} ${ENGLISH ? (0, ui_js_1.key)('L') + (0, ui_js_1.key)('R') : (0, ui_js_1.key)('R') + (0, ui_js_1.key)('L')}`, up: (ENGLISH?"Ride along the wave, then fly off the top!":'انزلق بمحاذاة الموجة، ثم طر من قمتها!'), bo: `${ENGLISH?"Press":"اضغط"} ${(0, ui_js_1.key)('Shift')} ${ENGLISH?"for jets":"للنفاثات"}`, tr: `${ENGLISH?"Press":"اضغط"} ${(0, ui_js_1.key)('E')} ${ENGLISH?"again and again!":"مرة بعد مرة!"}`, pr: `${ENGLISH?"Hold":"اضغط مطولا على"} ${(0, ui_js_1.key)((ENGLISH?"Space":'المسافة'))} ${ENGLISH?"as you ride down the wave to go faster":"وأنت تنزل الموجة لتسرع"}`, wl: `${(0, ui_js_1.key)('L')} ${ENGLISH?"takes you up the wall of water":"يصعد بك جدار الماء"}`, dv: `${ENGLISH?"The arrows steer you":"الأسهم توجهك"} ${(0, ui_js_1.key)('U')}${(0, ui_js_1.key)('D')}${ENGLISH ? (0, ui_js_1.key)('L') + (0, ui_js_1.key)('R') : (0, ui_js_1.key)('R') + (0, ui_js_1.key)('L')}` };
+const K = () => ui_js_1.ui.touch ? { st: (ENGLISH?"Move the stick to steer the board":'حرك العصا لتوجه اللوح'), up: (ENGLISH?"Ride along the wave, then jump off the top!":'انزلق بمحاذاة الموجة، ثم اقفز من قمتها!'), bo: (ENGLISH?"Press <b>Jet</b>":'اضغط <b>نفاث</b>'), tr: (ENGLISH?"Press <b>Trick</b> again and again!":'اضغط <b>حركة</b> مرة بعد مرة!'), pr: (ENGLISH?"Hold <b>Jump</b> as you ride down the wave to go faster":'اضغط مطولا على <b>اقفز</b> وأنت تنزل الموجة لتسرع'), wl: (ENGLISH?"Stick left takes you up the wall of water":'العصا يسارا تصعد بك جدار الماء'), dv: (ENGLISH?"The stick steers you in every direction":'العصا توجهك في كل الاتجاهات') } : { st: `${ENGLISH?"Steer the board with":"وجه اللوح بالسهمين"} ${ENGLISH ? (0, ui_js_1.key)('L') + (0, ui_js_1.key)('R') : (0, ui_js_1.key)('R') + (0, ui_js_1.key)('L')}`, up: (ENGLISH?"Ride along the wave, then jump off the top!":'انزلق بمحاذاة الموجة، ثم اقفز من قمتها!'), bo: `${ENGLISH?"Press":"اضغط"} ${(0, ui_js_1.key)('Shift')} ${ENGLISH?"for jets":"للنفاثات"}`, tr: `${ENGLISH?"Press":"اضغط"} ${(0, ui_js_1.key)('E')} ${ENGLISH?"again and again!":"مرة بعد مرة!"}`, pr: `${ENGLISH?"Hold":"اضغط مطولا على"} ${(0, ui_js_1.key)((ENGLISH?"Space":'المسافة'))} ${ENGLISH?"as you ride down the wave to go faster":"وأنت تنزل الموجة لتسرع"}`, wl: `${(0, ui_js_1.key)('L')} ${ENGLISH?"takes you up the wall of water":"يصعد بك جدار الماء"}`, dv: `${ENGLISH?"The arrows steer you":"الأسهم توجهك"} ${(0, ui_js_1.key)('U')}${(0, ui_js_1.key)('D')}${ENGLISH ? (0, ui_js_1.key)('L') + (0, ui_js_1.key)('R') : (0, ui_js_1.key)('R') + (0, ui_js_1.key)('L')}` };
 const RIDE = ['ride', 'dive', 'jump', 'line', 'storm', 'home', 'free'];
 function common(d) {
     const P = state_js_1.G.player, on = RIDE.includes(state_js_1.G.mode) && !state_js_1.G.cine && !P.frozen;
@@ -17341,7 +17379,7 @@ function common(d) {
                 sy = Math.max(sy, 2 * top / H - 1);
         }
         const hy = (-sy * .5 + .5) * innerHeight;
-        wy.style.opacity = ds < 40 || (innerWidth < 760 && (0, ui_js_1.$)('#hint').classList.contains('go') && Math.abs(hy - innerHeight * .31) < 64) || (innerHeight < 480 && hy < 125 && Math.abs(sx) < .5 && (0, ui_js_1.$)('#hint').classList.contains('go')) ? 0 : 1;
+        wy.style.opacity = ds < 40 || ui_js_1.ui.covers((sx * .5 + .5) * innerWidth, hy) ? 0 : 1;
         wy.style.transform = `translate(${(sx * .5 + .5) * innerWidth}px,${(-sy * .5 + .5) * innerHeight}px) translate(-50%,-50%)`;
         wy.lastElementChild.textContent = `${Math.round(ds)} ${ENGLISH?"m":"م"}`;
         wy.firstElementChild.style.transform = Math.abs(ex) >= m - .01 ? `rotate(${ex > 0 ? 90 : -90}deg)` : 'rotate(180deg)';
@@ -17466,7 +17504,7 @@ state_js_1.G.cb = { float(f) { const P = state_js_1.G.player; D.fl = (D.fl || 0)
 state_js_1.G.onGust = () => { (0, audio_js_1.play)('gust'); D.gust = (D.gust || 0) + 1; if (D.gust == 1)
     ui_js_1.ui.radio(N, (ENGLISH?"The wind lifts the board's wings up!":'تيار الريح يحمل جناحي اللوح إلى أعلى!'), 4); };
 const follow = (k = .8, off = 0) => p => ({ h: Math.atan2((0, map_js_1.pathX)(p.z - 85) + off - p.x, -85), k }), goto = (x, z, k = 1.1) => p => ({ h: Math.atan2(x - p.x, z - p.z), k });
-function resetFor() { run++; const P = state_js_1.G.player; P.inf = P.calm = 0; P.tube = null; state_js_1.G.tube.off(); tube_js_1.tb.foam = 1; tube_js_1.tb.kr = 0; state_js_1.G.foam = state_js_1.G.foamTo = 0; state_js_1.G.tcam = 0; P.rail = P.deep = null; state_js_1.G.crest.off(); dive_js_1.DU.uOn.value = 0; tick = null; ui_js_1.ui.abort = true; setTimeout(() => ui_js_1.ui.abort = false, 80); ui_js_1.ui.sayEnd(); (0, ui_js_1.$)('#dSkip').onclick = skipTalk; ui_js_1.ui.hint(''); (0, ui_js_1.$)('#radio').classList.remove('go'); state_js_1.G.tow.off(); state_js_1.G.player.blocks = state_js_1.G.player.blocks.filter(b => !b.raft); Object.assign(state_js_1.G, { cine: null, fadeTo: 0, stand: 0, cheer: 0, hips: 0, think: 0, point: 0, pose: 0, poseY: 0, camD: 0, camH: 0, camO: undefined, lookAt: null, lookK: 0, lookYaw: 0, lookPitch: 0, standYaw: undefined, onLand: null, onTake: null, onFloat: null, onHoop: null, carry: false, slowTo: 1, slow: 1, ampK: 1, raftUp: 0 }); beamAt = mapTo = null; Object.assign(P, { assist: null, arena: null, home: null, launch: null, noTrick: false, stick: false, steerK: 1, cruise: 21, streak: 0, mul: 1, fever: 0 }); state_js_1.G.plug.visible = state_js_1.G.raft.visible = state_js_1.G.tip.visible = false; state_js_1.G.cables.forEach(c => c.o.visible = false); state_js_1.G.link.o.visible = false; state_js_1.G.hoops.clear(); Object.assign(sea_js_1.sea.hump, { to: 0, a: 0, w: 34, l: 95 }); state_js_1.G.dim = 0; state_js_1.G.water.u.uMk.value.w = 0; state_js_1.G.logo.o.visible = false; state_js_1.G.city.to = state_js_1.G.city.lit = 0; ui_js_1.ui.show('#sky', 0); ui_js_1.ui.show('#gauge', 1); ui_js_1.ui.meter(0); hold(false); (0, ui_js_1.$)('#end').classList.add('off'); }
+function resetFor() { run++; const P = state_js_1.G.player; P.inf = P.calm = 0; P.tube = null; state_js_1.G.tube.off(); tube_js_1.tb.foam = 1; tube_js_1.tb.kr = 0; state_js_1.G.foam = state_js_1.G.foamTo = 0; state_js_1.G.tcam = 0; P.rail = P.deep = null; state_js_1.G.crest.off(); dive_js_1.DU.uOn.value = 0; tick = null; ui_js_1.ui.abort = true; setTimeout(() => ui_js_1.ui.abort = false, 80); ui_js_1.ui.sayEnd(); (0, ui_js_1.$)('#dSkip').onclick = skipTalk; ui_js_1.ui.B = { task: null, note: null, hint: null }; (0, ui_js_1.$)('#goalT').textContent = ''; ui_js_1.ui.turn(); (0, ui_js_1.$)('#radio').classList.remove('go'); state_js_1.G.tow.off(); state_js_1.G.player.blocks = state_js_1.G.player.blocks.filter(b => !b.raft); Object.assign(state_js_1.G, { cine: null, fadeTo: 0, stand: 0, cheer: 0, hips: 0, think: 0, point: 0, pose: 0, poseY: 0, camD: 0, camH: 0, camO: undefined, lookAt: null, lookK: 0, lookYaw: 0, lookPitch: 0, standYaw: undefined, onLand: null, onTake: null, onFloat: null, onHoop: null, carry: false, slowTo: 1, slow: 1, ampK: 1, raftUp: 0 }); beamAt = mapTo = null; Object.assign(P, { assist: null, arena: null, home: null, launch: null, noTrick: false, stick: false, steerK: 1, cruise: 21, streak: 0, mul: 1, fever: 0 }); state_js_1.G.plug.visible = state_js_1.G.raft.visible = state_js_1.G.tip.visible = false; state_js_1.G.cables.forEach(c => c.o.visible = false); state_js_1.G.link.o.visible = false; state_js_1.G.hoops.clear(); Object.assign(sea_js_1.sea.hump, { to: 0, a: 0, w: 34, l: 95 }); state_js_1.G.dim = 0; state_js_1.G.water.u.uMk.value.w = 0; state_js_1.G.logo.o.visible = false; state_js_1.G.city.to = state_js_1.G.city.lit = 0; ui_js_1.ui.show('#sky', 0); ui_js_1.ui.show('#gauge', 1); ui_js_1.ui.meter(0); hold(false); (0, ui_js_1.$)('#end').classList.add('off'); }
 const LK = ['morning', 'morning', 'gold', 'gold', 'gold'];
 function world(c) { (0, env_js_1.setLook)(LK[c]); state_js_1.G.turb.forEach((t, i) => { t.yaw = 0; const run = i < 3 ? 0 : i == 3 ? c > 2 : i < 9 ? c > 3 : 0; t.on = t.onTo = run ? 1 : 0; t.w = t.wTo = run ? 1.3 : 0; t.gap = 0; if (i == 9) {
     t.fix();
@@ -17521,7 +17559,7 @@ async function ride1() {
     let sd = 0;
     await until(d => { sd += Math.abs(input_js_1.inp.steer) * d; return P.p.z < START[0] - 75 || sd > 1.1 && P.p.z < START[0] - 50; });
     ui_js_1.ui.hint(k.up);
-    wait(5).then(() => ui_js_1.ui.hint('')).catch(() => { });
+    wait(5).then(() => { ui_js_1.ui.hint(''); ui_js_1.ui.note((ENGLISH ? "Why dive?" : 'لماذا نغوص؟'), (ENGLISH ? "The undersea cable is unplugged. The big wave will take you down to fix it." : 'الكابل مفصول تحت الماء. الموجة الكبيرة ستنزلك إليه لتصلحه.'), 6); }).catch(() => { });
     ui_js_1.ui.radio(N, (ENGLISH?"The storm stopped the turbines. I'll bring back the light.":'أوقفت العاصفة التوربينات. سأعيد النور.'), 3.6);
     await until(() => P.p.z < map_js_1.MAP.rise && (P.ground || P.p.z < map_js_1.MAP.rise - 60));
     state_js_1.G.crest.fade();
@@ -18307,7 +18345,7 @@ async function free(sky) {
     state_js_1.G.onHoop = r => { let k = 0; const id = run; until(d => (k += d) > 14, id).then(() => r.on = 1).catch(() => { }); };
     let n = 0, cur = null, snap, gap = 3, bs = store.get().free || 0;
     const next = () => { cur = DARE[n++ % DARE.length]; snap = { ...D }; P.kinds.clear(); ui_js_1.ui.goal(cur[0], `${ENGLISH?"Reward:":"مكافأة"} ${cur[1].toLocaleString('en-US')} ${ENGLISH?"points":"نقطة"}${bs ? (ENGLISH?". Best score: ":'. أفضل نتيجة: ') + bs.toLocaleString('en-US') : ''}`); };
-    ui_js_1.ui.goal((ENGLISH?"Free roam":'تجول حر'));
+    ui_js_1.ui.goal((ENGLISH?"Free roam":'تجول حر'), '', '');
     const curl = curls(P.arena), A = P.arena, K0 = state_js_1.G.crest;
     K0.start(3);
     const way = a => { const x = Math.sin(P.h), z = Math.cos(P.h), X = P.p.x + x * a, Z = P.p.z + z * a; return tube_js_1.tb.on || Math.hypot(X - A.x, Z - A.z) > A.r - 60 || X > 640 || state_js_1.G.turb.some(t => { const u = (t.x - P.p.x) * x + (t.z - P.p.z) * z, s = -(t.x - P.p.x) * z + (t.z - P.p.z) * x; return u > 30 && u < a + 70 && Math.abs(s) < 16; }) ? null : { x: X, z: Z, h: P.h }; };
@@ -18318,7 +18356,7 @@ async function free(sky) {
         gap = 2.4;
         (0, audio_js_1.play)('clean');
         state_js_1.G.flash = .1;
-        ui_js_1.ui.goal((ENGLISH?"Well done!":'أحسنت!'), `${c[1].toLocaleString('en-US')} ${ENGLISH?"points":"نقطة"}`);
+        ui_js_1.ui.goal((ENGLISH?"Well done!":'أحسنت!'), `${c[1].toLocaleString('en-US')} ${ENGLISH?"points":"نقطة"}`, '');
         state_js_1.G.fx.sparks(v.copy(P.p).setY(P.p.y + 2), 50, 11, [1, .6, .15], 1, .22);
     }
     else if (!cur && (gap -= d) < 0)
