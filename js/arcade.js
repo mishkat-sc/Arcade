@@ -22,7 +22,9 @@ const SIGN = {
   race: '<path d="M12 3v18"/><circle cx="6.5" cy="9" r="2.8"/><path d="M6.5 3.4v1M6.5 13.6v1M1.6 9h1M10.4 9h-1"/><path d="M13.6 10.5c1.3-1.2 2.6-1.2 3.9 0s2.6 1.2 3.9 0M13.6 15c1.3-1.2 2.6-1.2 3.9 0s2.6 1.2 3.9 0"/><path d="M3 18.5h6"/>',
 };
 const NAVS = ['dock', 'cards', 'chips'];
-const NAV = (q => NAVS.includes(q) ? q : 'cards')(new URLSearchParams(location.search).get('nav'));
+// each game's colour on the picker: its sign always, the glass lens when it is the chosen game. The race is half sun, half wind.
+const TINT = { solar: '#ffb83d', wind: '#4cc6ff', hydrogen: '#7aa6ff', geothermal: '#3fdc8a', race: '#ffb83d', race2: '#4cc6ff' };
+const NAV = (q => NAVS.includes(q) ? q : 'dock')(new URLSearchParams(location.search).get('nav'));
 document.body.classList.add('nav-' + NAV);
 
 // ---------- words ----------
@@ -62,7 +64,10 @@ GAMES.forEach((g, i) => {
   g.btn = document.createElement('button');
   g.btn.type = 'button';
   g.btn.style.setProperty('--k', g.color);
-  g.btn.innerHTML = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${SIGN[g.id] || ''}</svg><img class="pic" src="assets/images/thumb-${g.id}.webp" alt="" draggable="false" width="96" height="96" decoding="async"><span><b></b>${tick}</span><i></i>`;
+  g.btn.style.setProperty('--tint', TINT[g.id] || g.color);
+  g.btn.style.setProperty('--tint2', TINT[g.id + '2'] || TINT[g.id] || g.color);
+  g.btn.dataset.g = g.id;
+  g.btn.innerHTML = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ink-${g.id}" x1="0" x2="1"><stop offset=".5" style="stop-color:var(--tint)"/><stop offset=".5" style="stop-color:var(--tint2)"/></linearGradient></defs>${SIGN[g.id] || ''}</svg><img class="pic" src="assets/images/thumb-${g.id}.webp" alt="" draggable="false" width="96" height="96" decoding="async"><span><b></b>${tick}</span><i></i>`;
   if (NAV !== 'dock') g.btn.classList.add('glass');
   g.btn.onclick = () => pick(i);
   $('#dial').append(g.btn);
@@ -78,7 +83,10 @@ const count = Object.assign(document.createElement('div'), { id: 'count' }); doc
 function glide() {
   if (cur < 0) return;
   const b = GAMES[cur].btn;
-  if (NAV === 'dock') { lens.style.width = b.offsetWidth + 'px'; lens.style.transform = `translateX(${b.offsetLeft}px)`; }
+  if (NAV === 'dock') {
+    lens.style.width = b.offsetWidth + 'px'; lens.style.transform = `translateX(${b.offsetLeft}px)`;
+    ['--tint', '--tint2'].forEach(v => lens.style.setProperty(v, b.style.getPropertyValue(v)));
+  }
   count.textContent = lang === 'ar' ? `اللعبة ${cur + 1} من ${GAMES.length}` : `Game ${cur + 1} of ${GAMES.length}`;
   root.style.setProperty('--dialh', dial.offsetHeight + 'px');
   arrows[0].setAttribute('aria-label', lang === 'ar' ? 'اللعبة السابقة' : 'Previous game');
@@ -435,7 +443,6 @@ if (kiosk) {
       hear(); music();
       speak();
       pick(0);
-      showHint(); // the next visitor gets the hint again
     }, 500);
   }, 1000);
 }
@@ -461,7 +468,7 @@ function showHint() {
     tipT = setTimeout(() => tip.classList.remove('on'), 6500);
   }, 2200);
 }
+// the hint is kept but switched off (asked on 26 Dec 2026); call showHint() to bring it back
 const quiet = () => { clearTimeout(tipT); tip.classList.remove('on'); };
 ['pointerdown', 'keydown'].forEach(n => addEventListener(n, quiet, { passive: true }));
-showHint();
 }
