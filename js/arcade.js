@@ -13,6 +13,17 @@ const first = linked === 'en' ? 'en' : 'ar'; // the exhibition screen goes back 
 const emblem = g => rings(`only ${[].concat(g.ring).join(' ')} ${g.move}`).replace('<svg', `<svg style="--c:${g.color}"`);
 const bolt = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.5 5 13.5h6l-1 8 8.5-11h-6z"/></svg>';
 const tick = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.8 4.8L19 7.5"/></svg>';
+// a small sign for each game on the picker
+const SIGN = {
+  solar: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/>',
+  wind: '<path d="M12 11.2V21.5M9.5 21.5h5"/><circle cx="12" cy="9.6" r="1.6"/><path d="M12.4 8.1 13.4 2.6c.1-.6.9-.6 1 0l.2 4.9M13.5 10.3l4.9 2.6c.5.3.2 1.1-.4 1l-4.7-1.4M10.4 10.1 6.3 13.6c-.5.4-1.1-.2-.8-.7l2.7-4.1"/>',
+  hydrogen: '<circle cx="7.4" cy="12" r="3.6"/><circle cx="16.6" cy="12" r="3.6"/><path d="M11 12h2"/><path d="M6.2 12h2.4M7.4 10.8v2.4M15.4 12h2.4M16.6 10.8v2.4"/>',
+  geothermal: '<circle cx="12" cy="13" r="8.5"/><circle cx="12" cy="13" r="4.6"/><circle cx="12" cy="13" r="1.4" fill="currentColor"/><path d="M8.6 3.4c.6-.9.6-1.7 0-2.4M12 3.6c.6-.9.6-1.7 0-2.4M15.4 3.4c.6-.9.6-1.7 0-2.4"/>',
+  race: '<path d="M12 3v18"/><circle cx="6.5" cy="9" r="2.8"/><path d="M6.5 3.4v1M6.5 13.6v1M1.6 9h1M10.4 9h-1"/><path d="M13.6 10.5c1.3-1.2 2.6-1.2 3.9 0s2.6 1.2 3.9 0M13.6 15c1.3-1.2 2.6-1.2 3.9 0s2.6 1.2 3.9 0"/><path d="M3 18.5h6"/>',
+};
+const NAVS = ['dock', 'cards', 'chips'];
+const NAV = (q => NAVS.includes(q) ? q : 'cards')(new URLSearchParams(location.search).get('nav'));
+document.body.classList.add('nav-' + NAV);
 
 // ---------- words ----------
 function speak() {
@@ -27,6 +38,7 @@ function speak() {
   $('#dial').setAttribute('aria-label', t.pick);
   holdText(t.hold);
   if (cur >= 0) words();
+  requestAnimationFrame(glide);
   reactor?.size();
   soundButton();
   lamp();
@@ -50,10 +62,32 @@ GAMES.forEach((g, i) => {
   g.btn = document.createElement('button');
   g.btn.type = 'button';
   g.btn.style.setProperty('--k', g.color);
-  g.btn.innerHTML = `<span><b></b>${tick}</span><i></i>`;
+  g.btn.innerHTML = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${SIGN[g.id] || ''}</svg><img class="pic" src="assets/images/thumb-${g.id}.webp" alt="" draggable="false" width="96" height="96" decoding="async"><span><b></b>${tick}</span><i></i>`;
+  if (NAV !== 'dock') g.btn.classList.add('glass');
   g.btn.onclick = () => pick(i);
   $('#dial').append(g.btn);
 });
+// the picker's glass: one bar with a sliding lens, or glass on each game; arrows and a counter for the chips
+const dial = $('#dial'), lens = Object.assign(document.createElement('span'), { className: 'lens' });
+lens.setAttribute('aria-hidden', 'true');
+if (NAV === 'dock') { dial.classList.add('glass'); dial.prepend(lens); }
+const chevron = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+const arrows = [-1, 1].map(n => { const a = Object.assign(document.createElement('button'), { type: 'button', className: 'arrow glass', innerHTML: n < 0 ? chevron : chevron.replace('M15 5l-7 7 7 7', 'M9 5l7 7-7 7') }); a.onclick = () => step(n); return a; });
+if (NAV === 'chips') { dial.prepend(arrows[0]); dial.append(arrows[1]); }
+const count = Object.assign(document.createElement('div'), { id: 'count' }); document.querySelector('main').append(count);
+function glide() {
+  if (cur < 0) return;
+  const b = GAMES[cur].btn;
+  if (NAV === 'dock') { lens.style.width = b.offsetWidth + 'px'; lens.style.transform = `translateX(${b.offsetLeft}px)`; }
+  count.textContent = lang === 'ar' ? `اللعبة ${cur + 1} من ${GAMES.length}` : `Game ${cur + 1} of ${GAMES.length}`;
+  root.style.setProperty('--dialh', dial.offsetHeight + 'px');
+  arrows[0].setAttribute('aria-label', lang === 'ar' ? 'اللعبة السابقة' : 'Previous game');
+  arrows[1].setAttribute('aria-label', lang === 'ar' ? 'اللعبة التالية' : 'Next game');
+  arrows.forEach(a => { a.firstChild.style.transform = lang === 'ar' ? 'scaleX(-1)' : ''; });
+}
+addEventListener('resize', () => requestAnimationFrame(glide));
+if (window.ResizeObserver) new ResizeObserver(() => glide()).observe(dial);
+document.fonts?.ready.then(glide);
 $('#hold').innerHTML = `${bolt}<span></span><div aria-hidden="true">${bolt}<span></span></div>`;
 
 // ---------- gameplay behind everything: one layer per game, a still and the film that starts from it ----------
@@ -97,6 +131,8 @@ function pick(i, way) {
   if (from) window.OfflineHelp?.warm(g.file.replace(/index\.html$/, '')); // a head start on the game the visitor chose to look at
   reactor?.pick(i, side);
   GAMES.forEach(o => { o.btn.setAttribute('aria-pressed', o === g); });
+  glide();
+  tunes(g);
   // worlds that are still opening keep opening underneath, so quick steps never show a gap
   talk.forEach(a => a.cancel()); talk = [];
   g.run?.forEach(a => a.cancel()); g.run = [];
@@ -152,20 +188,32 @@ function music() {
 }
 function play(g) {
   if (g.src) return;
-  if (!g.tune) return fetchTune(g);
+  if (!g.tune) return SOUNDS[g.id]?.mp3 ? decode(g) : fetchTune(g);
   g.vol = ax.createGain(); g.vol.gain.value = 0; g.vol.connect(ax.destination);
   g.src = Object.assign(ax.createBufferSource(), { buffer: g.tune, loop: true, loopStart: EDGE, loopEnd: EDGE + SOUNDS[g.id].loop });
   g.src.connect(g.vol); g.src.start(0, EDGE);
   g.vol.gain.setTargetAtTime(LOUD, ax.currentTime, .4);
 }
+// the music files are fetched as soon as a game is shown, before any touch; the first touch then only has to start them
 function fetchTune(g) {
   if (g.asked) return;
   g.asked = true;
   document.body.append(Object.assign(document.createElement('script'), {
     src: `assets/sounds/${g.id}.js`,
     onerror: () => { g.asked = false; },
-    onload: () => ax.decodeAudioData(Uint8Array.from(atob(SOUNDS[g.id].mp3), c => c.charCodeAt(0)).buffer, b => { g.tune = b; SOUNDS[g.id].mp3 = ''; music(); const i = GAMES.indexOf(g); if (i === cur) [1, GAMES.length - 1].forEach(d => fetchTune(GAMES[(i + d) % GAMES.length])); }, () => {}),
+    onload: () => { if (ax) decode(g); },
   }));
+}
+function decode(g) {
+  if (g.tune || g.decoding || !ax || !SOUNDS[g.id]?.mp3) return;
+  g.decoding = true;
+  ax.decodeAudioData(Uint8Array.from(atob(SOUNDS[g.id].mp3), c => c.charCodeAt(0)).buffer, b => { g.tune = b; SOUNDS[g.id].mp3 = ''; music(); }, () => { g.decoding = false; });
+}
+// the shown game first, then its two neighbours
+function tunes(g) {
+  const i = GAMES.indexOf(g), n = GAMES.length;
+  fetchTune(g);
+  setTimeout(() => [1, n - 1].forEach(d => fetchTune(GAMES[(i + d) % n])), 1200);
 }
 ['pointerup', 'keydown', 'touchend', 'click'].forEach(n => addEventListener(n, () => { if (sound && !open && ax?.state !== 'running') music(); }, { passive: true }));
 document.addEventListener('visibilitychange', () => { music(); if (document.hidden) rest(); else roll(); });
@@ -203,16 +251,24 @@ function launch() {
 }
 
 // turn the core with a finger; a long swipe moves to the next energy
+// a swipe works from anywhere on the welcome page: the core, the words, the picker. Only the start button and the corner buttons keep their own touch.
 const cv = $('#gl');
-cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, from: e.clientX }; cv.setPointerCapture(e.pointerId); });
-cv.addEventListener('pointermove', e => { if (drag) { reactor?.turn(e.clientX - drag.x); drag.x = e.clientX; } });
-cv.addEventListener('pointercancel', () => { drag = null; });
-cv.addEventListener('pointerup', e => {
-  if (!drag) return;
-  const d = (e.clientX - drag.from) * (lang === 'ar' ? 1 : -1);
-  drag = null;
-  if (Math.abs(d) > Math.min(110, innerWidth * .16)) step(d > 0 ? 1 : -1);
+let swiped = 0;
+addEventListener('pointerdown', e => {
+  if (open || drag || e.button || e.target.closest('#hold,.tools,#idle,#player')) return;
+  drag = { id: e.pointerId, x: e.clientX, from: e.clientX, y: e.clientY, t: performance.now() };
 });
+addEventListener('pointermove', e => { if (drag && e.pointerId === drag.id) { reactor?.turn(e.clientX - drag.x); drag.x = e.clientX; } });
+addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.id) drag = null; });
+addEventListener('pointerup', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.from, dy = e.clientY - drag.y, ms = performance.now() - drag.t;
+  drag = null;
+  const far = Math.abs(dx) > Math.max(44, Math.min(110, innerWidth * .12)), flick = Math.abs(dx) > 28 && Math.abs(dx) / ms > .45;
+  if ((far || flick) && Math.abs(dx) > Math.abs(dy) * 1.25) { swiped = performance.now(); step(dx * (lang === 'ar' ? 1 : -1) > 0 ? 1 : -1); }
+});
+// a swipe that began on a game's name must not also choose that game
+addEventListener('click', e => { if (performance.now() - swiped < 400 && e.target.closest('#dial')) { e.stopPropagation(); e.preventDefault(); } }, true);
 const step = n => pick((cur + n + GAMES.length) % GAMES.length, n);
 addEventListener('keydown', e => { if (open || !/^Arrow(Left|Right)$/.test(e.key)) return; step((e.key === 'ArrowLeft') === (lang === 'ar') ? 1 : -1); });
 
@@ -379,6 +435,7 @@ if (kiosk) {
       hear(); music();
       speak();
       pick(0);
+      showHint(); // the next visitor gets the hint again
     }, 500);
   }, 1000);
 }
@@ -388,4 +445,23 @@ speak();
 pick(Math.max(0, GAMES.findIndex(g => '#' + g.id === location.hash)));
 route();
 requestAnimationFrame(tickFrame);
+
+// ---------- a hint for a new visitor: the picker shivers once and says that it can be swiped ----------
+const hand = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h6M3 12l2.5-2.5M3 12l2.5 2.5M21 12h-6M21 12l-2.5-2.5M21 12l-2.5 2.5"/><circle cx="12" cy="12" r="2.2"/></svg>';
+const tip = Object.assign(document.createElement('div'), { id: 'hint', className: 'glass' });
+tip.setAttribute('aria-hidden', 'true');
+document.querySelector('main').append(tip);
+let tipT = 0;
+function showHint() {
+  clearTimeout(tipT);
+  tipT = setTimeout(() => {
+    if (open || cur < 0) return;
+    tip.innerHTML = hand + `<span>${lang === 'ar' ? 'اسحب أو اختر لعبة من الخمس' : 'Swipe or pick one of the five games'}</span>`;
+    glide(); tip.classList.add('on'); dial.classList.remove('wiggle'); void dial.offsetWidth; dial.classList.add('wiggle');
+    tipT = setTimeout(() => tip.classList.remove('on'), 6500);
+  }, 2200);
+}
+const quiet = () => { clearTimeout(tipT); tip.classList.remove('on'); };
+['pointerdown', 'keydown'].forEach(n => addEventListener(n, quiet, { passive: true }));
+showHint();
 }
