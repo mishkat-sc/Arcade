@@ -1,3 +1,30 @@
+# QA report, Mishkat Arcade V10
+
+Date: 26 December 2026. The publishing audit. The look, the rules, the stages and the scores of the games were not changed.
+
+## What changed in V10
+
+1. **Solar, messages:** new golden glass boards, smaller and higher. Only the task stays at the top right.
+2. **Solar, trick button:** it could stop answering after boosts and touches on the scene. Fixed.
+3. **Solar:** "restart" during the opening film jumped to the saved stage. It now plays the opening again.
+4. **Solar:** the four discoveries of the desert could only be found once until the page was reloaded. Every new game and every free roam now has all four.
+5. **Solar:** a finger resting on the screen was ignored when the next panel came. It now keeps turning the panel (checked in the code only).
+6. **Solar, text:** the rocket discovery now says that hydrogen is a clean fuel and that only water vapor comes out.
+7. **Hydrogen and geothermal:** if a device never reported that a finger was lifted, the game ignored every later touch. It now accepts the next finger. Leaving the window in the middle of a drag no longer leaves the steering stuck.
+8. **Keyboards of Apple computers:** a shortcut with the Command key no longer leaves a direction key pressed.
+9. **Arabic numbers:** «حركتان», «110 أمتار», and one line with two dots.
+10. **Welcome page:** a picture, a title and a text when the link is shared, the logo as the page icon, a line when the internet is slow, and a clear message when a game cannot load.
+
+## How V10 was tested
+
+- **Safari's engine (WebKit):** all four games played from the start to the ending by an automatic player, and the welcome page with its four clips, sound, language, opening and return, sideways and upright. No errors. This is the engine of Safari on Linux, not a real iPhone.
+- **A crowd on one screen:** 12 rounds of random play with up to five fingers, interrupted touches, pauses, turns of the screen, hidden page and jumps between stages, about 30,000 actions. After each burst the stick, jump, boost, trick and drag controls were checked. The same test on the older solar version finds the trick button fault.
+- **Exhibition screen:** six visitors in a row who walk away in the middle of a game. Each time the page returned to a clean start in Arabic. The memory did not grow.
+- **Internet:** a slow connection (1.6 megabits a second) and no connection, then the connection returns.
+- **After the fixes:** all four games again from start to end in Chrome, and all their buttons by touch.
+
+The older reports follow.
+
 # QA report, Mishkat Arcade V9
 
 Date: 26 December 2026. V9 is a polish pass over the four games and the welcome page. No rule of play, stage, story text or score value was changed. One scoring fault was closed: restarting a stage in hydrogen or geothermal no longer keeps the points of the unfinished try.
@@ -116,6 +143,7 @@ The wind page keeps its footage and music. Game rules, stages, scores and texts 
 - **Loading:** on a 20 Mbps connection, wind (19 MB) takes about 8 seconds to download the first time, solar and geothermal about 4, hydrogen about 3. This is a calculation, not a measurement.
 - **Graphics:** the games need WebGL2, which current versions of Chrome, Safari, Edge and Firefox have. They lower their picture quality by themselves on a slow device.
 - **Upright phone:** hydrogen and geothermal turn sideways to fill the screen, and ask the visitor to turn the phone.
+- **Moving the site:** if the address changes, update the complete addresses near the top of `index.html` and of each game file, or a shared link will show no picture.
 - **Hidden tab:** all four games open the pause menu.
 - **Full screen:** the page has no full screen button. On an exhibition screen, use F11 or the browser's kiosk mode.
 - **Fonts:** the files contain Helvetica Neue LT Arabic and Helvetica Neue. The repository is public, so check that the licence covers web use.
@@ -130,4 +158,4 @@ These could not be tested automatically here.
 4. **Exhibition touchscreen** (10 minutes). Open `index.html#kiosk` from the web address in full screen. Hold the button with one finger: the game should open and no menu of the browser should appear. Play each game with touch only, to the end if possible. In hydrogen, swipe to split the water. In geothermal, draw circles in the generator. Then leave the screen alone for two minutes: it should ask, then return to the start in Arabic.
 5. **Smoothness.** On the real screen, play the curling wave in wind, the last race in solar, and the drilling in geothermal. If the picture stutters, open pause and change Quality («الجودة») to fast in solar or wind.
 6. **Sound by ear.** Listen to all four pages for 40 seconds each: the music should repeat without a click, and the change from one game to the next should be soft.
-7. **Google Sheet.** Open one game and return. A new row should appear in the GAMES sheet, with version V9.
+7. **Google Sheet.** Open one game and return. A new row should appear in the GAMES sheet, with version V10.

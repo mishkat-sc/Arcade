@@ -243,8 +243,9 @@ function ringSweep(x, y, reach, ms) {
 }
 
 // ---------- a game in its frame ----------
-let open = null, frame = null, closing = null, watch = 0, why = 'hall'; // why: how the game was left, for the tracker
+let open = null, frame = null, closing = null, watch = 0, late = 0, why = 'hall'; // late: the timer of the slow internet line; why: how the game was left, for the tracker
 const player = $('#player'), page = [$('main')];
+const waitLine = k => { $('#wait span').textContent = TEXT[lang][k]; };
 function enter(g, from) {
   if (open) return;
   closing?.();
@@ -257,9 +258,14 @@ function enter(g, from) {
     $('#wait').classList.remove('gone');
     $('#waitRings').innerHTML = emblem(g);
     $('#wait b').textContent = g[lang].name;
+    waitLine('loading');
+    late = setTimeout(waitLine, 12000, 'slow');
     frame = Object.assign(document.createElement('iframe'), { src: g.file + (lang === 'en' ? '?lang=en' : ''), title: g[lang].name, allow: 'autoplay *; fullscreen *; gamepad *', name: Track.frameName() });
     Track.opened(g.id);
     frame.onload = () => {
+      clearTimeout(late);
+      // no page behind the frame: the browser shows its own error there, so say it in our words (a page opened by double click never lets us look)
+      if (location.protocol !== 'file:' && !frame.contentDocument) return waitLine('failed');
       // hydrogen and geothermal keep loading after their file arrives (#ld): stay on this screen until they are ready
       const mine = frame, since = Date.now(), ready = () => {
         if (frame !== mine) return;
@@ -280,14 +286,14 @@ function enter(g, from) {
   if (calm || !from) return start();
   const { x, y } = from, reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) * 1.02;
   ringSweep(x, y, reach, 1000);
-  player.hidden = false; $('#wait').classList.remove('gone'); $('#waitRings').innerHTML = emblem(g); $('#wait b').textContent = g[lang].name;
+  player.hidden = false; $('#wait').classList.remove('gone'); $('#waitRings').innerHTML = emblem(g); $('#wait b').textContent = g[lang].name; waitLine('loading');
   player.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${reach}px at ${x}px ${y}px)` }], { duration: 1000, easing: EASE }).onfinish = () => { if (open === g) start(); };
 }
 // "All games" shows on a game's own menus and hides while someone plays, so it never covers the controls
 function menus() {
   let show = true;
   // opened by double click the browser hides the game from this page: use a small button that stays clear of the controls
-  $('#home').classList.toggle('small', !frame?.contentDocument);
+  $('#home').classList.toggle('small', !frame?.contentDocument && $('#wait').classList.contains('gone'));
   try {
     const d = frame.contentDocument, has = (id, off) => { const e = d.getElementById(id); return !!e && !e.classList.contains(off); };
     if (d.getElementById('pause')) show = has('title', 'gone') || has('pause', 'off') || has('end', 'off') || !d.getElementById('lost').hidden;
@@ -317,6 +323,7 @@ function leave() {
   const g = open;
   open = null;
   clearInterval(watch);
+  clearTimeout(late);
   if (frame) Track.left(frame, why);
   why = 'hall';
   shut(frame); frame = null;
@@ -355,7 +362,7 @@ if (kiosk) {
   addEventListener('contextmenu', e => e.preventDefault());
   HANDS.forEach(n => addEventListener(n, touched, { passive: true, capture: true }));
   setInterval(() => {
-    if (frame && !frame.contentDocument) return touched(); // opened by double click: touches in the game cannot be seen, so never interrupt
+    if (frame && !frame.contentDocument && $('#wait').classList.contains('gone')) return touched(); // opened by double click: touches in the game cannot be seen, so never interrupt
     if (pad()) return touched();
     if (Date.now() - last < 90000 || (!open && cur === 0 && lang === first && !used())) return;
     if (open && !asked) asked = Date.now();

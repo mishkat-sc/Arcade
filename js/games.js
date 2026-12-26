@@ -23,7 +23,7 @@ const GAMES = [
 
 const TEXT = {
   ar: { title: 'أركيد مشكاة', lead: 'أربعة عوالم للطاقة، وأنت من يعيد النور.', note: '', pick: 'اختر الطاقة', hold: 'اضغط مطولا لتبدأ', more: 'استمر بالضغط', done: 'اكتملت', sound: 'الصوت',
-    home: 'كل الألعاب', loading: 'لحظات وتبدأ المغامرة', lang: 'English', center: 'مركز مشكاة التفاعلي', still: 'هل ما زلت هنا؟', stay: 'نعم، أكمل اللعب', leave: s => `نعود إلى البداية بعد ${s > 2 ? s + (s > 10 ? " ثانية" : " ثوان") : s > 1 ? "ثانيتين" : "ثانية"}` },
+    home: 'كل الألعاب', loading: 'لحظات وتبدأ المغامرة', slow: 'الإنترنت بطيء، وما زال تحميل اللعبة مستمرا', failed: 'تعذر تحميل اللعبة. تأكد من الإنترنت، ثم اضغط «كل الألعاب» وحاول من جديد', lang: 'English', center: 'مركز مشكاة التفاعلي', still: 'هل ما زلت هنا؟', stay: 'نعم، أكمل اللعب', leave: s => `نعود إلى البداية بعد ${s > 2 ? s + (s > 10 ? " ثانية" : " ثوان") : s > 1 ? "ثانيتين" : "ثانية"}` },
   en: { title: 'Mishkat Arcade', lead: 'Four worlds of energy. You bring back the light.', note: '', pick: 'Choose an energy', hold: 'Press and hold to start', more: 'Keep holding', done: 'finished', sound: 'Sound',
-    home: 'All games', loading: 'The adventure starts in a moment', lang: 'عربي', center: 'Mishkat Interactive Center', still: 'Are you still there?', stay: 'Yes, keep playing', leave: s => `Back to the start in ${s} seconds` },
+    home: 'All games', loading: 'The adventure starts in a moment', slow: 'The internet is slow. The game is still loading', failed: 'The game could not load. Check the internet, then press "All games" and try again', lang: 'عربي', center: 'Mishkat Interactive Center', still: 'Are you still there?', stay: 'Yes, keep playing', leave: s => `Back to the start in ${s} second${s === 1 ? '' : 's'}` },
 };

@@ -39,7 +39,7 @@ One welcome page for four energy games by Mishkat Interactive Center (مركز �
 | `js/track.js` | sends visits and scores to the Google Sheet. In a game opened by its own address it also adds the way back to the arcade |
 | `css/arcade.css` | the look of the page |
 | `css/fonts.css` | Helvetica Neue LT Arabic and Helvetica Neue, stored inside the file so that they also load by double click |
-| `assets/branding/` | the Mishkat logo |
+| `assets/branding/` | the Mishkat logo, the page icons, and `share.jpg`, the picture a shared link shows |
 | `assets/images/`, `assets/video/` | gameplay recorded from the games: `solar` for wide screens, `solar-tall` for upright screens, and so on |
 | `assets/sounds/` | the sound of each game for the welcome page. The MP3 is stored inside a small script, because a browser does not let a page opened by double click read a sound file |
 
@@ -49,4 +49,5 @@ One welcome page for four energy games by Mishkat Interactive Center (مركز �
 - **A game:** replace its file in `games/`, keep the same name, and add this line right after `<body>`:
   `<script src="../js/track.js"></script>`
   A new Arabic-only file has no English, so the game stays in Arabic until its English texts are added again.
+- **The address of the site:** a shared link needs complete addresses. If the site moves, change `https://sultanmuhanna98.github.io/Mishkat_Arcade/` near the top of `index.html` and of each game file.
 - **Tracking:** rows go to the sheet named GAMES. To stop it, empty the link in `js/track.js` (`const SHEET_LINK = '';`). No names or personal details are ever sent.
