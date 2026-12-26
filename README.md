@@ -22,6 +22,7 @@ The race is a folder, not one file: two 3D worlds (sand and sea) run side by sid
 
 ## How the welcome page works
 
+- **Clips:** the first game's clip is started by `index.html` itself, before the scripts, so it plays as the page opens. The other clips then download one by one in the background (a tiny glass ring at the top shows them arriving) and play from memory when a visitor changes game.
 - **Change game:** touch a game at the bottom, swipe anywhere on the page (on the core, the words or the games), or use the arrow keys. 
 - **The picker** is clear glass. It has three looks; add `?nav=` to the address to choose one: `dock` (the default: one glass bar with a coloured sign for each game, and a glass lens in the game's colour that slides to the chosen one: gold for the sun, blue for the wind and hydrogen, green for the earth, half gold and half blue for the race), `cards` (a glass card with a small picture of each game), `chips` (separate glass chips with arrows and «اللعبة 2 من 5»). The looks are in `css/dial.css`; to change the default, change `'dock'` in the `NAV` line of `js/arcade.js`.
 - **Start a game:** press and hold the button until it fills. A click from a keyboard or a screen reader starts it at once.

@@ -54,7 +54,9 @@ async function fileFirst(req, e) {
     return hit;
   }
   const r = await fetch(req);
-  if (r.ok && r.status === 200 && !/\.mp4$/.test(key)) e.waitUntil(c.put(key, r.clone()));
+  // short clips are kept (they play from the device next time); long films are not, a phone did not ask to store them
+  const big = /\.mp4$/.test(key) && +(r.headers.get('content-length') || 1e9) > 4e6;
+  if (r.ok && r.status === 200 && !big) e.waitUntil(c.put(key, r.clone()));
   checked.add(key);
   return r;
 }

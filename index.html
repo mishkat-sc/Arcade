@@ -26,12 +26,18 @@
 <body>
 <main>
   <div class="room" aria-hidden="true"><div class="shots"></div></div>
+  <!-- the first game's film starts downloading here, before the heavy scripts, so it plays as soon as the page opens -->
+  <script>(function(){var ids=['solar','wind','hydrogen','geothermal','race'],h=location.hash.slice(1),id=ids.indexOf(h)>=0?h:'solar',n=id+(matchMedia('(max-aspect-ratio:1/1)').matches?'-tall':'');
+  var L=document.createElement('div'),im=new Image(),v=document.createElement('video');im.alt='';im.src='assets/images/'+n+'.jpg';
+  v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';v.src='assets/video/'+n+'.mp4';
+  v.addEventListener('playing',function(){v.classList.add('on')});L.className='on';L.append(im,v);document.querySelector('.shots').append(L);
+  window.__early={id:id,layer:L,still:im,film:v,shot:n};if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(function(){})})()</script>
   <canvas id="gl" aria-hidden="true"></canvas>
   <img class="logo" src="assets/branding/logo-white.webp" alt="مركز مشكاة التفاعلي" width="180" height="122">
   <div class="tools"><button id="sound" type="button"></button><button id="lang" type="button" lang="en">English</button></div>
   <section class="say">
     <h1 data-t="title">أركيد مشكاة</h1>
-    <p class="lead"><span data-t="lead">أربعة عوالم للطاقة، وأنت من يعيد النور.</span> <span data-t="note"></span></p>
+    <p class="lead"><span data-t="lead">خمسة عوالم للطاقة، وأنت من يعيد النور.</span> <span data-t="note"></span></p>
     <div class="swap" aria-live="polite"><h2 id="name"></h2><p id="text"></p></div>
     <button id="hold" type="button"></button>
   </section>

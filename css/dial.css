@@ -97,3 +97,21 @@ body:is(.nav-dock,.nav-cards,.nav-chips) #dial button{transition:color .3s,trans
 /* no backdrop blur: a darker glass keeps the names readable */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:rgba(20,28,48,.72)}}
 @media(prefers-reduced-motion:reduce){#hint svg,#dial.wiggle{animation:none}.nav-dock #dial .lens{transition:none}}
+
+/* the short start: the Mishkat rings turning, and one thin line that fills while the first game's clip arrives */
+#boot{position:fixed;inset:0;z-index:60;display:grid;place-content:center;justify-items:center;gap:22px;background:radial-gradient(90% 70% at 50% 45%,#0b1d3a,#030918 70%);transition:opacity .6s var(--out),visibility .6s}
+#boot.gone{opacity:0;visibility:hidden}
+#boot .rings{width:clamp(120px,14vw,300px)}
+#boot .spin .r-blue{animation:turn 6s linear infinite}#boot .spin .r-amber{animation:turn 3.6s linear infinite reverse}#boot .spin .r-deep{animation:turn 8s linear infinite}#boot .spin .r-orange{animation:turn 2.6s linear infinite}
+#boot .rings g{transform-origin:0 0}
+#boot .bar{width:clamp(140px,14vw,320px);height:4px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}
+#boot .bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb83d,#4cc6ff);transform-origin:var(--from,left);transform:scaleX(0);transition:transform .25s var(--out)}
+[dir=rtl] #boot .bar i{--from:right}
+#boot span{font-size:clamp(14px,1vw,26px);color:rgba(255,255,255,.78);font-variant-numeric:tabular-nums}
+/* a tiny glass ring in the corner while the other clips arrive */
+#fetchdot{position:fixed;z-index:6;top:calc(var(--t) + clamp(18px,3.4vh,44px) + 4px);left:50%;translate:-50% 0;width:30px;height:30px;border-radius:50%;padding:4px;opacity:0;transition:opacity .5s;pointer-events:none}
+#fetchdot.on{opacity:.9}
+#fetchdot svg{width:100%;height:100%;transform:rotate(-90deg)}
+#fetchdot circle{fill:none;stroke:rgba(255,255,255,.18);stroke-width:4}
+#fetchdot .p{stroke:#fff;stroke-linecap:round;stroke-dasharray:var(--p,0) 100;transition:stroke-dasharray .3s}
+@media(prefers-reduced-motion:reduce){#boot .spin g{animation:none!important}}
