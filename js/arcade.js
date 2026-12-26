@@ -107,14 +107,13 @@ const shots = $('.shots'), upright = matchMedia('(max-aspect-ratio:1/1)');
 // the button fills, and the touch on it starts the film and the music together. After it, nothing waits for a touch again.
 const boot = (() => {
   const el = Object.assign(document.createElement('div'), { id: 'boot' });
-  // the Mishkat logo inside its own rings, each ring on its own tilted orbit, as big as the core on the games page
-  const orbit = ['blue', 'deep', 'amber', 'orange'].map(c => `<div class="ob ob-${c}"><div class="os">${rings('one-' + c)}</div></div>`).join('');
-  el.innerHTML = `<div class="orbit" aria-hidden="true">${orbit}<img class="ol" src="assets/branding/logo-white.webp" alt="" width="180" height="122"></div>`
-    + '<p class="gs"></p><button type="button" class="gb glass" disabled><span class="gf"></span><b></b></button><button type="button" class="gl glass"></button>';
-  document.body.append(el);
+  // the games page's own 3D rings turn above the frosted film (the core inside them waits); the Mishkat logo keeps its corner
+  el.innerHTML = '<div class="gw"><p class="gs"></p><button type="button" class="gb glass" disabled><span class="gf"></span><b></b></button></div><button type="button" class="gl glass"></button>';
+  const fog = Object.assign(document.createElement('div'), { id: 'fog' });
+  document.body.append(fog, el);
   const btn = el.querySelector('.gb');
   let done = false, ready = false, shown = !/^#(solar|wind|hydrogen|geothermal|race)$/.test(location.hash);
-  if (!shown) el.style.display = 'none';
+  if (!shown) { el.style.display = 'none'; fog.style.display = 'none'; } else { document.body.classList.add('gated'); reactor?.only(true); }
   const words = () => {
     el.querySelector('.gs').textContent = TEXT[lang].lead;
     el.setAttribute('aria-label', TEXT[lang].title);
@@ -140,11 +139,12 @@ const boot = (() => {
     // the touch: film and music start inside it, then the gate leaves
     end() {
       if (done) return; done = true;
-      el.classList.add('gone'); setTimeout(() => { el.style.display = 'none'; }, 700);
+      el.classList.add('gone'); fog.classList.add('gone'); document.body.classList.remove('gated'); reactor?.only(false);
+      setTimeout(() => { if (done) { el.style.display = 'none'; fog.style.display = 'none'; } }, 900);
       wake(); music(); queue(); small();
     },
     // the exhibition screen brings the gate back for the next visitor
-    again() { done = false; shown = true; el.style.display = ''; void el.offsetWidth; el.classList.remove('gone'); words(); if (ready) el.classList.add('ready'); },
+    again() { done = false; shown = true; el.style.display = fog.style.display = ''; void el.offsetWidth; el.classList.remove('gone'); fog.classList.remove('gone'); document.body.classList.add('gated'); reactor?.only(true); words(); if (ready) el.classList.add('ready'); },
     words,
   };
   btn.addEventListener('click', () => { if (ready) b.end(); });

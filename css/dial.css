@@ -98,31 +98,21 @@ body:is(.nav-dock,.nav-cards,.nav-chips) #dial button{transition:color .3s,trans
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:rgba(20,28,48,.72)}}
 @media(prefers-reduced-motion:reduce){#hint svg,#dial.wiggle{animation:none}.nav-dock #dial .lens{transition:none}}
 
-/* the gate: the first touch of the visit. The first game's film runs softly behind frosted glass; the button fills while its clip arrives */
-#boot{position:fixed;inset:0;z-index:60;display:grid;place-content:center;justify-items:center;gap:clamp(10px,1.6vh,26px);text-align:center;padding:24px;
-  background:radial-gradient(80% 60% at 50% 42%,rgba(11,29,58,.55),rgba(3,9,24,.86) 75%);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
-  transition:opacity .7s var(--out),visibility .7s,backdrop-filter .7s}
+/* the gate: the first touch of the visit. The first game's film runs softly behind frosted glass (#fog); the games page's own
+   3D rings turn above it without their core; the Mishkat logo keeps its corner; the line and the button stand below the rings */
+#fog{position:fixed;inset:0;z-index:60;background:radial-gradient(80% 60% at 50% 40%,rgba(11,29,58,.5),rgba(3,9,24,.86) 75%);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);transition:opacity .9s var(--out),visibility .9s}
+#fog.gone{opacity:0;visibility:hidden}
+body.gated #gl{z-index:61;pointer-events:none;-webkit-mask:none;mask:none}
+body.gated .logo{z-index:61}
+#boot{position:fixed;inset:0;z-index:62;display:grid;align-content:end;justify-items:center;text-align:center;
+  padding:0 24px calc(clamp(40px,9vh,140px) + var(--b));pointer-events:none;transition:opacity .7s var(--out),visibility .7s}
+#boot > *{pointer-events:auto}
+#boot .gw{display:grid;justify-items:center;gap:clamp(10px,2vh,30px)}
 #boot.gone{opacity:0;visibility:hidden;pointer-events:none}
-/* the orbit: the logo in the middle, each colour of its rings on its own tilted plane, turning at its own pace */
-#boot .orbit{position:relative;width:min(94vw,62vh,860px);aspect-ratio:1;perspective:1400px;margin-bottom:clamp(6px,1.5vh,24px)}
-#boot .ob,#boot .os{position:absolute;inset:0;transform-style:preserve-3d}
-#boot .os .rings{width:100%;height:100%;overflow:visible}
-#boot .os .r{opacity:0}
-#boot .one-blue .r-blue,#boot .one-deep .r-deep,#boot .one-amber .r-amber,#boot .one-orange .r-orange{opacity:1}
-#boot .ob-blue{animation:sway1 14s var(--io) infinite alternate}#boot .ob-blue .os{animation:spin 16s linear infinite;filter:drop-shadow(0 0 14px rgba(0,159,227,.55))}
-#boot .ob-deep{animation:sway2 11s var(--io) infinite alternate}#boot .ob-deep .os{animation:spin 12s linear infinite reverse;filter:drop-shadow(0 0 12px rgba(17,118,192,.6))}
-#boot .ob-amber{animation:sway3 9s var(--io) infinite alternate}#boot .ob-amber .os{animation:spin 7.5s linear infinite;filter:drop-shadow(0 0 14px rgba(255,175,58,.6))}
-#boot .ob-orange{animation:sway4 7s var(--io) infinite alternate}#boot .ob-orange .os{animation:spin 5s linear infinite reverse;filter:drop-shadow(0 0 12px rgba(254,108,45,.6))}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes sway1{from{transform:rotateX(26deg) rotateY(-12deg)}to{transform:rotateX(-14deg) rotateY(14deg)}}
-@keyframes sway2{from{transform:rotateY(30deg) rotateX(-8deg)}to{transform:rotateY(-22deg) rotateX(10deg)}}
-@keyframes sway3{from{transform:rotateX(-32deg) rotateY(6deg)}to{transform:rotateX(24deg) rotateY(-8deg)}}
-@keyframes sway4{from{transform:rotateY(-20deg) rotateX(14deg)}to{transform:rotateY(18deg) rotateX(-12deg)}}
-/* the logo itself stays still and upright, with a soft wide light behind it */
-#boot .ol{position:absolute;left:50%;top:50%;width:25%;height:auto;transform:translate(-50%,-50%);filter:drop-shadow(0 0 22px rgba(255,255,255,.28))}
-#boot .orbit::before{content:"";position:absolute;inset:30%;border-radius:50%;background:radial-gradient(closest-side,rgba(120,180,255,.22),transparent);filter:blur(10px)}
+#boot.gone *{pointer-events:none}
 #boot .gs{color:#fff;font-size:clamp(19px,1.7vw,44px);font-weight:500;line-height:1.5;margin:0;max-width:min(22em,90vw);text-wrap:balance;text-shadow:0 2px 14px rgba(0,0,0,.5)}
-#boot .gb{position:relative;overflow:hidden;margin-top:clamp(10px,2vh,34px);min-width:clamp(220px,16vw,420px);height:clamp(60px,5vw,130px);padding:0 2em;border-radius:999px;
+#boot .gb{position:relative;overflow:hidden;margin-top:0;min-width:clamp(220px,16vw,420px);height:clamp(60px,5vw,130px);padding:0 2em;border-radius:999px;
   font-size:clamp(18px,1.35vw,40px);color:rgba(255,255,255,.7);transition:color .4s,transform .16s var(--out),box-shadow .5s}
 #boot .gb b{position:relative}
 /* the fill: from the reading start, golden to blue like the race */
@@ -135,11 +125,11 @@ body:is(.nav-dock,.nav-cards,.nav-chips) #dial button{transition:color .3s,trans
 #boot .gb:disabled{cursor:default}
 #boot .gl{position:absolute;top:calc(var(--t) + 18px);inset-inline-end:var(--x);min-height:44px;padding:0 1.1em;border-radius:999px;font-size:clamp(15px,1vw,28px)}
 @keyframes breathe{50%{box-shadow:var(--glass-hi),0 0 0 2px rgba(255,255,255,.7),0 0 52px rgba(76,198,255,.5),var(--glass-drop)}}
-@media(max-height:480px) and (min-aspect-ratio:1/1){#boot .orbit{width:44vh}#boot .gb{height:52px;margin-top:6px}}
+@media(max-height:480px) and (min-aspect-ratio:1/1){#boot{padding-bottom:14px}#boot .gb{height:48px;margin-top:4px}}
 /* a tiny glass ring in the corner while the other clips arrive */
 #fetchdot{position:fixed;z-index:6;top:calc(var(--t) + clamp(18px,3.4vh,44px) + 4px);left:50%;translate:-50% 0;width:30px;height:30px;border-radius:50%;padding:4px;opacity:0;transition:opacity .5s;pointer-events:none}
 #fetchdot.on{opacity:.9}
 #fetchdot svg{width:100%;height:100%;transform:rotate(-90deg)}
 #fetchdot circle{fill:none;stroke:rgba(255,255,255,.18);stroke-width:4}
 #fetchdot .p{stroke:#fff;stroke-linecap:round;stroke-dasharray:var(--p,0) 100;transition:stroke-dasharray .3s}
-@media(prefers-reduced-motion:reduce){#boot .ob,#boot .os,#boot.ready .gb{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#boot.ready .gb{animation:none!important}}

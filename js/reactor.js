@@ -89,7 +89,7 @@ function makeReactor(canvas, calm) {
   const mirror = new T.Group(); mirror.scale.y = -1; mirror.add(floor); scene.add(mirror);
 
 
-  let W, H, cur = -1, yaw = 0, vy = 0, spin = 0, kick = 0; // kick: the push the rings get when the energy changes
+  let W, H, cur = -1, yaw = 0, vy = 0, spin = 0, kick = 0, bare = 0, bareTo = 0, alone = false, tx = 0, ty = 0, ts = 1, placed = false; // kick: the push the rings get when the energy changes
   // the text stands on the reading side, so the core moves a little to the other side
   function size() {
     W = innerWidth; H = innerHeight;
@@ -97,7 +97,10 @@ function makeReactor(canvas, calm) {
     gl.setPixelRatio(Math.min(devicePixelRatio, 1.75)); gl.setSize(W, H, false); cam.aspect = W / H;
     const d = wide ? 10.4 : 9.6 * Math.max(1, .64 / (W / H)); cam.position.set(0, .35, d); cam.lookAt(0, 0, 0);
     const vh = 2 * Math.tan(cam.fov * Math.PI / 360) * d, vw = vh * cam.aspect, ox = wide ? vw * .085 * side : 0, oy = wide ? vh * .06 : vh * .225, s = wide ? Math.min(.98, vw * .092) : Math.min(.86, vw / 5.3);
-    [core, ringG, glow].forEach(o => { o.position.set(ox, oy, 0); o.scale.setScalar(s); });
+    tx = alone ? 0 : ox; // on the start page the rings stand alone in the middle, a little lower, above the line and the button
+    const y = alone ? (wide ? vh * .12 : vh * .14) : oy, k = alone && wide ? .84 : 1;
+    ty = y;
+    ts = s * k; [core, ringG, glow].forEach(o => { if (!placed) { o.position.set(tx, y, 0); o.scale.setScalar(ts); } }); placed = true;
     glow.position.z = -1.3; lamp.position.copy(core.position);
     mirror.position.set(ox, oy - 3.15 * s, 0); mirror.scale.set(s, -s, s);
     U.px.value = H * gl.getPixelRatio() * (wide ? .036 : .0215); cam.updateProjectionMatrix();
@@ -113,11 +116,16 @@ function makeReactor(canvas, calm) {
     U.mixv.value = first || calm ? 1 : 0; cur = i; yaw = 0; vy = 0;
   }
   function turn(px) { vy = px * .006; yaw += vy; }
+  // the start page: only the rings, in the middle; leaving it, the rings glide to their place and the core lights up inside them
+  function only(on) { bareTo = on ? 1 : 0; if (on) bare = 1; alone = on; size(); }
 
   const col = new T.Color();
   // charge: 0 at rest, 1 when the game opens
   function draw(dt, charge, held) {
     const ch = charge * charge * (3 - 2 * charge), color = GAMES[cur].color;
+    bare += (bareTo - bare) * Math.min(1, dt * 2.2);
+    [core, ringG, glow].forEach(o => { o.position.x += (tx - o.position.x) * Math.min(1, dt * 3); if (o !== glow) o.position.y += (ty - o.position.y) * Math.min(1, dt * 3); if (o !== ringG) o.scale.setScalar(o.scale.x + (ts - o.scale.x) * Math.min(1, dt * 3)); });
+    mirror.position.x = core.position.x;
     U.t.value += dt * (calm ? .25 : 1) * (1 + charge * 3); U.mixv.value = Math.min(1, U.mixv.value + dt / 1.5); U.ch.value = ch;
     if (!held) { yaw += vy; vy *= .94; yaw *= .985; }
     spin += kick * dt; kick *= Math.exp(-dt * 2.4);
@@ -135,10 +143,11 @@ function makeReactor(canvas, calm) {
     });
     ringG.scale.setScalar(core.scale.x * (1 - ch * .3)); lamp.color.lerp(col.set(color), .06); lamp.intensity = 26 + charge * 90;
     glowM.uniforms.c.value.lerp(col.set(color), .07); glowM.uniforms.k.value += (GLOW[cur] + charge * .5 - glowM.uniforms.k.value) * .07; glow.position.y += (core.position.y + GY[cur] - glow.position.y) * .1;
-    U.dim.value = 1; mirror.visible = false; gl.autoClear = true; gl.render(scene, cam);
-    U.dim.value = .1; mirror.visible = true; core.visible = ringG.visible = glow.visible = false; gl.autoClear = false; gl.render(scene, cam); core.visible = ringG.visible = glow.visible = true;
+    const k = 1 - bare; glowM.uniforms.k.value *= .4 + .6 * k;
+    U.dim.value = k; pts.visible = k > .01; mirror.visible = false; gl.autoClear = true; gl.render(scene, cam);
+    U.dim.value = .1 * k; mirror.visible = true; core.visible = ringG.visible = glow.visible = false; gl.autoClear = false; gl.render(scene, cam); core.visible = ringG.visible = glow.visible = true;
   }
   // where the core stands on the screen: the game opens from here
   const centre = () => { const r = core.position.clone().project(cam); return { x: (r.x + 1) / 2 * W, y: (1 - r.y) / 2 * H }; };
-  return { pick, turn, draw, size, centre };
+  return { pick, turn, draw, size, centre, only };
 }
