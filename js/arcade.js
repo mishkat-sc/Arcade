@@ -10,7 +10,7 @@ const linked = new URLSearchParams(location.search).get('lang');
 let lang = linked === 'en' ? 'en' : 'ar';
 if (!linked) try { lang = localStorage.getItem('arcade-lang') === 'en' ? 'en' : 'ar'; } catch {}
 const first = linked === 'en' ? 'en' : 'ar'; // the exhibition screen goes back to this one
-const emblem = g => rings(`only ${g.ring} ${g.move}`).replace('<svg', `<svg style="--c:${g.color}"`);
+const emblem = g => rings(`only ${[].concat(g.ring).join(' ')} ${g.move}`).replace('<svg', `<svg style="--c:${g.color}"`);
 const bolt = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.5 5 13.5h6l-1 8 8.5-11h-6z"/></svg>';
 const tick = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.8 4.8L19 7.5"/></svg>';
 

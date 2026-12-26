@@ -16,7 +16,7 @@ You need the existing `Mishkat_Arcade` repository and a computer. Allow about 10
 5. Select everything **inside** the folder (`index.html`, `games`, `js`, `css`, `assets` and the `.md` files) and drag it onto the page. Do not drag the `Mishkat_Arcade` folder itself: `index.html` must be at the top level of the repository.
 6. Wait until every file is listed, then press the green commit button. If GitHub offers a new branch, choose to commit to `main`.
 
-GitHub accepts up to 100 files at once and 25 MiB for each file in the browser. This folder is inside both limits. The largest file is `games/wind.html`, about 19 MB. If the upload stops on a slow connection, upload the `games` folder's files one at a time.
+GitHub accepts up to 100 files at once and 25 MiB for each file in the browser. The folder has a little over 100 files, so upload it in two rounds: first everything except `games/race`, then the `race` folder into `games`. Every file is under 25 MiB. The largest file is `games/wind.html`, about 19 MB. If the upload stops on a slow connection, upload the `games` folder's files one at a time.
 
 ## 3. Turn on Pages
 
@@ -31,6 +31,7 @@ The addresses will be (put your GitHub user name in place of `USER`; the capital
 - Solar: `https://USER.github.io/Mishkat_Arcade/games/solar.html`
 - Wind: `https://USER.github.io/Mishkat_Arcade/games/wind.html`
 - Hydrogen: `https://USER.github.io/Mishkat_Arcade/games/hydrogen.html`
+- Sun and Wind Race: `https://USER.github.io/Mishkat_Arcade/games/race/index.html`
 - Geothermal: `https://USER.github.io/Mishkat_Arcade/games/geothermal.html`
 - Exhibition screen: `https://USER.github.io/Mishkat_Arcade/index.html#kiosk`
 - In English: `https://USER.github.io/Mishkat_Arcade/?lang=en`, and the same `?lang=en` at the end of a game's own address
@@ -45,9 +46,9 @@ After any later change, wait two minutes and reload. If an old version still sho
 
 ## What needs the internet
 
-- Loading the page and the games from the address. A game downloads once, when it is opened: wind 19 MB, solar 9 MB, geothermal 8 MB, hydrogen 6 MB.
+- Loading the page and the games from the address. A game downloads once, when it is opened: wind 19 MB, race 14 MB, solar 9 MB, geothermal 8 MB, hydrogen 6 MB.
 - Sending rows to the Google Sheet. Without internet the games still work, and the rows wait on the device and go out later.
 
 Nothing else is used: no server, no database, no outside fonts, scripts or pictures. For a place with weak internet, copy the folder to the computer and open `index.html` there.
 
-GitHub Pages allows about 100 GB of downloads a month. A visitor who opens all four games downloads about 60 MB, so that is roughly 1,600 such visits a month.
+GitHub Pages allows about 100 GB of downloads a month. A visitor who opens all five games downloads about 75 MB, so that is roughly 1,300 such visits a month.

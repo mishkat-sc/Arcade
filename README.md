@@ -1,6 +1,6 @@
 # Mishkat Arcade | أركيد مشكاة
 
-One welcome page for four energy games by Mishkat Interactive Center (مركز مشكاة التفاعلي).
+One welcome page for five energy games by Mishkat Interactive Center (مركز مشكاة التفاعلي).
 
 **Open it:** double click `index.html` in Chrome or Edge, or publish the folder (see `DEPLOYMENT.md`). There is nothing to install and nothing to build.
 
@@ -10,6 +10,9 @@ One welcome page for four energy games by Mishkat Interactive Center (مركز �
 | طاقة الرياح (wind) | `index.html#wind` | `games/wind.html` |
 | وقود المستقبل (hydrogen) | `index.html#hydrogen` | `games/hydrogen.html` |
 | رحلة إلى باطن الأرض (geothermal) | `index.html#geothermal` | `games/geothermal.html` |
+| سباق الشمس والرياح (race) | `index.html#race` | `games/race/index.html` |
+
+The race is a folder, not one file: two 3D worlds (sand and sea) run side by side, so it needs a web address. Opened by double click, the four other games work and the race does not.
 
 ## Arabic and English
 
@@ -23,7 +26,8 @@ One welcome page for four energy games by Mishkat Interactive Center (مركز �
 - **Start a game:** press and hold the button until it fills. A click from a keyboard or a screen reader starts it at once.
 - **Sound:** each game has its own music on its page. Solar and wind use the music of their games. Hydrogen and geothermal have livelier music made for this page, and inside those two games the music is as before. Browsers keep every page silent until the first touch. The speaker button turns the sound off and remembers the choice. The games share this setting: sound turned off on the page is off in the games, and the other way round.
 - **Back to the arcade:** the «كل الألعاب» button (All games in English) shows on a game's menus, on pause and at the ending, and hides during play. When the page was opened by double click it is a small square at the top centre that stays visible.
-- **Finished games** get a tick beside their name.
+- **Finished games** get a tick beside their name. The race counts as finished after one full race.
+- **The race** has its own two choices on its menu: two players on one screen, or one player against the computer. Its music in the game and on this page is the Sun Wave theme.
 - **Exhibition screen:** open `index.html#kiosk` from a web address. After 90 seconds without a touch it asks, then clears the last visitor's progress, language and sound choice and returns to the start, in Arabic with sound. The mode stays on when the page reloads. To keep an exhibition screen silent, mute the device itself. For an exhibition screen that starts in English, use `index.html?lang=en#kiosk`.
 
 ## What is in the folder
@@ -31,7 +35,7 @@ One welcome page for four energy games by Mishkat Interactive Center (مركز �
 | Path | What it is |
 |---|---|
 | `index.html` | the welcome page |
-| `games/` | the four games. Each file holds everything it needs: 3D models, pictures, fonts and sound |
+| `games/` | the games. Solar, wind, hydrogen and geothermal are one file each, holding everything they need. The race is the folder `games/race/`: `index.html` with the screen, the rules and the scores, `kit/racekit.js` with the race itself, and `sun/` and `sea/` with the two worlds |
 | `js/games.js` | game names, texts and colours in Arabic and English |
 | `js/arcade.js` | the page itself: changing games, transitions, sound, opening and closing a game |
 | `js/reactor.js` | the 3D core and the rings that turn around it (uses `js/three.js`) |

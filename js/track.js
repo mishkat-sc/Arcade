@@ -4,7 +4,7 @@
 const SHEET_LINK = 'https://script.google.com/macros/s/AKfycbz3xPbPtatDGqciA0Nz6vvqcjXKZWldu4NsWZEvGqZPfEJF0Ufuao-YOAtWxfEVfv_YWA/exec';
 
 {
-const VERSION = 'V10';
+const VERSION = 'V11';
 const me = document.currentScript;
 const game = me?.dataset.game || (location.pathname.match(/games\/(\w+)\.html/) || [])[1] || '';
 const ready = /^https:\/\/script\.google\.com\/.+\/exec$/.test(SHEET_LINK.trim());
@@ -55,7 +55,12 @@ if (game) {
     };
   }
   // what the player sees now: menu, play, pause, fail or end
+  const race = game === 'race';
   function look() {
+    if (race) { // the race tells its own state: menu, count, race, end
+      const st = window.__race?.state;
+      return st === 'race' || st === 'count' ? 'play' : st === 'end' ? 'end' : 'menu';
+    }
     if (chapters) {
       if (!$('title')) return 'menu';
       if (seen('end', 'off')) return 'end';
@@ -72,8 +77,8 @@ if (game) {
     return /نفد|لحق|تلوث|out of fuel|steam caught|contaminated/i.test(card.querySelector('h1')?.textContent) ? 'fail' : 'pause';
   }
   // hydrogen and geothermal keep the last stage's label under the menu and the ending: empty it there, the next stage writes its own
-  const forget = () => { const e = !chapters && $('h')?.querySelector('.goal small'); if (e && e.textContent) e.textContent = ''; };
-  const score = () => { const e = $('pts') || $('h')?.querySelector('.score b'); return e ? +e.textContent.replace(/\D/g, '') || 0 : 0; };
+  const forget = () => { const e = !chapters && !race && $('h')?.querySelector('.goal small'); if (e && e.textContent) e.textContent = ''; };
+  const score = () => { if (race) { const r = window.__race; return r ? Math.max(r.side.S.R?.score || 0, r.side.W.R?.score || 0) : 0; } const e = $('pts') || $('h')?.querySelector('.score b'); return e ? +e.textContent.replace(/\D/g, '') || 0 : 0; };
   function check() {
     if (!row) return;
     const now = look(), was = JSON.stringify([row.on, row.s, row.fin]);
@@ -84,7 +89,7 @@ if (game) {
       row.on = 1;
       if (free) row.free = 1;
       else {
-        if (!chapters) { const m = $('h').querySelector('.goal small')?.textContent.match(/(?:المرحلة|Stage) (\d)/); if (m) stage = Math.max(stage, +m[1]); }
+        if (!chapters && !race) { const m = $('h').querySelector('.goal small')?.textContent.match(/(?:المرحلة|Stage) (\d)/); if (m) stage = Math.max(stage, +m[1]); }
         row.s = Math.max(row.s, stage, 1);
       }
       row.sc = Math.max(row.sc, score());
@@ -103,7 +108,7 @@ if (game) {
     else if (b.matches('#pCh [data-i]')) { free = false; stage = Math.max(stage, +b.dataset.i + 1); stageFromClick = true; }
   }, true);
   // a very quick tap on the menu, before the next check has seen it
-  ['pointerdown', 'keydown', 'click'].forEach(n => addEventListener(n, () => { if ($('h')?.querySelector('.title')) { titleSeen = true; forget(); } }, true));
+  ['pointerdown', 'keydown', 'click'].forEach(n => addEventListener(n, () => { if (!race && $('h')?.querySelector('.title')) { titleSeen = true; forget(); } }, true));
   const begin = () => { row = fresh(); send(row); };
   const finish = why => { if (!row || row.end === why) return; check(); row.end = why; send(row); };
   ['pointerdown', 'keydown'].forEach(n => addEventListener(n, e => { last = Date.now(); if (e.repeat) return; if (row) row.tap++; tell('touch'); }, { passive: true, capture: true }));
@@ -120,6 +125,7 @@ if (game) {
   addEventListener('DOMContentLoaded', () => {
     const gl = document.createElement('canvas').getContext('webgl2');
     if (gl) return gl.getExtension('WEBGL_lose_context')?.loseContext();
+    if (race) return; // the race shows its own message
     $('ld')?.remove();
     const d = Object.assign(document.createElement('div'), { textContent: english ? 'The game needs a recent browser with 3D graphics. Try the latest Chrome, Safari or Edge.' : 'تحتاج اللعبة إلى متصفح حديث يدعم الرسوم ثلاثية الأبعاد. جرب آخر إصدار من Chrome أو Safari أو Edge.' });
     d.style.cssText = 'position:fixed;inset:0;z-index:98;display:grid;place-items:center;padding:24px;background:#030918;color:#fff;font:700 24px/1.7 HNA,HN,Helvetica,sans-serif;text-align:center';
@@ -127,7 +133,7 @@ if (game) {
   });
   // opened by its own address, outside the arcade: a way to the other games, on the menus only, never over the controls
   if (!inside) addEventListener('DOMContentLoaded', () => {
-    const a = Object.assign(document.createElement('a'), { href: english ? '../index.html?lang=en' : '../index.html', textContent: english ? 'All games' : 'كل الألعاب' });
+    const a = Object.assign(document.createElement('a'), { href: (race ? '../' : '') + (english ? '../index.html?lang=en' : '../index.html'), textContent: english ? 'All games' : 'كل الألعاب' });
     a.style.cssText = 'position:fixed;z-index:99;left:calc(18px + env(safe-area-inset-left,0px));top:calc(16px + env(safe-area-inset-top,0px));display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:14px;background:rgba(3,9,24,.82);color:#fff;font:700 17px HNA,HN,Helvetica,sans-serif;text-decoration:none';
     document.body.append(a);
     const show = () => { a.hidden = look() === 'play' || look() === 'fail'; a.style.visibility = a.hidden ? 'hidden' : ''; };

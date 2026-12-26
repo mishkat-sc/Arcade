@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>موجة الشمس</title>
+<link rel="icon" href="data:,">
+<meta name="claude:search" content="Arabic 3D browser game. A lone scientist, face wrapped against the dust, surfs huge desert dunes at sunset on an electric sand board, sweeps dust off giant solar panels, turns panels toward the sun, carries the energy on a sand wave into batteries, then lights up a futuristic city at night. Golden desert look with the Mishkat identity. Similar to sand surfing or snowboarding adventure games.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<div id="game">
+  <canvas id="view" aria-label="لعبة موجة الشمس"></canvas>
+  <div class="bar t"></div><div class="bar b"></div>
+
+  <div id="hud" class="off">
+    <img id="mark" src="assets/logo.webp" alt="مركز مشكاة التفاعلي">
+    <button id="bPause" aria-label="إيقاف مؤقت"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+    <div id="goal"><b id="goalT"></b><span id="goalS"></span><div id="meter"></div></div>
+    <div id="score"><b id="pts">0</b><span>نقطة</span></div>
+    <div id="gauge"><svg viewBox="0 0 120 120"><g id="gArcs"></g></svg><div><b id="spd">0</b><span>كم/س</span></div><i id="gLab">طاقة اللوح</i></div>
+    <div id="stamp"><b></b><span></span></div>
+    <div id="way"><svg viewBox="0 0 24 24"><path d="M12 3l7 9h-4v8H9v-8H5z"/></svg><span></span></div>
+  </div>
+
+  <div id="sj" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div id="hint"></div>
+  <div id="radio"><p><b></b><span></span></p></div>
+  <div id="fact"><b></b><p></p></div>
+
+  <div id="aim" class="off">
+    <div class="scope"><svg viewBox="-110 -110 220 220"><g id="aimRings"></g><path id="aimLine"/><circle id="aimSun" r="15"/><g id="aimDot"><circle r="9"/><path d="M-17 0h8M9 0h8M0-17v8M0 9v8"/></g></svg></div>
+    <p><b id="aimP">0%</b><span id="aimA"></span></p>
+  </div>
+
+  <div id="touch" class="off"><div id="stick"><div id="nub"></div></div>
+    <button id="bTrick">حركة</button><button id="bBoost">سرعة</button><button id="bJump">قفز</button></div>
+
+  <div id="dlg"><div class="say"><b id="dName"></b><p id="dText"></p><button id="dNext">التالي</button></div><button id="dSkip">تخطي المشهد</button></div>
+
+  <div id="title">
+    <img src="assets/logo.webp" alt="مركز مشكاة التفاعلي">
+    <h1>موجة الشمس</h1>
+    <p>انقطعت الكهرباء عن مدينة المستقبل. أنت العالم الذي سيعيد النور: اركب كثبان الصحراء، واجمع طاقة الشمس قبل الغروب.</p>
+    <div class="btns"><button id="bStart" class="main" disabled>جار التحميل</button><button id="bCont" hidden>أكمل من حيث توقفت</button><button id="bSea" hidden>أمواج الرمال العالية</button></div>
+    <ul id="keys"></ul>
+  </div>
+
+  <div id="pause" class="off"><h2>استراحة</h2><button id="pGo" class="main">تابع اللعب</button><button id="pRe">أعد هذه المرحلة</button><button id="pSnd">الصوت: يعمل</button><button id="pQ">الجودة: تلقائية</button><h3>المراحل</h3><div id="pCh"></div></div>
+
+  <div id="end" class="off"></div>
+  <div id="lost" hidden><h2>توقفت الرسوم</h2><p>أعاد الجهاز تشغيل بطاقة الرسوم. اضغط الزر لتعود اللعبة، وستجد تقدمك محفوظا.</p><button class="main">أعد تشغيل اللعبة</button></div>
+</div>
+<script>(function(){var q=new URLSearchParams(location.search);window.__race=q.has('race');if(q.has('test'))window.__opt={test:1};if(window.__race){var s=document.createElement('style');s.textContent='#title,#hud,#touch,#dlg,#radio,#fact,#hint,#sj,#aim,#pause,#end,.bar{display:none!important}';document.head.appendChild(s)}})();</script>
+<script src="assets/hero-pack.js"></script>
+<script type="module" src="js/main.js"></script>
+<script type="module">if(window.__race)import("./js/race.js");</script>
+</body>
+</html>
