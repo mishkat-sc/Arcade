@@ -98,7 +98,7 @@ function makeReactor(canvas, calm) {
     const d = wide ? 10.4 : 9.6 * Math.max(1, .64 / (W / H)); cam.position.set(0, .35, d); cam.lookAt(0, 0, 0);
     const vh = 2 * Math.tan(cam.fov * Math.PI / 360) * d, vw = vh * cam.aspect, ox = wide ? vw * .085 * side : 0, oy = wide ? vh * .06 : vh * .225, s = wide ? Math.min(.98, vw * .092) : Math.min(.86, vw / 5.3);
     tx = alone ? 0 : ox; // on the start page the rings stand alone in the middle, a little lower, above the line and the button
-    const y = alone ? (wide ? vh * .12 : vh * .14) : oy, k = alone && wide ? .84 : 1;
+    const y = alone ? (wide ? vh * .2 : vh * .14) : oy, k = alone && wide ? .7 : 1;
     ty = y;
     ts = s * k; [core, ringG, glow].forEach(o => { if (!placed) { o.position.set(tx, y, 0); o.scale.setScalar(ts); } }); placed = true;
     glow.position.z = -1.3; lamp.position.copy(core.position);

@@ -108,13 +108,14 @@ const shots = $('.shots'), upright = matchMedia('(max-aspect-ratio:1/1)');
 const boot = (() => {
   const el = Object.assign(document.createElement('div'), { id: 'boot' });
   // the games page's own 3D rings turn above the frosted film (the core inside them waits); the Mishkat logo keeps its corner
-  el.innerHTML = '<div class="gw"><p class="gs"></p><button type="button" class="gb glass" disabled><span class="gf"></span><b></b></button></div><button type="button" class="gl glass"></button>';
+  el.innerHTML = '<div class="gw"><p class="gt"></p><p class="gs"></p><button type="button" class="gb glass" disabled><span class="gf"></span><b></b></button></div><button type="button" class="gl glass"></button>';
   const fog = Object.assign(document.createElement('div'), { id: 'fog' });
   document.body.append(fog, el);
   const btn = el.querySelector('.gb');
   let done = false, ready = false, shown = !/^#(solar|wind|hydrogen|geothermal|race)$/.test(location.hash);
   if (!shown) { el.style.display = 'none'; fog.style.display = 'none'; } else { document.body.classList.add('gated'); reactor?.only(true); }
   const words = () => {
+    el.querySelector('.gt').textContent = TEXT[lang].title;
     el.querySelector('.gs').textContent = TEXT[lang].lead;
     el.setAttribute('aria-label', TEXT[lang].title);
     btn.querySelector('b').textContent = ready ? (lang === 'ar' ? 'تصفح الألعاب' : 'Explore the games') : (lang === 'ar' ? 'لحظات' : 'One moment');
