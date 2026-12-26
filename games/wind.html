@@ -155,17 +155,18 @@ html,body{touch-action:none}button{touch-action:manipulation}#touch button{touch
 @media(min-width:761px),(max-height:480px){.en #title{padding-left:54vw}.en #end{padding-left:max(48vw,calc(94vw - 640px))}}
 @media(max-height:480px){.en #end{padding-left:max(50vw,calc(94vw - 640px));padding-right:16px}}
 @media(max-width:760px) and (max-height:480px){.en #end>*,.en #end ol{max-width:47.5vw}.en #end dl{gap:4px 16px}.en #end .btns{gap:10px}.en #end .btns button{padding-inline:22px}.en #title h1{font-size:42px;white-space:nowrap}.en #title #bStart{white-space:nowrap;padding-inline:20px;font-size:18px}}
-/* message board: light blue glass at the top middle, one message at a time */
-#board{position:absolute;z-index:6;left:50%;top:calc(22px + var(--t));transform:translate(-50%,-8px);opacity:0;visibility:hidden;transition:opacity .18s,transform .18s,visibility 0s .18s;pointer-events:none;isolation:isolate;width:max-content;max-width:min(560px,60vw);padding:12px 44px 14px;border-radius:48px;text-align:center;text-wrap:balance;color:#fff;font-size:24px;line-height:1.42;font-weight:700;text-shadow:0 1px 3px rgba(3,9,24,.9),0 0 12px rgba(3,9,24,.6);background:radial-gradient(ellipse at center,rgba(6,34,74,.32) 40%,rgba(0,152,223,.62) 118%);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);box-shadow:inset 0 0 26px rgba(0,152,223,.75),0 6px 22px rgba(0,112,192,.3)}
-#board::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;padding:1.5px;background:linear-gradient(180deg,#D8F2FF,#35B9FA);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-#board.go{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .22s,transform .35s var(--out)}#board.new{animation:bd .34s var(--out)}@keyframes bd{from{opacity:.2;transform:translate(-50%,-10px) scale(.97)}}
-#board p{margin:0}#board small,#board em{display:block;font-size:15px;line-height:1.4;font-style:normal;color:#CDEEFF}#board em{color:#FFE0B0}#board small:empty,#board em:empty{display:none}#board kbd{min-width:32px;height:29px;padding:0 9px;font-size:15px}
-.paused #board{visibility:hidden}.popping #goal{opacity:0}#goal{transition:opacity .4s}
-#stamp{top:24%}#radio{top:calc(134px + var(--t))!important;max-width:clamp(190px,calc(50vw - 310px),340px)}
-@media(max-width:760px),(max-height:480px){#board{font-size:17px;padding:7px 28px 9px;border-radius:34px}#board small,#board em{font-size:13px}#board kbd{height:25px;font-size:13px}}
-@media(max-height:480px){#board{top:calc(10px + var(--t));max-width:46vw}#stamp{top:calc(104px + var(--t))}#stamp b{font-size:20px}#stamp span{max-width:200px;text-align:center;font-size:14px;line-height:1.35}#radio{top:calc(98px + var(--t))!important;max-width:25vw}}
-@media(max-width:760px) and (min-height:481px){#board{top:calc(212px + var(--t));font-size:18px;max-width:90vw}#board small,#board em{font-size:14px}#stamp{top:calc(324px + var(--t))}.touch #streak{top:calc(392px + var(--t))}#radio{top:calc(86px + var(--t))!important;max-width:calc(100vw - 216px)}}
-@media(prefers-reduced-motion:reduce){#board.new{animation:none}}
+/* message board: a slim light blue glass strip at the very top, one message at a time; tasks then shrink to the top right */
+.mb{position:absolute;z-index:6;left:50%;top:calc(10px + var(--t));transform:translate(-50%,-8px);opacity:0;visibility:hidden;transition:opacity .18s,transform .18s,visibility 0s .18s;pointer-events:none;isolation:isolate;width:max-content;max-width:min(560px,54vw);padding:7px 26px 8px;border-radius:26px;text-align:center;text-wrap:balance;color:#fff;font-size:18px;line-height:1.42;font-weight:700;text-shadow:0 1px 3px rgba(3,9,24,.9),0 0 12px rgba(3,9,24,.6);background:radial-gradient(ellipse at center,rgba(6,34,74,.32) 40%,rgba(0,152,223,.62) 118%);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);box-shadow:inset 0 0 18px rgba(0,152,223,.75),0 4px 16px rgba(0,112,192,.28)}
+.mb::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;padding:1.5px;background:linear-gradient(180deg,#D8F2FF,#35B9FA);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.mb.go{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .22s,transform .35s var(--out)}.mb.new{animation:bd .34s var(--out)}@keyframes bd{from{opacity:.2;transform:translate(-50%,-10px) scale(.97)}}
+.mb p{margin:0}.mb em{display:block;font-size:13px;line-height:1.4;font-style:normal;color:#FFE0B0}.mb em:empty{display:none}.mb kbd{min-width:26px;height:23px;padding:0 7px;font-size:13px;box-shadow:0 2px 0 #9fb4c8}.mb kbd svg{width:13px}
+.paused .mb{visibility:hidden}#goal{transition:opacity .35s .2s}.popping #goal{opacity:0;transition:opacity .12s}#goal b{font-size:16px}#goalS{font-size:13px}
+#stamp{top:20%}#radio{max-width:clamp(190px,calc(50vw - 310px),340px)}
+@media(max-width:760px),(max-height:480px){.mb{font-size:14px;padding:5px 18px 6px;border-radius:21px}.mb em{font-size:12px}.mb kbd{height:20px;font-size:12px}#goal b{font-size:14px}#goalS{font-size:12px}}
+@media(max-height:480px){.mb{top:calc(7px + var(--t));max-width:47vw}#stamp{top:calc(72px + var(--t))}#stamp b{font-size:20px}#stamp span{max-width:200px;text-align:center;font-size:14px;line-height:1.35}#radio{max-width:25vw}}
+@media(max-width:760px) and (min-height:481px){.mb{left:calc(50% + 29px);top:calc(14px + var(--t));max-width:calc(100vw - 92px)}#score{transition:opacity .2s .2s}.msg #score,.msg #goal{opacity:0;transition:opacity .1s}.mb.go{transition-delay:.1s}.mb.new{animation-delay:.1s;animation-fill-mode:backwards}#stamp{top:calc(236px + var(--t))}#radio{top:calc(86px + var(--t))!important}}
+@media(max-height:480px){.touch:has(#sky:not(.off)) #streak{top:calc(134px + var(--t))}}@media(max-width:760px) and (min-height:481px){.touch:has(#sky:not(.off)) #streak{top:calc(276px + var(--t))}}
+@media(prefers-reduced-motion:reduce){.mb.new{animation:none}}
 </style>
 </head>
 <body><script src="../js/track.js" data-game="wind"></script>
@@ -184,7 +185,7 @@ html,body{touch-action:none}button{touch-action:manipulation}#touch button{touch
     <div id="way"><svg viewBox="0 0 24 24"><path d="M12 3l7 9h-4v8H9v-8H5z"/></svg><span></span></div>
   </div>
 
-  <div id="board" role="status"><small></small><p></p><em></em></div>
+  <div id="board" class="mb" role="status"><p></p><em></em></div>
   <div id="radio"><p><b></b><span></span></p></div>
   <div id="fact"><b></b><p></p></div>
 
@@ -16568,16 +16569,19 @@ exports.ui = { touch: false,
         this._b = setInterval(() => this.turn(.1), 100); },
     turn(d = 0) { const B = this.B, c = root().classList, e = (0, exports.$)('#board'), n = this._on; if (d && !c.contains('paused') && n && B[n.k] === n) {
         n.seen += d;
-        if (n.left && n.seen >= n.left)
+        if (n.left && n.seen >= n.left) {
             B[n.k] = null;
+            if (n.k != 'hint')
+                this.fly(n);
+        }
     } const m = c.contains('cine') ? null : B.note && B.note.seen > 0 && B.note.seen < 3 ? B.note : B.task || B.note || B.hint; if (m !== this._on) {
         this._on = m;
         c.toggle('popping', !!m && m.k == 'task');
+        c.toggle('msg', !!m);
         e.classList.toggle('go', !!m);
         if (m) {
-            e.children[0].textContent = m.label;
-            e.children[1].innerHTML = m.text;
-            e.children[2].textContent = m.sub || '';
+            e.children[0].innerHTML = m.text;
+            e.children[1].textContent = m.sub || '';
             e.classList.remove('new');
             void e.offsetWidth;
             e.classList.add('new');
@@ -16587,15 +16591,21 @@ exports.ui = { touch: false,
         clearInterval(this._b);
         this._b = 0;
     } },
-    msg(k, text, left, label, sub) { this.put(k, { k, text, left, label, sub, seen: 0 }); },
-    note(label, text, d) { this.msg('note', text, d, label); },
+    // the board shrinks to the small line at the top right, which names the next target
+    fly(n) { const g = (0, exports.$)('#goal'), e = (0, exports.$)('#board'); if (n.next) {
+        (0, exports.$)('#goalT').textContent = n.next;
+        this.sub('');
+    } if (!e.animate || matchMedia('(prefers-reduced-motion:reduce)').matches)
+        return; const a = e.getBoundingClientRect(), b = g.getBoundingClientRect(), o = e.cloneNode(true); o.removeAttribute('id'); o.classList.remove('new'); root().appendChild(o); o.animate([{ transform: 'translate(-50%,0)', opacity: 1 }, { transform: `translate(calc(-50% + ${(b.left + b.right - a.left - a.right) / 2}px),${(b.top + b.bottom - a.top - a.bottom) / 2}px) scale(${Math.max(.3, Math.min(.8, b.width / a.width))})`, opacity: 0 }], { duration: 520, easing: 'cubic-bezier(.4,0,.2,1)' }).onfinish = () => o.remove(); },
+    msg(k, text, left, sub, next) { this.put(k, { k, text, left, sub, next, seen: 0 }); },
+    note(text, d, next) { this.msg('note', text, d, '', next); },
     covers(x, y) { const o = this._on && this._r0, R = o || null; const st = this._st0; if (st && performance.now() - st.t < 1100 && x > st.left - 30 && x < st.right + 30 && y > st.top - 34 && y < st.bottom + 34)
         return true; if (R && x > R.left - 30 && x < R.right + 30 && y > R.top - 34 && y < R.bottom + 34)
         return true; const q = (0, exports.$)('#radio'); if (!q.classList.contains('go'))
         return false; const r = this._rr; return r && x > r.left - 30 && x < r.right + 30 && y > r.top - 34 && y < r.bottom + 34; },
-    goal(t, s = '', now = (ENGLISH ? "Your task now" : 'مهمتك الآن')) { const same = (0, exports.$)('#goalT').textContent == t; this.sub(s); if (same)
-        return; (0, exports.$)('#goalT').textContent = t; if (!t)
-        return this.put('task', null); this.msg('task', t, s ? 2.6 : 2, now, s); }, sub(s) { if (this._s !== s) {
+    goal(t, s = '', quiet) { const same = (0, exports.$)('#goalT').textContent == t; this.sub(s); if (same)
+        return; (0, exports.$)('#goalT').textContent = t; if (!t || quiet)
+        return this.put('task', null); this.msg('task', t, s ? 2.6 : 2, s); }, sub(s) { if (this._s !== s) {
         this._s = s;
         (0, exports.$)('#goalS').textContent = s;
     } },
@@ -16603,7 +16613,7 @@ exports.ui = { touch: false,
         m.style.setProperty('--v', v.toFixed(3));
         m.classList.toggle('ok', !!ok);
     } },
-    hint(h, d = 0) { h ? this.msg('hint', h, d, (ENGLISH ? "Your task now" : 'مهمتك الآن')) : this.put('hint', null); },
+    hint(h, d = 0) { h ? this.msg('hint', h, d) : this.put('hint', null); },
     stamp(t, s) { const e = (0, exports.$)('#stamp'); e.children[0].textContent = t; e.children[1].textContent = s; e.classList.remove('go'); const w = e.offsetWidth / 2, x = e.offsetLeft, y = e.offsetTop; this._st0 = { t: performance.now(), left: x - w, right: x + w, top: y, bottom: y + e.offsetHeight }; e.classList.add('go'); },
     radio(k, t, d) { clearTimeout(this._r); const e = (0, exports.$)('#radio'); e.querySelector('b').textContent = k; e.querySelector('span').textContent = t; this._rr = { left: e.offsetLeft, top: e.offsetTop, right: e.offsetLeft + e.offsetWidth, bottom: e.offsetTop + e.offsetHeight }; e.classList.add('go'); (0, audio_js_1.play)('ui'); this._r = setTimeout(() => e.classList.remove('go'), (d || 1.8 + t.split(' ').length * .36) * 1000); },
     fact(t, s) { clearTimeout(this._f); const e = (0, exports.$)('#fact'); e.children[0].textContent = t; e.children[1].textContent = s; e.classList.add('go'); (0, audio_js_1.play)('fact'); this._f = setTimeout(() => e.classList.remove('go'), 9500); },
@@ -17554,13 +17564,13 @@ async function ride1() {
     const x = (0, dive_js_1.lane)(map_js_1.MAP.dive.z0);
     mapTo = [x, map_js_1.MAP.dive.z0];
     await wait(.35);
-    ui_js_1.ui.goal((ENGLISH?"Ride over the waves":'انطلق فوق الموج'));
+    ui_js_1.ui.goal((ENGLISH?"Ride over the waves":'انطلق فوق الموج'), '', 1);
     ui_js_1.ui.hint(k.st);
     let sd = 0;
     await until(d => { sd += Math.abs(input_js_1.inp.steer) * d; return P.p.z < START[0] - 75 || sd > 1.1 && P.p.z < START[0] - 50; });
-    ui_js_1.ui.hint(k.up);
-    wait(5).then(() => { ui_js_1.ui.hint(''); ui_js_1.ui.note((ENGLISH ? "Why dive?" : 'لماذا نغوص؟'), (ENGLISH ? "The undersea cable is unplugged. The big wave will take you down to fix it." : 'الكابل مفصول تحت الماء. الموجة الكبيرة ستنزلك إليه لتصلحه.'), 6); }).catch(() => { });
-    ui_js_1.ui.radio(N, (ENGLISH?"The storm stopped the turbines. I'll bring back the light.":'أوقفت العاصفة التوربينات. سأعيد النور.'), 3.6);
+    wait(.6).then(() => ui_js_1.ui.hint('')).catch(() => { });
+    let rt = 0;
+    until(d => (rt += d) > 10 && P.ground || P.p.z < map_js_1.MAP.rise + 260).then(() => { ui_js_1.ui.note((ENGLISH ? "The undersea cable is unplugged. The big wave will take you down to fix it." : 'الكابل مفصول تحت الماء. الموجة الكبيرة ستنزلك إليه لتصلحه.'), 5, (ENGLISH ? "Fix the cable" : 'أصلح الكابل')); return wait(5.6); }).then(() => { ui_js_1.ui.radio(N, (ENGLISH?"The storm stopped the turbines. I'll bring back the light.":'أوقفت العاصفة التوربينات. سأعيد النور.'), 3.6); }).catch(() => { });
     await until(() => P.p.z < map_js_1.MAP.rise && (P.ground || P.p.z < map_js_1.MAP.rise - 60));
     state_js_1.G.crest.fade();
     ui_js_1.ui.hint('');
@@ -18345,7 +18355,7 @@ async function free(sky) {
     state_js_1.G.onHoop = r => { let k = 0; const id = run; until(d => (k += d) > 14, id).then(() => r.on = 1).catch(() => { }); };
     let n = 0, cur = null, snap, gap = 3, bs = store.get().free || 0;
     const next = () => { cur = DARE[n++ % DARE.length]; snap = { ...D }; P.kinds.clear(); ui_js_1.ui.goal(cur[0], `${ENGLISH?"Reward:":"مكافأة"} ${cur[1].toLocaleString('en-US')} ${ENGLISH?"points":"نقطة"}${bs ? (ENGLISH?". Best score: ":'. أفضل نتيجة: ') + bs.toLocaleString('en-US') : ''}`); };
-    ui_js_1.ui.goal((ENGLISH?"Free roam":'تجول حر'), '', '');
+    ui_js_1.ui.goal((ENGLISH?"Free roam":'تجول حر'));
     const curl = curls(P.arena), A = P.arena, K0 = state_js_1.G.crest;
     K0.start(3);
     const way = a => { const x = Math.sin(P.h), z = Math.cos(P.h), X = P.p.x + x * a, Z = P.p.z + z * a; return tube_js_1.tb.on || Math.hypot(X - A.x, Z - A.z) > A.r - 60 || X > 640 || state_js_1.G.turb.some(t => { const u = (t.x - P.p.x) * x + (t.z - P.p.z) * z, s = -(t.x - P.p.x) * z + (t.z - P.p.z) * x; return u > 30 && u < a + 70 && Math.abs(s) < 16; }) ? null : { x: X, z: Z, h: P.h }; };
@@ -18356,7 +18366,7 @@ async function free(sky) {
         gap = 2.4;
         (0, audio_js_1.play)('clean');
         state_js_1.G.flash = .1;
-        ui_js_1.ui.goal((ENGLISH?"Well done!":'أحسنت!'), `${c[1].toLocaleString('en-US')} ${ENGLISH?"points":"نقطة"}`, '');
+        ui_js_1.ui.goal((ENGLISH?"Well done!":'أحسنت!'), `${c[1].toLocaleString('en-US')} ${ENGLISH?"points":"نقطة"}`);
         state_js_1.G.fx.sparks(v.copy(P.p).setY(P.p.y + 2), 50, 11, [1, .6, .15], 1, .22);
     }
     else if (!cur && (gap -= d) < 0)
