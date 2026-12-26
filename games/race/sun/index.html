@@ -52,7 +52,7 @@
   <div id="lost" hidden><h2>توقفت الرسوم</h2><p>أعاد الجهاز تشغيل بطاقة الرسوم. اضغط الزر لتعود اللعبة، وستجد تقدمك محفوظا.</p><button class="main">أعد تشغيل اللعبة</button></div>
 </div>
 <script>(function(){var q=new URLSearchParams(location.search);window.__race=q.has('race');if(q.has('test'))window.__opt={test:1};if(window.__race){var s=document.createElement('style');s.textContent='#title,#hud,#touch,#dlg,#radio,#fact,#hint,#sj,#aim,#pause,#end,.bar{display:none!important}';document.head.appendChild(s)}})();</script>
-<script src="assets/hero-pack.js"></script>
+<script type="module">import{J,B}from"../sea/assets/hero-data.js";window.PACK=Object.assign(window.PACK||{},{"assets/hero.json":J,"assets/hero.bin":B});</script>
 <script type="module" src="js/main.js"></script>
 <script type="module">if(window.__race)import("./js/race.js");</script>
 </body>

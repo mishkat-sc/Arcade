@@ -94,6 +94,7 @@ function pick(i, way) {
   way ??= from ? (((i - cur + n) % n) <= n / 2 ? 1 : -1) : 0;
   const side = way * (lang === 'ar' ? -1 : 1); // the next one comes from the reading direction's end
   cur = i;
+  if (from) window.OfflineHelp?.warm(g.file.replace(/index\.html$/, '')); // a head start on the game the visitor chose to look at
   reactor?.pick(i, side);
   GAMES.forEach(o => { o.btn.setAttribute('aria-pressed', o === g); });
   // worlds that are still opening keep opening underneath, so quick steps never show a gap

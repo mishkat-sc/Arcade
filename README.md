@@ -55,3 +55,10 @@ The race is a folder, not one file: two 3D worlds (sand and sea) run side by sid
   A new Arabic-only file has no English, so the game stays in Arabic until its English texts are added again.
 - **The address of the site:** a shared link needs complete addresses. If the site moves, change `https://sultanmuhanna98.github.io/Mishkat_Arcade/` near the top of `index.html` and of each game file.
 - **Tracking:** rows go to the sheet named GAMES. To stop it, empty the link in `js/track.js` (`const SHEET_LINK = '';`). No names or personal details are ever sent.
+
+## Offline on the exhibition screen
+Opened as an exhibition screen (`…/Mishkat_Arcade/#kiosk`), the arcade saves all five games, the films and the sounds on its device (about 84 MB) the first time it opens with internet. A small note in the corner shows the progress and then «جاهز للعمل دون إنترنت». After that it keeps working with no internet; game rows are kept on the device and sent to the sheet when the internet is back.
+- Open it once with internet and wait for «جاهز للعمل دون إنترنت». Use the same browser every time (Chrome or Edge), not a private window.
+- With internet, every opening checks for newer files quietly, so updates still arrive.
+- On phones only the games a visitor looks at are saved, so a second visit opens faster.
+- After adding or removing files, run `python3 make_offline.py . 'QA-REPORT*' 'DEPLOYMENT*'` so `offline.json` lists them (changed files need nothing). The files are `sw.js`, `offline.js` and `offline.json`.
