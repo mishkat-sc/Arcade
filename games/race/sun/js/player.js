@@ -11,7 +11,7 @@ const TR={
  flipF:{n:'شقلبة أمامية',d:.62,p:150,e:.14,t:[1,0,0]},flipF2:{n:'شقلبة أمامية مزدوجة',d:.90,p:340,e:.18,t:[2,0,0]},flipF3:{n:'عجلة الشمس',d:.78,p:440,e:.20,t:[0,0,1],m:'fly'},
  flipB:{n:'شقلبة خلفية',d:.62,p:150,e:.14,t:[-1,0,0]},flipB2:{n:'شقلبة خلفية مزدوجة',d:.90,p:340,e:.18,t:[-2,0,0]},flipB3:{n:'البرميل الطائر',d:.84,p:440,e:.20,t:[0,1,-1],m:'grab'},
  kick:{n:'دوران اللوح',d:.62,p:180,e:.16,m:'kick',k:1},fly:{n:'تحليق الصقر',d:.60,p:120,e:.12,m:'fly'},grab:{n:'مسكة اللوح',d:.50,p:130,e:.12,m:'grab',r:1},
- kick2:{n:'دوران مزدوج للوح',d:.84,p:340,e:.18,m:'kick',k:2},flyS:{n:'الصقر الدوار',d:.74,p:320,e:.18,t:[0,1,0],m:'fly'},comet:{n:'المذنب',d:.90,p:460,e:.22,t:[-1,1,0],m:'grab'}};
+ kick2:{n:'دوران مزدوج للوح',d:.84,p:340,e:.18,m:'kick',k:2},flyS:{n:'الصقر الدوار',d:.74,p:320,e:.18,t:[0,1,0],m:'fly'},comet:{n:'الشهاب',d:.90,p:460,e:.22,t:[-1,1,0],m:'grab'}};
 const SETS={L:['spin','spin2','spin3'],R:['spin','spin2','spin3'],U:['flipF','flipF2','flipF3'],D:['flipB','flipB2','flipB3'],T:['kick','fly','grab','kick2','flyS','comet']};
 // seconds of holding for each level, and the jump speed it gives
 const HOLD=[.42,1.05,1.8],JUMP=[13.5,18.5,24.5];
