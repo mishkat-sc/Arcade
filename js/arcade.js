@@ -107,14 +107,17 @@ const shots = $('.shots'), upright = matchMedia('(max-aspect-ratio:1/1)');
 // the button fills, and the touch on it starts the film and the music together. After it, nothing waits for a touch again.
 const boot = (() => {
   const el = Object.assign(document.createElement('div'), { id: 'boot' });
-  el.innerHTML = rings('spin') + '<h2 class="gt"></h2><p class="gs"></p><button type="button" class="gb glass" disabled><span class="gf"></span><b></b></button><button type="button" class="gl glass"></button>';
+  // the Mishkat logo inside its own rings, each ring on its own tilted orbit, as big as the core on the games page
+  const orbit = ['blue', 'deep', 'amber', 'orange'].map(c => `<div class="ob ob-${c}"><div class="os">${rings('one-' + c)}</div></div>`).join('');
+  el.innerHTML = `<div class="orbit" aria-hidden="true">${orbit}<img class="ol" src="assets/branding/logo-white.webp" alt="" width="180" height="122"></div>`
+    + '<p class="gs"></p><button type="button" class="gb glass" disabled><span class="gf"></span><b></b></button><button type="button" class="gl glass"></button>';
   document.body.append(el);
   const btn = el.querySelector('.gb');
   let done = false, ready = false, shown = !/^#(solar|wind|hydrogen|geothermal|race)$/.test(location.hash);
   if (!shown) el.style.display = 'none';
   const words = () => {
-    el.querySelector('.gt').textContent = TEXT[lang].title;
-    el.querySelector('.gs').textContent = lang === 'ar' ? 'خمس ألعاب عن الطاقة' : 'Five energy games';
+    el.querySelector('.gs').textContent = TEXT[lang].lead;
+    el.setAttribute('aria-label', TEXT[lang].title);
     btn.querySelector('b').textContent = ready ? (lang === 'ar' ? 'تصفح الألعاب' : 'Explore the games') : (lang === 'ar' ? 'لحظات' : 'One moment');
     btn.setAttribute('aria-label', btn.querySelector('b').textContent);
     el.querySelector('.gl').textContent = TEXT[lang].lang;
