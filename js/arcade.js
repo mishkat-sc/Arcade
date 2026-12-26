@@ -2,6 +2,7 @@
 {
 
 const $ = s => document.querySelector(s);
+const HANDS = ['pointerdown', 'pointermove', 'keydown', 'touchstart']; // signs that someone is there
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const EASE = 'cubic-bezier(.77,0,.175,1)';
 // Arabic, unless the visitor chose English before or the address says ?lang=en
@@ -170,6 +171,8 @@ document.addEventListener('visibilitychange', () => { music(); if (document.hidd
 const horn = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500l4.5 4v-13l-4.5 4z"/>${on ? '<path d="M15.5 9.200a4 4 0 0 1 0 5.600M18 6.700a7.5 7.5 0 0 1 0 10.6"/>' : '<path d="m16 9.5 5 5M21 9.500l-5 5"/>'}</svg>`;
 function soundButton() { $('#sound').innerHTML = horn(sound); $('#sound').setAttribute('aria-label', TEXT[lang].sound); $('#sound').setAttribute('aria-pressed', sound); }
 $('#sound').onclick = () => { sound = !sound; try { localStorage.setItem('arcade-sound', sound ? 'on' : 'off'); } catch {} soundButton(); music(); };
+// the games keep the same setting: a game muted from inside comes back to a muted hall
+function hear() { try { sound = localStorage.getItem('arcade-sound') !== 'off'; } catch {} soundButton(); }
 
 // press and hold: the core tightens, the room sharpens into the game, then the game opens
 const hold = $('#hold');
@@ -240,10 +243,11 @@ function ringSweep(x, y, reach, ms) {
 }
 
 // ---------- a game in its frame ----------
-let open = null, frame = null, watch = 0, why = 'hall'; // why: how the game was left, for the tracker
+let open = null, frame = null, closing = null, watch = 0, why = 'hall'; // why: how the game was left, for the tracker
 const player = $('#player'), page = [$('main')];
 function enter(g, from) {
   if (open) return;
+  closing?.();
   open = g;
   music();
   page.forEach(e => { e.inert = true; });
@@ -268,7 +272,7 @@ function enter(g, from) {
       frame.contentWindow.focus();
       // a replaced game file may have lost its tracker line: add it here (works from a web address)
       try { const w = mine.contentWindow, d = mine.contentDocument; if (!w.trackEnd) d.body.append(Object.assign(d.createElement('script'), { src: '../js/track.js' })); } catch {}
-      try { ['pointerdown', 'keydown', 'touchstart'].forEach(n => frame.contentWindow.addEventListener(n, touched, { passive: true, capture: true })); } catch {}
+      try { HANDS.forEach(n => frame.contentWindow.addEventListener(n, touched, { passive: true, capture: true })); } catch {}
     };
     player.prepend(frame);
     watch = setInterval(menus, 250);
@@ -291,6 +295,23 @@ function menus() {
   } catch {}
   $('#home').classList.toggle('off', !show);
 }
+// the way back mirrors the way in: the game dims, then its circle closes into the core
+function shut(old) {
+  const { x, y } = reactor?.centre() || { x: innerWidth / 2, y: innerHeight / 2 }, runs = [];
+  closing = () => { closing = null; runs.forEach(a => a.cancel()); old?.remove(); player.hidden = true; player.classList.remove('closing'); };
+  if (calm || !old || document.hidden) return closing();
+  const done = closing, reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) * 1.02;
+  player.classList.add('closing');
+  const dim = old.animate({ opacity: [1, 0] }, { duration: 220, easing: 'ease-in', fill: 'both' });
+  runs.push(dim);
+  dim.onfinish = () => {
+    if (closing !== done) return;
+    old.remove();
+    const shrink = player.animate([{ clipPath: `circle(${reach}px at ${x}px ${y}px)` }, { clipPath: `circle(0px at ${x}px ${y}px)` }], { duration: 620, easing: EASE, fill: 'both' });
+    runs.push(shrink);
+    shrink.onfinish = () => { if (closing === done) done(); };
+  };
+}
 function leave() {
   if (!open) return;
   const g = open;
@@ -298,11 +319,11 @@ function leave() {
   clearInterval(watch);
   if (frame) Track.left(frame, why);
   why = 'hall';
-  frame?.remove(); frame = null;
-  player.hidden = true;
+  shut(frame); frame = null;
   page.forEach(e => { e.inert = false; });
   lamp();
   dead = false; charge = 0;
+  hear();
   roll();
   music();
   hold.focus({ preventScroll: true });
@@ -322,15 +343,21 @@ addEventListener('focus', lamp);
 
 // ---------- exhibition screen: open the page as #kiosk ----------
 // after 90 quiet seconds it asks, then clears the last visitor's progress and goes back to the start
-const kiosk = location.hash === '#kiosk';
+// the address keeps ?kiosk, so a reload in the middle of a game is still an exhibition screen
+const kiosk = location.hash === '#kiosk' || /[?&]kiosk\b/.test(location.search);
+if (kiosk) try { const q = new URLSearchParams(location.search); q.delete('kiosk'); history.replaceState(null, '', location.pathname + '?' + (q.size ? q + '&' : '') + 'kiosk' + (location.hash === '#kiosk' ? '' : location.hash)); } catch {}
 let last = Date.now(), asked = 0;
+const pad = () => { try { return [...navigator.getGamepads()].some(p => p && (p.buttons.some(b => b.pressed) || p.axes.some(a => Math.abs(a) > .35))); } catch { return false; } };
+// anything the last visitor left behind, also a half finished game
+const used = () => { try { return !sound || Object.keys(localStorage).some(k => k.startsWith('mishkat-')); } catch { return false; } };
 function touched() { last = Date.now(); asked = 0; if (!$('#idle').hidden) { $('#idle').hidden = true; frame?.contentWindow.focus(); } }
 if (kiosk) {
   addEventListener('contextmenu', e => e.preventDefault());
-  ['pointerdown', 'keydown'].forEach(n => addEventListener(n, touched, { passive: true, capture: true }));
+  HANDS.forEach(n => addEventListener(n, touched, { passive: true, capture: true }));
   setInterval(() => {
     if (frame && !frame.contentDocument) return touched(); // opened by double click: touches in the game cannot be seen, so never interrupt
-    if (Date.now() - last < 90000 || (!open && cur === 0 && lang === first && !GAMES.some(g => g.finished()))) return;
+    if (pad()) return touched();
+    if (Date.now() - last < 90000 || (!open && cur === 0 && lang === first && !used())) return;
     if (open && !asked) asked = Date.now();
     const left = open ? 15 - Math.floor((Date.now() - asked) / 1000) : 0;
     if (left > 0) { $('#idle').hidden = false; $('#idle p').textContent = TEXT[lang].leave(left); return; }
@@ -339,11 +366,12 @@ if (kiosk) {
     lang = first;
     // wait until the game's frame is gone, so it cannot save again after the clearing
     setTimeout(() => {
-      try { Object.keys(localStorage).filter(k => k.startsWith('mishkat-')).forEach(k => localStorage.removeItem(k)); } catch {}
+      try { Object.keys(localStorage).filter(k => k.startsWith('mishkat-') || k === 'arcade-lang' || k === 'arcade-sound').forEach(k => localStorage.removeItem(k)); } catch {}
       Track.reset();
+      hear(); music();
       speak();
       pick(0);
-    }, 300);
+    }, 500);
   }, 1000);
 }
 $('#idle button').onclick = touched;

@@ -4,7 +4,7 @@
 const SHEET_LINK = 'https://script.google.com/macros/s/AKfycbz3xPbPtatDGqciA0Nz6vvqcjXKZWldu4NsWZEvGqZPfEJF0Ufuao-YOAtWxfEVfv_YWA/exec';
 
 {
-const VERSION = 'V8';
+const VERSION = 'V9';
 const me = document.currentScript;
 const game = me?.dataset.game || (location.pathname.match(/games\/(\w+)\.html/) || [])[1] || '';
 const ready = /^https:\/\/script\.google\.com\/.+\/exec$/.test(SHEET_LINK.trim());
@@ -12,7 +12,7 @@ if (SHEET_LINK && !ready) console.warn('Mishkat tracker: the link must start wit
 const inside = window.parent !== window;
 const english = document.documentElement.lang === 'en';
 const [, visitOfArcade = '', kioskFrame = ''] = inside && /^arcade\|/.test(window.name) ? window.name.split('|') : [];
-const kiosk = !!kioskFrame || (!game && location.hash === '#kiosk');
+const kiosk = !!kioskFrame || (!game && (location.hash === '#kiosk' || /[?&]kiosk\b/.test(location.search)));
 const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const device = () => kiosk ? 'screen' : !matchMedia('(pointer:coarse)').matches ? 'computer' : Math.min(screen.width, screen.height) < 600 ? 'phone' : 'tablet';
 

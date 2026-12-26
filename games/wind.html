@@ -682,7 +682,7 @@ function frame(dt, draw = true) {
     for (; li < 8; li++)
         w.uLC.value[li].setRGB(0, 0, 0);
     state_js_1.G.weather.update(d, K.rain, cam.position, P.v, reduce);
-    (0, audio_js_1.updateAudio)({ speed: sp, ground: onW || onT, carve: Math.abs(lean), air: !P.ground, press: P.press, boost: P.boosting, rain: K.rain, fever: P.fever, deep: P.deep ? 2 : P.tube ? 1 : 0, roar: tube_js_1.tb.on ? (0, env_js_1.clamp)(tube_js_1.tb.H / 20) : 0, active: state_js_1.G.mode != 'title' && !state_js_1.G.paused && !P.frozen });
+    (0, audio_js_1.updateAudio)({ speed: sp, ground: onW || onT, carve: Math.abs(lean), air: !P.ground, press: P.press, boost: P.boosting, rain: K.rain, fever: P.fever, deep: P.deep ? 2 : P.tube ? 1 : 0, roar: tube_js_1.tb.on ? (0, env_js_1.clamp)(tube_js_1.tb.H / 20) : 0, hold: state_js_1.G.paused, active: state_js_1.G.mode != 'title' && !state_js_1.G.paused && !P.frozen });
     state_js_1.G.foam = (state_js_1.G.foamTo || 0) > (state_js_1.G.foam || 0) ? Math.min(state_js_1.G.foamTo, (state_js_1.G.foam || 0) + dt * 1.15) : Math.max(state_js_1.G.foamTo || 0, (state_js_1.G.foam || 0) - dt * .8);
     state_js_1.G.fade += (state_js_1.G.fadeTo - state_js_1.G.fade) * (1 - Math.exp(-dt * 9));
     if (Math.abs(state_js_1.G.fade - state_js_1.G.fadeTo) < .01)
@@ -16663,7 +16663,7 @@ exports.startAudio = startAudio;
 exports.setSound = setSound;
 exports.updateAudio = updateAudio;
 let A = null, M, mus, sfx, noiseB;
-const S = { on: true, int: 0, mood: 'ride', fever: 0 };
+const S = { on: (()=>{try{return localStorage.getItem("arcade-sound")!=="off"}catch{return!0}})(), int: 0, mood: 'ride', fever: 0 };
 exports.audio = S;
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 function startAudio() {
@@ -16740,9 +16740,10 @@ function startAudio() {
     }
     S.next = A.currentTime + .1;
     S.step = 0;
+    ['pointerdown', 'keydown', 'touchend'].forEach(n => addEventListener(n, () => { if (A.state != 'running' && !document.hidden) A.resume(); }, { capture: true, passive: true }));
     document.addEventListener('visibilitychange', () => { document.hidden ? A.suspend() : A.resume(); });
 }
-function setSound(on) { S.on = on; if (A)
+function setSound(on) { try{localStorage.setItem("arcade-sound",on?"on":"off")}catch{} S.on = on; if (A)
     M.gain.setTargetAtTime(on ? .9 : 0, A.currentTime, .05); }
 const env = (g, t, a, p, d) => { g.setValueAtTime(.0001, t); g.exponentialRampToValueAtTime(p, t + a); g.exponentialRampToValueAtTime(.0001, t + a + d); };
 function tone(f, t, d, v, type = 'sine', out = sfx, f2, a = .005) { const o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2)
@@ -16823,6 +16824,9 @@ const set = (p, v, k = .06) => p.setTargetAtTime(v, A.currentTime, k);
 function updateAudio(o) {
     if (!A || A.state != 'running')
         return;
+    set(mus.gain, o.hold ? .18 : .55, .12);
+    if (o.hold)
+        o = { ...o, speed: 0, ground: false, carve: 0, air: false, press: 0, boost: 0, fever: 0, roar: 0 };
     const s = Math.min(1, o.speed / 46);
     set(S.wind.g, .04 + .24 * s * s + (o.air ? .13 : 0) + .05 * o.rain);
     set(S.wind.f, 260 + 800 * s + (o.air ? 320 * (1 - o.press) : 0));
@@ -18540,6 +18544,7 @@ async function begin(c) {
 }
 state_js_1.G.togglePause = () => { state_js_1.G.paused = ui_js_1.ui.hold = !state_js_1.G.paused; ui_js_1.ui.show('#pause', state_js_1.G.paused); (0, ui_js_1.$)('#game').classList.toggle('paused', state_js_1.G.paused); if (state_js_1.G.paused && !ui_js_1.ui.touch)
     (0, ui_js_1.$)('#pGo').focus(); };
+document.addEventListener('visibilitychange', () => { const G = state_js_1.G; if (document.hidden && G.player && !G.paused && !G.lost && G.mode != 'title' && G.mode != 'end') G.togglePause(); });
 Object.assign(state_js_1.G, { begin, free, D: () => D, toLook: env_js_1.toLook, setLook: env_js_1.setLook });
 function chapters() { const on = store.get().done; (0, ui_js_1.$)('#pCh').innerHTML = CH.map((c, i) => `<button data-i="${i}">${c}</button>`).join('') + (on ? (ENGLISH?"<button data-i=\"f\">Free roam</button>":'<button data-i="f">تجول حر</button>') : ''); (0, ui_js_1.$)('#bSea').hidden = !on; }
 async function initStory() {
@@ -18562,6 +18567,8 @@ async function initStory() {
     (0, ui_js_1.$)('#bPause').onclick = state_js_1.G.togglePause;
     (0, ui_js_1.$)('#pGo').onclick = state_js_1.G.togglePause;
     (0, ui_js_1.$)('#pRe').onclick = () => { state_js_1.G.togglePause(); state_js_1.G.mode == 'free' ? free(env_js_1.look.name) : begin({ ride: 0, dive: 1, jump: 2, line: 3, storm: 4, home: 4 }[state_js_1.G.mode] ?? (store.get().ch || 0)); };
+    addEventListener('click', e => { const b = e.detail && e.target.closest && e.target.closest('button'); if (b) b.blur(); });
+    (0, ui_js_1.$)('#pSnd').textContent = audio_js_1.audio.on ? (ENGLISH?"Sound: on":'الصوت: يعمل') : (ENGLISH?"Sound: off":'الصوت: صامت');
     (0, ui_js_1.$)('#pSnd').onclick = e => { (0, audio_js_1.setSound)(!audio_js_1.audio.on); e.target.textContent = audio_js_1.audio.on ? (ENGLISH?"Sound: on":'الصوت: يعمل') : (ENGLISH?"Sound: off":'الصوت: صامت'); };
     let qi = 0;
     (0, ui_js_1.$)('#pQ').onclick = e => { qi = (qi + 1) % 4; const o = [[(ENGLISH?"auto":'تلقائية'), 0], [(ENGLISH?"high":'عالية'), 1], [(ENGLISH?"medium":'متوسطة'), .75], [(ENGLISH?"fast":'سريعة'), .5]][qi]; e.target.textContent = (ENGLISH?"Quality: ":'الجودة: ') + o[0]; o[1] ? state_js_1.G.setQ(o[1]) : state_js_1.G.autoQ(); };
