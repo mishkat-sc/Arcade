@@ -38,6 +38,15 @@ function makeReactor(canvas, calm) {
       if (k < .74) { const a = rnd() * TAU; return [[.028 * Math.cos(a), .42 + rnd() * .78, .028 * Math.sin(a) + .12], [0, 0, 1, 1]]; }
       if (k < .8) { const a = rnd() * TAU, s = rnd(), r = rnd() < .5 ? 1.12 : .8; const y = -.62; const rr = Math.sqrt(Math.max(0, r * r - y * y)); return [[rr * Math.cos(a) * s, y, Math.abs(rr * Math.sin(a) * s)], [4, 8, .6 + .4 * (1 - s), .7]]; }
       const a = rnd() * TAU, r = Math.sqrt(rnd()) * .05; return [[r * Math.cos(a), 1.18, r * Math.sin(a) + .12], [3, rnd(), .5 + rnd() * .3, 1.1]];
+    }),    shape(k => { // the race: a figure-of-eight track, gold on the sun's loop and blue on the wind's, with a racer of each on it
+      const A = 1.55, L = t => { const sn = Math.sin(t), d = 1 + sn * sn; return [A * Math.cos(t) / d, A * sn * Math.cos(t) / d]; };
+      const at = (t, w, y = 0) => { const [x, z] = L(t), [x2, z2] = L(t + .002), dx = x2 - x, dz = z2 - z, n = Math.hypot(dx, dz) || 1; const X = x - dz / n * w, Z = z + dx / n * w, Y = y + .1 * Math.sin(2 * t); return [X, Z * .92 - Y * .3, Y + Z * .38]; };
+      const heat = x => Math.min(1, Math.max(0, .5 - x * 1.4)); // gold where x > 0 (the sun's loop), blue where x < 0 (the wind's)
+      if (k < .58) { const t = rnd() * TAU, lane = rnd() < .62 ? [-.15, -.05, .05, .15][Math.floor(rnd() * 4)] + (rnd() - .5) * .008 : (rnd() - .5) * .3, p = at(t, lane);
+        return [p, [4, 0, heat(p[0]), Math.abs(lane) > .12 ? .85 : .55 + rnd() * .2]]; }
+      if (k < .71) { const b = ball(), r = .2 * Math.cbrt(rnd()), c = at(.35, 0, .2); return [b.map((v, i) => c[i] + v * r), [4, 0, 0, 1.1 + rnd() * .3]]; }
+      if (k < .84) { const a = rnd() * TAU, c = at(Math.PI + .35, 0, .2), r = .1 + rnd() * .14; return [[c[0] + r * Math.cos(a), c[1] + (rnd() - .5) * .08, c[2] + r * Math.sin(a)], [4, 0, 1, .9 + rnd() * .3]]; }
+      const back = rnd() < .5 ? 0 : Math.PI, t = back + .3 - rnd() * 1.1, p = at(t, (rnd() - .5) * .12, .1 + rnd() * .12); return [p, [5, rnd(), back ? 1 : 0, .5 + rnd() * .4]];
     }),
   ];
   const geo = new T.BufferGeometry(), attr = (n, a, s) => geo.setAttribute(n, new T.BufferAttribute(a, s));
@@ -114,7 +123,7 @@ function makeReactor(canvas, calm) {
     spin += kick * dt; kick *= Math.exp(-dt * 2.4);
     core.rotation.y = mirror.rotation.y = yaw + Math.sin(U.t.value * .22) * .22; core.rotation.x = .1;
     Object.entries(RING).forEach(([k, r], i) => {
-      const on = GAMES[cur].ring === k, s = U.t.value;
+      const on = [].concat(GAMES[cur].ring).includes(k), s = U.t.value;
       r.tilt += ((on ? 0 : 1) - r.tilt) * Math.min(1, dt * 2.6);
       // The rings never stop: the one of this energy rolls around its own middle, the others also tumble around the core like a gyroscope
       const go = dt * (calm ? .15 : 1) * (1 + charge * 2), way = i % 2 ? -1 : 1;

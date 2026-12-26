@@ -1,4 +1,5 @@
 // The catalogue. To add a game: drop its file in games/, its gameplay in assets/ (images/, video/: id and id-tall for upright screens; sounds/id.js), and add one entry here.
+// ring: one group of the logo, or two (a list) for a game that brings two energies together.
 // tab: its word on the dial. core: the two colours of its particles (its shape is in js/reactor.js). ring: which rings of the Mishkat logo belong to it. finished(): reads the save the game already keeps.
 const saved = key => { try { return JSON.parse(localStorage.getItem('mishkat-' + key)); } catch { return null; } };
 
@@ -19,11 +20,15 @@ const GAMES = [
     finished: () => saved('nabd2') > 0,
     ar: { name: 'رحلة إلى باطن الأرض', tab: 'باطن الأرض', text: 'في أعماق الأرض حرارة تكفي لتضيء مدينة. احفر إليها، وعد إلينا بالنور.' },
     en: { name: 'Journey into the Earth', tab: 'Earth', text: 'Deep in the Earth there is enough heat to light a city. Drill down to it and bring us back the light.' } },
+  { id: 'race', file: 'games/race/index.html', color: '#f4f8ff', on: '#06142e', core: ['#ffd27a', '#2fb2f0'], ring: ['amber', 'blue'], move: 'race',
+    finished: () => !!saved('race')?.done,
+    ar: { name: 'سباق الشمس والرياح', tab: 'السباق', text: 'الشمس تتحدى الرياح! تسابق فوق الرمال والبحر، واجمع الطاقة، وأرسل العواصف لمنافسك.' },
+    en: { name: 'Sun and Wind Race', tab: 'Race', text: 'The sun takes on the wind! Race over the sand and the sea, gather energy, and send storms to your rival.' } },
 ];
 
 const TEXT = {
-  ar: { title: 'أركيد مشكاة', lead: 'أربعة عوالم للطاقة، وأنت من يعيد النور.', note: '', pick: 'اختر الطاقة', hold: 'اضغط مطولا لتبدأ', more: 'استمر بالضغط', done: 'اكتملت', sound: 'الصوت',
+  ar: { title: 'أركيد مشكاة', lead: 'خمسة عوالم للطاقة، وأنت من يعيد النور.', note: '', pick: 'اختر الطاقة', hold: 'اضغط مطولا لتبدأ', more: 'استمر بالضغط', done: 'اكتملت', sound: 'الصوت',
     home: 'كل الألعاب', loading: 'لحظات وتبدأ المغامرة', slow: 'الإنترنت بطيء، وما زال تحميل اللعبة مستمرا', failed: 'تعذر تحميل اللعبة. تأكد من الإنترنت، ثم اضغط «كل الألعاب» وحاول من جديد', lang: 'English', center: 'مركز مشكاة التفاعلي', still: 'هل ما زلت هنا؟', stay: 'نعم، أكمل اللعب', leave: s => `نعود إلى البداية بعد ${s > 2 ? s + (s > 10 ? " ثانية" : " ثوان") : s > 1 ? "ثانيتين" : "ثانية"}` },
-  en: { title: 'Mishkat Arcade', lead: 'Four worlds of energy. You bring back the light.', note: '', pick: 'Choose an energy', hold: 'Press and hold to start', more: 'Keep holding', done: 'finished', sound: 'Sound',
+  en: { title: 'Mishkat Arcade', lead: 'Five worlds of energy. You bring back the light.', note: '', pick: 'Choose an energy', hold: 'Press and hold to start', more: 'Keep holding', done: 'finished', sound: 'Sound',
     home: 'All games', loading: 'The adventure starts in a moment', slow: 'The internet is slow. The game is still loading', failed: 'The game could not load. Check the internet, then press "All games" and try again', lang: 'عربي', center: 'Mishkat Interactive Center', still: 'Are you still there?', stay: 'Yes, keep playing', leave: s => `Back to the start in ${s} second${s === 1 ? '' : 's'}` },
 };
