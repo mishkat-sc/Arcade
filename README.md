@@ -21,10 +21,10 @@ One welcome page for four energy games by Mishkat Interactive Center (مركز �
 
 - **Change game:** touch a name at the bottom, swipe, or use the arrow keys.
 - **Start a game:** press and hold the button until it fills. A click from a keyboard or a screen reader starts it at once.
-- **Sound:** each game has its own music on its page. Solar and wind use the music of their games. Hydrogen and geothermal have livelier music made for this page, and inside those two games the music is as before. Browsers keep every page silent until the first touch. The speaker button turns the sound off and remembers the choice.
+- **Sound:** each game has its own music on its page. Solar and wind use the music of their games. Hydrogen and geothermal have livelier music made for this page, and inside those two games the music is as before. Browsers keep every page silent until the first touch. The speaker button turns the sound off and remembers the choice. The games share this setting: sound turned off on the page is off in the games, and the other way round.
 - **Back to the arcade:** the «كل الألعاب» button (All games in English) shows on a game's menus, on pause and at the ending, and hides during play. When the page was opened by double click it is a small square at the top centre that stays visible.
 - **Finished games** get a tick beside their name.
-- **Exhibition screen:** open `index.html#kiosk` from a web address. After 90 seconds without a touch it asks, then clears the last visitor's progress and returns to the start, in Arabic. For an exhibition screen that starts in English, use `index.html?lang=en#kiosk`.
+- **Exhibition screen:** open `index.html#kiosk` from a web address. After 90 seconds without a touch it asks, then clears the last visitor's progress, language and sound choice and returns to the start, in Arabic with sound. The mode stays on when the page reloads. To keep an exhibition screen silent, mute the device itself. For an exhibition screen that starts in English, use `index.html?lang=en#kiosk`.
 
 ## What is in the folder
 

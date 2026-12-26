@@ -1,11 +1,36 @@
-# QA report, Mishkat Arcade V8
+# QA report, Mishkat Arcade V9
 
-Date: 25 December 2026. New in V8, on the welcome page only: new footage for solar and hydrogen, new music for hydrogen and geothermal, and rings that turn by themselves. The four game files are the same as in V7, byte for byte.
+Date: 26 December 2026. V9 is a polish pass over the four games and the welcome page. No rule of play, stage, story text or score value was changed. One scoring fault was closed: restarting a stage in hydrogen or geothermal no longer keeps the points of the unfinished try.
 
-Tested: the folder extracted from the ZIP into a new directory, opened both from a local web server and by double click (`file://`).
-Tool: Google Chrome driven by automatic tests, with real clicks, key presses and touches.
+Tool: Google Chrome driven by automatic tests, with real clicks, key presses and touches, on a computer without a graphics card.
 
-**Result: every automatic test passes. No script errors and no missing files.** Four things could not be tested here and need a person: iPhone and Safari, a real touchscreen, smoothness on real graphics hardware, and how the sound is heard. The exact steps are at the end.
+**Result: every automatic test passes, with no script errors and no missing files.** Not tested: iPhone and Safari, a real touchscreen, smoothness on real graphics hardware, a real gamepad, and the sound by ear. The steps are at the end.
+
+## What changed in V9
+
+- **All games:** leaving the page opens the pause menu, the pause menu is quiet, the sound comes back at the next touch, and the sound setting is shared with the welcome page.
+- **Solar:** messages no longer cover each other on phones, long English messages stay on the screen, the super jump message returns after a restart, and restarting the big wave leaves no rings behind.
+- **Wind:** Space and Enter no longer press the last sky button again. The waves and the message boards were not touched.
+- **Hydrogen:** no freeze when the page is left at the moment the tank fails, no jump from the main menu into the launch, and the easier mode does not carry over into a new game.
+- **Geothermal:** the names and facts of the rock layers are readable on bright sand, and the last label stays on the screen.
+- **Welcome page:** a smooth way back from a game, and the exhibition mode stays on after a reload and clears everything the last visitor left.
+
+## What was tested for V9
+
+| Test | Result |
+|---|---|
+| Each game from start to ending, Arabic and English, then play again | Pass |
+| Each fault repeated on the old version, then on the new one | Pass |
+| Every button and layout: solar at 8 sizes, the other games at 844x390 and 390x844 | Pass |
+| Random touches, keys, resizing and leaving the page: 3,648 actions over the four games, then a new game | Pass |
+| Through the arcade: open, play, return, next game, both languages, web address and double click | Pass |
+| Exhibition mode: idle, warning, reset, reload, clean start | Pass |
+| Turning the phone in all four games | Pass |
+| Memory after opening and closing six more games | Pass, does not grow |
+
+The sections below describe V8 and stay as its record.
+
+# QA report, V8
 
 ## Wind game update, 26 December 2026
 
@@ -91,7 +116,7 @@ The wind page keeps its footage and music. Game rules, stages, scores and texts 
 - **Loading:** on a 20 Mbps connection, wind (19 MB) takes about 8 seconds to download the first time, solar and geothermal about 4, hydrogen about 3. This is a calculation, not a measurement.
 - **Graphics:** the games need WebGL2, which current versions of Chrome, Safari, Edge and Firefox have. They lower their picture quality by themselves on a slow device.
 - **Upright phone:** hydrogen and geothermal turn sideways to fill the screen, and ask the visitor to turn the phone.
-- **Hidden tab:** hydrogen and geothermal open the pause menu. Solar and wind stop and go on from the same place without a menu.
+- **Hidden tab:** all four games open the pause menu.
 - **Full screen:** the page has no full screen button. On an exhibition screen, use F11 or the browser's kiosk mode.
 - **Fonts:** the files contain Helvetica Neue LT Arabic and Helvetica Neue. The repository is public, so check that the licence covers web use.
 
@@ -105,4 +130,4 @@ These could not be tested automatically here.
 4. **Exhibition touchscreen** (10 minutes). Open `index.html#kiosk` from the web address in full screen. Hold the button with one finger: the game should open and no menu of the browser should appear. Play each game with touch only, to the end if possible. In hydrogen, swipe to split the water. In geothermal, draw circles in the generator. Then leave the screen alone for two minutes: it should ask, then return to the start in Arabic.
 5. **Smoothness.** On the real screen, play the curling wave in wind, the last race in solar, and the drilling in geothermal. If the picture stutters, open pause and change Quality («الجودة») to fast in solar or wind.
 6. **Sound by ear.** Listen to all four pages for 40 seconds each: the music should repeat without a click, and the change from one game to the next should be soft.
-7. **Google Sheet.** Open one game and return. A new row should appear in the GAMES sheet, with version V8.
+7. **Google Sheet.** Open one game and return. A new row should appear in the GAMES sheet, with version V9.
