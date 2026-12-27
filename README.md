@@ -12,6 +12,8 @@ One welcome page for five energy games by Mishkat Interactive Center (مركز �
 | رحلة إلى باطن الأرض (geothermal) | `index.html#geothermal` | `games/geothermal.html` |
 | سباق الشمس والرياح (race) | `index.html#race` | `games/race/index.html` |
 
+Short addresses to share or print as a QR code: `/solar`, `/wind`, `/hydrogen`, `/geothermal` and `/race` after `https://mishkat-sc.github.io/Arcade`. Each opens the arcade at that game. They are the small folders with those names; keep them when files are replaced.
+
 The race is a folder, not one file: two 3D worlds (sand and sea) run side by side, so it needs a web address. Opened by double click, the four other games work and the race does not.
 
 ## Arabic and English
@@ -55,11 +57,11 @@ The race is a folder, not one file: two 3D worlds (sand and sea) run side by sid
 - **A game:** replace its file in `games/`, keep the same name, and add this line right after `<body>`:
   `<script src="../js/track.js"></script>`
   A new Arabic-only file has no English, so the game stays in Arabic until its English texts are added again.
-- **The address of the site:** a shared link needs complete addresses. If the site moves, change `https://sultanmuhanna98.github.io/Mishkat_Arcade/` near the top of `index.html` and of each game file.
+- **The address of the site:** a shared link needs complete addresses. If the site moves, change `https://mishkat-sc.github.io/Arcade/` near the top of `index.html` and of each game file.
 - **Tracking:** rows go to the sheet named GAMES. To stop it, empty the link in `js/track.js` (`const SHEET_LINK = '';`). No names or personal details are ever sent.
 
 ## Offline on the exhibition screen
-Opened as an exhibition screen (`…/Mishkat_Arcade/#kiosk`), the arcade saves all five games, the films and the sounds on its device (about 84 MB) the first time it opens with internet. A small note in the corner shows the progress and then «جاهز للعمل دون إنترنت». After that it keeps working with no internet; game rows are kept on the device and sent to the sheet when the internet is back.
+Opened as an exhibition screen (`…/Arcade/#kiosk`), the arcade saves all five games, the films and the sounds on its device (about 84 MB) the first time it opens with internet. A small note in the corner shows the progress and then «جاهز للعمل دون إنترنت». After that it keeps working with no internet; game rows are kept on the device and sent to the sheet when the internet is back.
 - Open it once with internet and wait for «جاهز للعمل دون إنترنت». Use the same browser every time (Chrome or Edge), not a private window.
 - With internet, every opening checks for newer files quietly, so updates still arrive.
 - On phones only the games a visitor looks at are saved, so a second visit opens faster.

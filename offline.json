@@ -1,5 +1,5 @@
 {
-"v": "bf486c57e683",
+"v": "1c67480ba090",
 "files": [
 "./",
 "index.html",
@@ -101,12 +101,17 @@
 "games/race/sun/js/ui.js",
 "games/race/sun/js/world.js",
 "games/race/sun/vendor/three.js",
+"geothermal/index.html",
+"hydrogen/index.html",
 "js/arcade.js",
 "js/games.js",
 "js/reactor.js",
 "js/rings.js",
 "js/three.js",
-"js/track.js"
+"js/track.js",
+"race/index.html",
+"solar/index.html",
+"wind/index.html"
 ],
 "fonts": []
 }

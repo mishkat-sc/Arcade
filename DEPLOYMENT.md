@@ -1,6 +1,6 @@
 # Putting Mishkat Arcade on GitHub Pages
 
-You need the existing `Mishkat_Arcade` repository and a computer. Allow about 10 minutes.
+You need the existing `Arcade` repository and a computer. Allow about 10 minutes.
 
 ## 1. Before you start
 
@@ -9,11 +9,11 @@ You need the existing `Mishkat_Arcade` repository and a computer. Allow about 10
 
 ## 2. Upload the files
 
-1. Extract the ZIP. Open the `Mishkat_Arcade` folder that comes out.
-2. Open your `Mishkat_Arcade` repository on github.com.
+1. Extract the ZIP. Open the `Arcade` folder that comes out.
+2. Open your `Arcade` repository on github.com.
 3. If it holds an older version, delete the old files first, so that no unused files stay behind.
 4. Choose **Add file**, then **Upload files**.
-5. Select everything **inside** the folder (`index.html`, `games`, `js`, `css`, `assets` and the `.md` files) and drag it onto the page. Do not drag the `Mishkat_Arcade` folder itself: `index.html` must be at the top level of the repository.
+5. Select everything **inside** the folder (`index.html`, `games`, `js`, `css`, `assets` and the `.md` files) and drag it onto the page. Do not drag the `Arcade` folder itself: `index.html` must be at the top level of the repository.
 6. Wait until every file is listed, then press the green commit button. If GitHub offers a new branch, choose to commit to `main`.
 
 GitHub accepts up to 100 files at once and 25 MiB for each file in the browser. The folder has a little over 100 files, so upload it in two rounds: first everything except `games/race`, then the `race` folder into `games`. Every file is under 25 MiB. The largest file is `games/wind.html`, about 19 MB. If the upload stops on a slow connection, upload the `games` folder's files one at a time.
@@ -25,16 +25,17 @@ GitHub accepts up to 100 files at once and 25 MiB for each file in the browser. 
 3. Choose the branch `main` and the folder `/ (root)`, then **Save**.
 4. After a minute or two the address appears at the top of the same page.
 
-The addresses will be (put your GitHub user name in place of `USER`; the capital letters matter):
+The addresses will be (the capital A matters):
 
-- Arcade: `https://USER.github.io/Mishkat_Arcade/`
-- Solar: `https://USER.github.io/Mishkat_Arcade/games/solar.html`
-- Wind: `https://USER.github.io/Mishkat_Arcade/games/wind.html`
-- Hydrogen: `https://USER.github.io/Mishkat_Arcade/games/hydrogen.html`
-- Sun and Wind Race: `https://USER.github.io/Mishkat_Arcade/games/race/index.html`
-- Geothermal: `https://USER.github.io/Mishkat_Arcade/games/geothermal.html`
-- Exhibition screen: `https://USER.github.io/Mishkat_Arcade/index.html#kiosk`
-- In English: `https://USER.github.io/Mishkat_Arcade/?lang=en`, and the same `?lang=en` at the end of a game's own address
+- Arcade: `https://mishkat-sc.github.io/Arcade/`
+- Solar: `https://mishkat-sc.github.io/Arcade/games/solar.html`
+- Wind: `https://mishkat-sc.github.io/Arcade/games/wind.html`
+- Hydrogen: `https://mishkat-sc.github.io/Arcade/games/hydrogen.html`
+- Sun and Wind Race: `https://mishkat-sc.github.io/Arcade/games/race/index.html`
+- Geothermal: `https://mishkat-sc.github.io/Arcade/games/geothermal.html`
+- Exhibition screen: `https://mishkat-sc.github.io/Arcade/index.html#kiosk`
+- Short links: `https://mishkat-sc.github.io/Arcade/solar`, and the same with `wind`, `hydrogen`, `geothermal` and `race`
+- In English: `https://mishkat-sc.github.io/Arcade/?lang=en`, and the same `?lang=en` at the end of a game's own address
 
 ## 4. Check it
 
