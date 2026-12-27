@@ -442,9 +442,11 @@ export function makeRace(A) {
     R.ev.length = 0; spk.L.length = 0; hist.length = 0; field.visible = trail.visible = shock.visible = false; bs.cool = 0; cin.t = cin.w = 9; R.stumT = 9;
     if (WX.spout) WX.spout.visible = WX.cloud.visible = false;
     // nothing from the last race carries over: no pending curl, no strikes left on the track, no storm light
-    G.curlReq = 0; WX.strikes = []; WX.dv = []; WX.boltT = 0; R.wK = 0; R.sp = null;
+    R.crestAir = 0; WX.strikes = []; WX.dv = []; WX.boltT = 0; R.wK = 0; R.sp = null;
     A.swell && A.swell(0); place(0); R.layoutN = items.length;
   };
+  // the giant roller takes the obstacles between a and b under, well before the rider gets there
+  R.wash = (a, b) => { for (const o of items) if (o.lanes && !o.dead && !o.passed && o.s > a && o.s < b) o.wash = o.wash || 1; };
   R.intro = () => { R.introT = 0; R.intro0 = 1; R.air = true; R.vy = 0; emit('intro'); };
   R.go = () => { R.live = true; R.spd = 20; emit('go'); };
   R.end = () => { R.live = false; R.done = true; if (R.od) odEnd(); };
@@ -514,7 +516,6 @@ export function makeRace(A) {
   R.receive = w => {
     if (!R.live) return; if (R.weather) { R.queue.push(w); return; }
     R.weather = w; R.wT = w == 'wave' ? 9 : 7.5; R.got++; R.wHit = R.hits; emit('recv', { w });
-    if (w == 'wave') { G.curlReq = 1; }
     if (w == 'spout') { R.sp = { s: R.rs + 95, ph: Math.random() * 6, done: 0 }; WX.spout.visible = WX.cloud.visible = true; }
     if (w == 'bolt') { R.wT = 8.5; WX.boltNext = 1.1; WX.strikes = []; }
     if (w == 'storm') { R.wT = 8.5; WX.devNext = 1.2; WX.strikes = []; WX.dv = []; }
@@ -570,8 +571,11 @@ export function makeRace(A) {
     if (!sun && !R.air && R.live) { // big swells: a crest that falls away under the board throws it up
       world(s0 + R.rs, R.l, P3); const gy = A.trackY(s0 + R.rs, R.l, P3.x, P3.z), dy = (gy - (R.pgy ?? gy)) / Math.max(d, 1e-3); R.pgy = gy;
       if ((R.pdy || 0) > 5.5 && dy < (R.pdy || 0) - 4) { R.air = true; R.vy = R.pdy * .95; R.y = gy; } R.pdy = mix(R.pdy || 0, dy, .5);
+      // the top of a giant roller: a clean flight for free (R.wash clears what the crest would hide)
+      if (A.crest && A.crest()) { R.crestAir = 1; if (!R.air) { R.air = true; R.y = gy; } R.vy = Math.max(R.vy, 13.5); R.duckT = 0; A.play('jump'); emit('crest'); }
     } else R.pgy = undefined;
-    if (R.air) { R.vy -= G_AIR * d * (R.vy < 0 ? 1.15 : 1); R.y += R.vy * d; world(s0 + R.rs, R.l, P3); const gy = A.trackY(s0 + R.rs, R.l, P3.x, P3.z); if (R.y <= gy) { R.y = gy; R.air = false; const hard = R.vy < -18; R.vy = 0; landed(hard); } }
+    if (!R.air) R.crestAir = 0;
+    if (R.air) { R.vy -= G_AIR * (R.crestAir ? .8 : 1) * d * (R.vy < 0 ? 1.15 : 1); R.y += R.vy * d; world(s0 + R.rs, R.l, P3); const gy = A.trackY(s0 + R.rs, R.l, P3.x, P3.z); if (R.y <= gy) { R.y = gy; R.air = false; const hard = R.vy < -18; R.vy = 0; landed(hard); } }
     if (R.duckT > 0 && !R.air) { R.duckT -= d; if (Math.random() < .9) { const b = P.p; spk.add(b.x - pt.dx * 1.2 + (Math.random() - .5) * .6, b.y + .08, b.z - pt.dz * 1.2 + (Math.random() - .5) * .6, -pt.dx * 4 + (Math.random() - .5) * 3, 1 + Math.random() * 2.5, -pt.dz * 4 + (Math.random() - .5) * 3, .35, .3, ...TEAM, 9); } }
     if (R.spinT > 0) { R.spinT -= d; if (R.spinT <= 0) R.spinT = 0; }
     if (R.stumT < 2) R.stumT += d;
@@ -641,7 +645,7 @@ export function makeRace(A) {
         M4.compose(P3.set(o.x, y, o.z), Q.identity(), S3.setScalar(pul)); orbIM.setMatrixAt(o.i, M4);
         Q.setFromAxisAngle(UPV, t * 2.6 + o.s * .21); M4.compose(P3, Q, S3.setScalar(vis)); ringIM.setMatrixAt(o.i, M4);
         glow.add(o.x, y, o.z, (sun ? 2.0 : 2.3) * pul, TEAM[0], TEAM[1], TEAM[2], (sun ? .26 : .34) * vis);
-        if (R.live && Math.abs(o.s - s) < 1.9 && Math.abs(o.l - R.l) < 1.45 && Math.abs(o.y - (R.alt + 1)) < 1.9) orbGot(o);
+        if (R.live && Math.abs(o.s - s) < 1.9 && Math.abs(o.l - R.l) < 1.45 && (R.crestAir || Math.abs(o.y - (R.alt + 1)) < 1.9)) orbGot(o);
       } else if (o.k == 'h2' || o.k == 'box') {
         const g0 = A.trackY(s0 + o.s, o.l, o.x, o.z), y = g0 + 1.4 + Math.sin(t * 2 + o.s) * .2; o.wy = y; o.g.position.set(o.x, y, o.z); o.vis = 1;
         if (o.k == 'h2') { o.g.rotation.y = t * 1.6; o.g.rotation.z = Math.sin(t * 1.3) * .4; o.rings[0].rotation.x = t * 2.2; o.rings[1].rotation.y = t * 2.7; glow.add(o.x, y, o.z, 4.5, H2C[0], H2C[1], H2C[2], .35 + .12 * Math.sin(t * 5)); }
@@ -649,13 +653,14 @@ export function makeRace(A) {
         if (R.live && Math.abs(o.s - s) < 2 && Math.abs(o.l - R.l) < 1.6 && R.alt < 3) (o.k == 'h2' ? h2Got : boxGot)(o);
       } else {
         o.vis = 1; world(s0 + o.s, 0, P3); const gy = A.trackY(s0 + o.s, 0, P3.x, P3.z);
-        if (!o.dead) { o.g.position.set(P3.x, gy, P3.z); o.g.rotation.set(0, o.yaw, 0); if (!sun) { A.normal(P3.x, P3.z, NV); o.g.rotation.x = -NV.z * .5; o.g.rotation.z = NV.x * .5; } }
+        if (o.wash) { o.wash += d * 1.4; if (o.wash > 2) { o.alive = false; o.g.visible = false; o.vis = 0; continue; } }
+        if (!o.dead) { o.g.position.set(P3.x, gy - (o.wash ? 8 * sst(1, 2, o.wash) : 0), P3.z); o.g.rotation.set(0, o.yaw, 0); if (!sun) { A.normal(P3.x, P3.z, NV); o.g.rotation.x = -NV.z * .5; o.g.rotation.z = NV.x * .5; } }
         else for (const m of o.g.children) { const q = m.userData.fly; if (!q) continue; q.vy -= 22 * d; m.position.x += q.vx * d; m.position.y += q.vy * d; m.position.z += q.vz * d; m.rotation.x += q.r * d; if (m.position.y < -6) m.visible = false; }
         if (o.brush && !o.dead) o.brush.rotation.x += d * 9;
         if (o.hitT > 0) { o.hitT -= d * 2; }
-        if (!o.dead && o.k == 'blk') for (const ln of o.lanes) { const w = world(s0 + o.s, laneC(ln), P3); glow.add(w.x, gy + (sun ? 3.2 : 5.2), w.z, 1.6, 3, .4, .2, .55 + .3 * Math.sin(t * 7)); }
+        if (!o.dead && !o.wash && o.k == 'blk') for (const ln of o.lanes) { const w = world(s0 + o.s, laneC(ln), P3); glow.add(w.x, gy + (sun ? 3.2 : 5.2), w.z, 1.6, 3, .4, .2, .55 + .3 * Math.sin(t * 7)); }
         // crossing the line of the obstacle this frame
-        if (R.live && !o.dead && !o.passed && ps < o.s && s >= o.s) {
+        if (R.live && !o.dead && !o.wash && !o.passed && ps < o.s && s >= o.s) {
           o.passed = 1; const inL = o.lanes.some(ln => Math.abs(laneC(ln) - R.l) < 1.35);
 
           if (inL) {
@@ -690,7 +695,7 @@ export function makeRace(A) {
       if (WX.dv) for (let i = WX.dv.length - 1; i >= 0; i--) { const q = WX.dv[i]; q.t += d; if (q.t > 1.1) { WX.dv.splice(i, 1); continue; } const m = WX.devils[i % 3]; m.visible = true; const w2 = world(s0 + q.s - q.t * 4, laneC(q.lane), P3); m.position.set(w2.x, A.trackY(s0 + q.s) - .3, w2.z); const k2 = Math.min(1, q.t * 6, (1.1 - q.t) * 4); WX.devMat.uniforms.k.value = k2; m.scale.setScalar(.7 + .3 * k2); for (let j = 0; j < 4; j++) { const a = Math.random() * 6.28, r = 1 + Math.random() * 3; spk.add(w2.x + Math.cos(a) * r, m.position.y + .5, w2.z + Math.sin(a) * r, -Math.sin(a) * 7, 2 + Math.random() * 5, Math.cos(a) * 7, .8, .7, 1.6, .95, .45, 3); } }
       const ds = WX.dust; ds.begin(); if (dk > .01) { const c = cam.position; for (const q of WX.dp) { q.x += (-14 - P.v.x * .3) * d * q.s * 2; q.z -= P.v.z * d * .3; if (q.x < -40) q.x += 80; if (q.x > 40) q.x -= 80; if (q.z > 40) q.z -= 80; if (q.z < -40) q.z += 80; ds.add(c.x + q.x, P.p.y - 2 + q.y, c.z + q.z, .18 + q.s * .3, 1.3, .75, .38, .22 * dk); } } ds.end();
     } else {
-      A.swell && A.swell(w == 'wave' ? tk * 1.6 : 0);
+      A.swell && A.swell(w == 'wave' ? tk : 0);
       A.tint && A.tint(w == 'bolt' ? tk : 0); if (WX.veil) { WX.veil.material.opacity = (w == 'bolt' ? .34 * tk : 0) * (WX.boltT > 0 ? .2 : 1); WX.veil.visible = WX.veil.material.opacity > .005; }
       if (w == 'bolt' && R.live) boltTick(d, t);
       if (WX.bolt) { WX.boltT = (WX.boltT || 0) - d; WX.bolt.visible = WX.boltT > 0; }

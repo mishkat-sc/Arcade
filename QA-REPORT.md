@@ -1,3 +1,24 @@
+# QA report, Mishkat Arcade V13
+
+Date: 27 December 2026. Fixes in three games after Sultan played them. Solar and geothermal were not touched.
+
+## What changed in V13
+
+1. **Hydrogen, the spark on the cable:** the obstacles were drawn on the opposite side of the cable from the place where they hit, so a clear path said crash and a visible obstacle did nothing. They now stand where they hit.
+2. **Hydrogen, clear obstacles:** smooth new shapes with a bright edge. The blocked part of the cable glows orange up to 90 metres ahead, exactly as wide as the obstacle. Nothing else on the cable is orange now (its stripes, collars and speed arrows are blue). The light dots bend round each obstacle early. Swinging obstacles swing gently in one place.
+3. **Hydrogen, fair hits:** a hit is tested once, against the drawn shape less a small margin. Near an edge the spark is eased round it. A real hit is a hop and a short slow down, the steering never locks, and a short text says what to do.
+4. **Hydrogen, points:** jumping over a ring gives 150, like a close call. Better runs are now easier, so two and three stars ask for 125,000 and 185,000 (before: 118,000 and 172,000).
+5. **Hydrogen, the flight:** "Crash!" came before the rocket touched the rock or the cloud. The hit area now fits what is drawn.
+6. **Race, giant wave:** it broke over the lanes and hid everything. It now runs beside the course, and two smooth rollers cross the lanes and throw the rider up. Obstacles in the landing zone sink away.
+7. **Wind, waves beside the path:** the first one threw the rider sideways along its top. The rider now keeps the direction and goes straight up and over.
+
+## How V13 was tested
+
+Chrome without a graphics card, with outside addresses blocked. Hydrogen was played from start to end by a good and a middling automatic player; the first stage also with no hands at all, where every hit was a real obstacle in the way. Wind: the opening ride at laptop, sideways and upright phone sizes, and free roam. Race: the sea with the giant wave, the waterspout and the lightning, the sand with the sandstorm, and the whole page with a restart (a few seconds of each race only).
+**Not tested:** a real phone, Safari, sound by ear, real frame rate, a full race of two people.
+
+The older reports follow.
+
 # QA report, Mishkat Arcade V10
 
 Date: 26 December 2026. The publishing audit. The look, the rules, the stages and the scores of the games were not changed.

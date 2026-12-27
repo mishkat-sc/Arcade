@@ -15,12 +15,12 @@ function curls(A) {
         return false; return true; };
     const end = r => { G.tube.end(r); st = 3; G.lookAt = null; G.lookK = 0; }, leave = (f, s, y) => { const { F, S } = tb; P.tube = null; P.ground = false; P.air = 0; P.jet = 0; P.alt = 2; P.peak = P.p.y; P.p.y = Math.max(P.p.y, height(P.p.x, P.p.z) + .3); P.v.set(F.x * f + S.x * s, y, F.z * f + S.z * s); P.hold = P.buf = 0; };
     return d => {
+        if (G.race) { G.ampK = G.ampBase; return; } // the race runs its own giant wave, in race.js
         G.ampK = (st == 1 || st == 2 ? .42 : 1) * (G.ampBase ?? 1);
         if (!st) {
             if ((gap -= d) < 0) {
                 gap = .3;
-                if ((G.race ? G.curlReq : 1) && P.speed > 10 && (P.ground || P.alt < 14) && (G.race || clear(P.h))) {
-                    G.curlReq = 0;
+                if (P.speed > 10 && (P.ground || P.alt < 14) && clear(P.h)) {
                     const x = Math.sin(P.h), z = Math.cos(P.h);
                     n++;
                     t = cool = 0;
@@ -46,7 +46,7 @@ function curls(A) {
             const near = co > .3 && q.d > -20 && q.d < 190;
             u = damp(u, near ? clamp(al + (q.d - 56) * .7, 10, 66) : 18, 2.5, d);
             tb.go(u * d, (cool > 0 ? 0 : 6 * clamp((q.x - 17) / 12)) * d);
-            if (!G.race && t < 3 && !cool) {
+            if (t < 3 && !cool) {
                 G.lookAt = w.set(0, 0, 0);
                 tb.out(-4, q.d + 60, w);
                 w.y = 8;
@@ -56,7 +56,7 @@ function curls(A) {
                 G.lookAt = null;
                 G.lookK = 0;
             }
-            if (!G.race && cool <= 0 && tb.H > 7 && q.x < 4 && q.x > -7 && q.d > 5 && q.d < 125 && co > .25 && P.p.y - height(P.p.x, P.p.z) < 6 && P.down <= 0) {
+            if (cool <= 0 && tb.H > 7 && q.x < 4 && q.x > -7 && q.d > 5 && q.d < 125 && co > .25 && P.p.y - height(P.p.x, P.p.z) < 6 && P.down <= 0) {
                 st = 2;
                 t = 0;
                 D.curl++;

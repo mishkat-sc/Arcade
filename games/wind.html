@@ -15635,12 +15635,14 @@ void main(){vec3 v=vP-cameraPosition;float D=length(v);vec3 I_=v/D,N=normalize(v
     }
     // called by the rider at every take off. Returns true when it was the top of a set wave
     launch(P, c) {
-        const k = this.at(P.p); if (!k || k.y < k.s.H * .62 || k.u > k.s.W * .42) return false;
-        const s = k.s, Sx = -s.dz * s.side, Sz = s.dx * s.side, al = Math.sin(P.h) * Sx + Math.cos(P.h) * Sz, to = -(Math.sin(P.h) * s.dx + Math.cos(P.h) * s.dz); if (al < -.3) return false;
-        P.v.y = clamp(P.v.y, 11, 12.5) + 4.5 * c + (P.boosting ? 2 : 0);
-        // steering into the wave goes over the back; otherwise the rider drops in again in front of it
-        const st = inp.enabled ? inp.steer : 0, r = Math.cos(P.h) * s.dx - Math.sin(P.h) * s.dz, over = to > .8 || st * r > .35, sp = clamp(Math.hypot(P.v.x, P.v.z), 25, 60), n0 = over ? -Math.max(9, to * sp) : s.c + 3.5, a0 = Math.sqrt(Math.max(100, sp * sp - n0 * n0));
-        P.v.x = Sx * a0 + s.dx * n0; P.v.z = Sz * a0 + s.dz * n0; if (over) s.done = 1; s.fly++;
+        const k = this.at(P.p); if (!k || k.u < -k.s.W * .45 || k.u > k.s.W * 1.15 || k.y < k.s.H * .14) return false;
+        const s = k.s, fx = Math.sin(P.h), fz = Math.cos(P.h), to = -(fx * s.dx + fz * s.dz); if (to < -.25) return false;
+        // straight up, like on every other wave: the board keeps the way it points and never slides off along the crest.
+        // From lower on the face the lift is just enough to clear the top
+        const top = k.u < s.W * .42, lift = clamp(P.v.y + 4.5, 13.5, 19) + 4 * c + (P.boosting ? 2 : 0), sp = clamp(Math.hypot(P.v.x, P.v.z), 22, 46) * (top ? .92 : .8);
+        P.v.y = top ? lift : clamp(Math.sqrt(26 * (Math.max(0, s.H - k.y) + 5)), lift, 24);
+        const n0 = Math.max(top ? 8 : 5, Math.min(to * sp, top ? 40 : 9)), ax = fx + s.dx * to, az = fz + s.dz * to, al = Math.hypot(ax, az), a0 = al > .05 ? Math.min(al * sp, Math.sqrt(Math.max(0, sp * sp - n0 * n0))) / al : 0;
+        P.v.x = ax * a0 - s.dx * n0; P.v.z = az * a0 - s.dz * n0; P.p.y += .35; s.done = 1; s.fly++; this.gap = Math.max(this.gap, .5);
         this.best++; P.big = 1; P.addEnergy(.12);
         G.fx.burst(P.p, 90, 9, 1.8); for (let i = 0; i < 26; i++) G.fx.sand.add(P.p.x + R(1.2), P.p.y + R(.6), P.p.z + R(1.2), P.v.x * .55 + R(5), P.v.y * (.3 + Math.random() * .7), P.v.z * .55 + R(5), 1.1 + Math.random() * .6, .5 + Math.random() * .7, 3, 1, 1, 1, .32, 6, .9);
         G.fovK = 6; G.shake = Math.max(G.shake, .18); play('splash'); play('good', Math.min(8, this.best));

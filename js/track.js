@@ -4,7 +4,7 @@
 const SHEET_LINK = 'https://script.google.com/macros/s/AKfycbz3xPbPtatDGqciA0Nz6vvqcjXKZWldu4NsWZEvGqZPfEJF0Ufuao-YOAtWxfEVfv_YWA/exec';
 
 {
-const VERSION = 'V12';
+const VERSION = 'V13';
 const me = document.currentScript;
 const game = me?.dataset.game || (location.pathname.match(/games\/(\w+)\.html/) || [])[1] || '';
 const ready = /^https:\/\/script\.google\.com\/.+\/exec$/.test(SHEET_LINK.trim());

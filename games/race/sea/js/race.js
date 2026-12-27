@@ -1,7 +1,8 @@
 // Race mode for the sea world: the course runs down the coast, one direction, with room to swing left and right.
 import * as THREE from 'three';
 import { U, hz } from './env.js';
-import { height, normal } from './sea.js';
+import { height, normal, sea } from './sea.js';
+import { tb } from './tube.js';
 import { G } from './state.js';
 import { play, audio, startAudio } from './audio.js';
 import { pathX } from './map.js';
@@ -51,6 +52,44 @@ function landmarks(scene) {
   return blades;
 }
 
+// ---------- the giant wave from the rival ----------
+// A curling wall runs along the left of the course and never touches it: the lanes stay dry and in full view.
+// Two smooth rollers come down the course one after the other; the board climbs each one and flies off its top.
+const GW = { on: 0, t: 0, n: 0, k: 0, roll: 0 }, qa = {}, qb = {}, WALL = 18, HALF = 6.2;
+function waveOff() { G.tube.off(); sea.hump.a = sea.hump.to = 0; Object.assign(GW, { on: 0, t: 0, n: 0, k: 0, roll: 0 }); }
+function waveTick(d) {
+  const P = G.player, H = sea.hump, s = Z0 - P.p.z;
+  if (GW.k > 0 && !GW.on && !GW.roll) {
+    path.at(s, qa); path.at(s + 300, qb);
+    const h = Math.atan2(qb.x - qa.x, qb.z - qa.z), x = Math.sin(h), z = Math.cos(h);
+    GW.on = 1; GW.t = GW.n = 0; GW.gap = 0;
+    // the rider runs 58 m along the wall; its middle starts well out to the left and comes in to its line
+    G.tube.rise(qa.x + z * 60 - x * 58, qa.z - x * 60 - z * 58, WALL, h);
+    Object.assign(tb, { rate: 1.1, k: .62, kTo: 1.22, kr: .7, foam: .6 }); GW.x = 60; play('wave');
+  }
+  if (GW.on) {
+    GW.t += d;
+    if (tb.on == 1) {
+      // keep pace with the rider, and keep the foot of the wall outside the left edge along its whole length
+      tb.loc(P.p.x, P.p.z, qb); const dd = qb.d - 58; let need = -99;
+      for (let a = -50; a <= 170; a += 20) { path.at(s + a, qa); const x = tb.loc(qa.x, qa.z, qb).x - GW.x, q = 58 + a; need = Math.max(need, tb.H * (q < 40 ? 1.1 : 1.1 - .003 * (q - 40)) + HALF + 3 - x); }
+      GW.x += (Math.max(need, 24) - GW.x) * (1 - Math.exp(-d * (need > GW.x ? 6 : 1.1)));
+      path.at(s, qa); const x = tb.loc(qa.x, qa.z, qb).x; tb.go(dd, x - GW.x);
+      if (GW.k <= 0) G.tube.end(1.3);
+    } else if (tb.on) tb.go(P.speed * .8 * d, -9 * d);
+    else if (GW.k <= 0) GW.on = 0;
+    if (!GW.roll && GW.k > 0 && GW.n < 2 && (GW.gap -= d) < -.5) {
+      path.at(s + 118, qa); Object.assign(H, { x: qa.x, z: qa.z, dx: -qa.dx, dz: -qa.dz, w: 27, l: 64, c: 7, a: 0, to: 5.4 }); GW.roll = 1; GW.top = 0; GW.n++;
+      { const R = window.RACE, v = Math.max(20, R.spd), m = R.rs + 118 * v / (v + 7); R.wash(m - 9, m + v * 1.7); }
+    }
+  }
+  if (GW.roll) {
+    const u = (P.p.x - H.x) * H.dx + (P.p.z - H.z) * H.dz;   // how far the crest still is
+    if (!GW.top && u < 1) GW.top = 1;
+    if (u < -62) { H.a = H.to = 0; GW.roll = 0; GW.gap = 0; }
+  }
+}
+
 async function start() {
   while (!window.__ready) await new Promise(r => setTimeout(r, 60));
   const P = G.player, scene = G.scene;
@@ -58,18 +97,21 @@ async function start() {
   for (const s of ['#title', '#hud', '#touch', '#pause']) { const e = document.querySelector(s); if (e) e.style.display = 'none'; }
   G.setLook && G.setLook('gold'); G.camO = 0; G.camD = 12.2; G.camH = 2.1;
   const blades = landmarks(scene);
+  // mist hangs over the sea, not over the lanes: the course always stays clear to read
+  const sand = G.fx.sand, add = sand.add.bind(sand);
+  sand.add = (x, y, z, vx, vy, vz, life, size, grow, r, g, b, al, ...o) => add(x, y, z, vx, vy, vz, life, size, grow, r, g, b, size > .2 && Math.abs(x - pathX(z)) < 10 ? al * .28 : al, ...o);
   P.frozen = true;
   const R = makeRace({
     THREE, G, P, scene, cam: G.cam, kind: 'sea', path,
     trackY: (s, l = 0, x, z) => { if (x === undefined) { const o = path.at(s, {}); x = o.x + o.rx * l; z = o.z + o.rz * l; } return height(x, z); },
     ground: (x, z) => height(x, z), normal: (x, z, o) => normal(x, z, o), haze: hz,
     slowmo: () => { G.slow = .3; G.slowTo = 1; }, play: (k, a) => { try { play(k, a); } catch (e) { } },
-    swell: k => { G.ampBase = .5 + .8 * k; }, tint: k => { tk = k; }, bufH: () => G.R.domElement.height, sunDir: () => U.uSun.value,
-    reset: () => { const s0 = 500; const o = {}; path.at(s0, o); P.place(o.x, o.z, Math.atan2(o.dx, o.dz), 0); P.frozen = true; P.score = 0; G.snapCam(); return s0; }
+    swell: k => { GW.k = k; }, crest: () => { if (GW.top != 1) return false; GW.top = 2; return true; }, tint: k => { tk = k; }, bufH: () => G.R.domElement.height, sunDir: () => U.uSun.value,
+    reset: () => { waveOff(); const s0 = 500; const o = {}; path.at(s0, o); P.place(o.x, o.z, Math.atan2(o.dx, o.dz), 0); P.frozen = true; P.score = 0; G.snapCam(); return s0; }
   });
   // the storm darkens this sea: sky, sun and haze
   const base = {}; G.rDraw = () => { if (fog0 === null) fog0 = U.uFog.value; U.uFog.value = fog0 * (1 + 2.5 * tk); if (tk < .005) { for (const k of ['uZen', 'uHor', 'uGlow', 'uSunC']) base[k] = U[k].value.clone(); return; } for (const k of ['uZen', 'uHor', 'uGlow']) if (base[k]) U[k].value.copy(base[k]).multiplyScalar(1 - .7 * tk); if (base.uSunC) U.uSunC.value.copy(base.uSunC).multiplyScalar(1 - .6 * tk); if (G.keyL) G.keyL.intensity *= 1 - .55 * tk; };
-  const tick = G.rTick; G.rTick = d => { tick(d); for (const b of blades) { b.hub.rotation.z -= b.w * d; b.lt.visible = Math.sin(G.t * 2.4 + b.ph) > .2; } };
+  const tick = G.rTick; G.rTick = d => { tick(d); waveTick(d); for (const b of blades) { b.hub.rotation.z -= b.w * d; b.lt.visible = Math.sin(G.t * 2.4 + b.ph) > .2; } };
   window.RACE_AUDIO = audio;
   window.RACE_SOUND = m => { startAudio(); audio.mood = 'happy'; audio.int = .8; if (audio.mus) audio.mus.gain.value = m; if (audio.ctx && audio.ctx.resume) audio.ctx.resume(); };
   window.parent && window.parent.postMessage({ race: 'ready', kind: 'sea' }, '*');
