@@ -1,4 +1,11 @@
-# QA report, Mishkat Arcade V13
+# QA report, Mishkat Arcade V14
+
+Date: 28 December 2026. One change, in geothermal: the pilot no longer walks to the driller and climbs in.
+
+- **New opening:** he calls the driller, it arrives, he puts on the heat suit, he stands beside the driller, dust covers the picture, and he is already flying the driller down into the ground. From the arrival to the first stage it now takes 11 seconds instead of 17.
+- **Tested in Chrome on a computer:** the opening at laptop, tablet and phone sizes (phone upright and on its side), Arabic and English; skipping it and leaving it in the middle of the dust; one full play to the ending by the automatic player, with no errors. Not tested on a real phone.
+
+# V13
 
 Date: 27 December 2026. Fixes in three games after Sultan played them. Solar and geothermal were not touched.
 
