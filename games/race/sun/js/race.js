@@ -10,7 +10,11 @@ const ST = 4, N = route.length;
 const path = {
   len: (N - 1) * ST,
   at(s, o) {
-    if (s > (N - 1) * ST - .01) { const a = route[N - 2], b = route[N - 1]; let dx = b[0] - a[0], dz = b[1] - a[1]; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L; const e = s - (N - 1) * ST; o.x = b[0] + dx * e; o.z = b[1] + dz * e; o.dx = dx; o.dz = dz; o.rx = -dz; o.rz = dx; o.s = s; return o; }
+    if (s > (N - 1) * ST - .01) { const a = route[N - 2], b = route[N - 1], e = s - (N - 1) * ST;
+      // past the desert route the course bends gently onto the city avenue (x = 0, heading -Z) and runs straight down it
+      let d0 = (b[0] - a[0]) / (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1); const B = 80, k = Math.min(e, B), x = b[0] + d0 * (k - k * k / (2 * B)) - b[0] * Math.min(1, e / B);
+      let dx = d0 * (1 - k / B) - b[0] / B * (e < B ? 1 : 0), dz = -1; const L = Math.hypot(dx, dz); dx /= L; dz /= L;
+      o.x = x; o.z = b[1] - e; o.dx = dx; o.dz = dz; o.rx = -dz; o.rz = dx; o.s = s; return o; }
     const f = clamp(s / ST, 0, N - 1.001), i = f | 0, u = f - i, a = route[i], b = route[i + 1]; let dx = b[0] - a[0], dz = b[1] - a[1]; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
     const c = route[Math.min(N - 1, i + 2)]; let ex = c[0] - b[0], ez = c[1] - b[1]; const L2 = Math.hypot(ex, ez) || 1; ex /= L2; ez /= L2; let tx = mix(dx, ex, u), tz = mix(dz, ez, u); const L3 = Math.hypot(tx, tz) || 1; tx /= L3; tz /= L3;
     o.x = mix(a[0], b[0], u); o.z = mix(a[1], b[1], u); o.dx = tx; o.dz = tz; o.rx = -tz; o.rz = tx; o.s = s; return o; }
