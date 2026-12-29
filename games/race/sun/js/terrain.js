@@ -1,6 +1,6 @@
 // Dunes on the GPU: nested grids that follow the camera, long baked sun shadows, ripples, glitter and board tracks.
 import * as THREE from '../vendor/three.js';
-import {SIZE,HALF,SW,SEA,world} from './world.js';
+import {SIZE,HALF,SW,SEA,PLACES,world} from './world.js';
 import {U,ATM} from './sky.js';
 export function makeNoise(){const N=256,d=new Uint8Array(N*N*4);let s=77;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let c=0;c<4;c++){const f=new Float32Array(N*N);let amp=1,tot=0;for(let o=0;o<6;o++){const n=4<<o,g=new Float32Array(n*n).map(r);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=x/N*n,v=y/N*n,i=u|0,j=v|0;let a=u-i,b=v-j;a=a*a*(3-2*a);b=b*b*(3-2*b);const G=(p,q)=>g[(q%n)*n+p%n];f[y*N+x]+=amp*((G(i,j)*(1-a)+G(i+1,j)*a)*(1-b)+(G(i,j+1)*(1-a)+G(i+1,j+1)*a)*b)}tot+=amp;amp*=c==3?.95:.52}
     let lo=9,hi=-9;for(const v of f){lo=Math.min(lo,v);hi=Math.max(hi,v)}for(let i=0;i<N*N;i++)d[i*4+c]=(f[i]-lo)/(hi-lo)*255}
@@ -89,7 +89,7 @@ void main(){vec2 p=vW.xz;vec2 uvw=(p+${f(HALF)})/${f(SIZE)};vec4 nt=texture2D(uN
  {vec2 q=vec2(p.x*.035,p.y*.0075+uTime*.17);float s=texture2D(uN,q+n1.rg*.03).g*texture2D(uN,q*2.3+vec2(.3,uTime*.11)).b;float k=smoothstep(.27,.52,s)*smoothstep(5.,40.,dist)*(.35+.65*smoothstep(.0,.6,1.-abs(dot(Ns,V))));c=mix(c,(uSunC*.17*(.3+sh*.7)+uHor*.30),k*.30);}
  float ni=1.-uGold;float g4=gl*gl*gl;c=mix(c,vec3(.10,.55,.85),g4*.55*uGold);c+=vec3(.03,.38,1.)*gl*gl*1.9*ni+vec3(.4,.85,1.)*pow(gl,6.)*mix(.35,1.1,ni);
  if(uPulse.w>0.){float d=distance(p,uPulse.xy);float w=exp(-sq((d-uPulse.z)/uPw))+.35*exp(-sq((d-uPulse.z+uPw*2.8)/(uPw*2.5)))*step(d,uPulse.z);w*=uPulse.w;c=mix(c,uPc*2.4,min(w*.7,.7));}
- if(uCity>0.){float d=max(0.,vW.z+1120.);c+=al0*vec3(1.,.74,.46)*uCity*.6*exp(-d/170.)*max(0.,.35+.65*dot(N,normalize(vec3(-p.x*.2,60.,-1200.-p.y))));}
+ if(uCity>0.){float d=max(0.,vW.z+${f(-15-PLACES.gate[1])});c+=al0*vec3(1.,.74,.46)*uCity*.6*exp(-d/170.)*max(0.,.35+.65*dot(N,normalize(vec3(-p.x*.2,60.,${f(PLACES.gate[1]-65)}-p.y))));}
  gl_FragColor=vec4(hazed(c,vW,cameraPosition),1.);}`});
     this.lv=[];for(let l=0;l<(low?7:7);l++){const m=new THREE.Mesh(l?ring:full,this.mat);m.frustumCulled=false;m.receiveShadow=true;const s=c0*Math.pow(2,l);m.scale.set(s,1,s);m.renderOrder=l;this.group.add(m);this.lv.push(m)}}
   bakeShadows(force){if(!force&&this.lastKey.distanceToSquared(U.uKey.value)<.000012)return;this.lastKey.copy(U.uKey.value);const o=this.R.getRenderTarget();this.R.setRenderTarget(this.sRT);this.R.render(this.sScene,this.qCam);this.R.setRenderTarget(o)}

@@ -8,8 +8,10 @@ const P=new Uint8Array(512);{let s=1337;const r=()=>(s=(s*16807)%2147483647)/214
 export function noise(x,y){const X=Math.floor(x),Y=Math.floor(y),u=x-X,v=y-Y,a=u*u*u*(u*(u*6-15)+10),b=v*v*v*(v*(v*6-15)+10),i=X&255,j=Y&255,A=P[i]+j,B=P[i+1]+j;return(mix(mix(P[A],P[B],a),mix(P[A+1],P[B+1],a),b)/127.5)-1}
 // places, in metres. Travel runs toward -Z, into the sunset, with the city at the end.
 export const SUN_AZ=[.27,-.963];
-export const PLACES={start:[0,1235],dust:[-150,660],tower:[170,170],wave0:[112,58],battery:[52,-585],gate:[0,-1135],city:[0,-1330]};
-export const ROUTE_PTS=[[0,1290],[0,1235],[-20,1120],[-110,960],[-165,810],[-150,660],[-70,540],[60,440],[165,330],[170,215],[112,58],[82,-250],[52,-585],[-30,-760],[35,-930],[0,-1135],[0,-1200]];
+// The race lasts ninety seconds, so its city stands 200 m nearer: every rider reaches the gate, and the course runs on as an avenue between the buildings.
+const NEAR=RACE?200:0;
+export const PLACES={start:[0,1235],dust:[-150,660],tower:[170,170],wave0:[112,58],battery:[52,-585],gate:[0,-1135+NEAR],city:[0,-1330+NEAR]};
+export const ROUTE_PTS=[[0,1290],[0,1235],[-20,1120],[-110,960],[-165,810],[-150,660],[-70,540],[60,440],[165,330],[170,215],[112,58],[82,-250],[52,-585],...(RACE?[[-14,-750],[0,-890],[0,-990],[22,-1110],[32,-1230],[-2,-1370],[-34,-1510],[-12,-1660],[26,-1800],[20,-1940],[0,-2070]]:[[-30,-760],[35,-930],[0,-1135],[0,-1200]])];
 export const DISC={wind:[-300,1010],rocket:[262,560],socket:[-190,-840]};
 // giant solar panels lying on the dunes: high edge toward +Z, face toward the sun
 export const PANELS=[[-186,712],[-122,652],[-182,592]].map(([x,z],i)=>({i,x,z,w:36,d:44,tilt:.21,yaw:-.27*(i==1?1:.6),y:0}));
@@ -20,7 +22,9 @@ export function routeDir(i){const a=route[Math.max(0,i-1)],b=route[Math.min(rout
 const profile=u=>{u-=Math.floor(u);const k=.68;return u<k?.5-.5*Math.cos(Math.PI*Math.pow(u/k,1.12)):.5+.5*Math.cos(Math.PI*(u-k)/(1-k))};
 const PADS=[[...PLACES.start,26,60],[170,150,66,120],[...PLACES.battery,46,100]];
 export const world={N:0,h:null,ready:false,wave:{on:0,s:0,amp:0,ox:0,oz:0,dx:0,dz:-1},t:0};
-const baseAlt=z=>z>-560?32+(z+560)/1810*78:32*sst(-1150,-560,z);
+const baseAlt=z=>z>-560?32+(z+560)/1810*78:32*sst(-1150+NEAR,-560,z);
+// the ground of the city: level sand, 1 m above zero
+const level=(y,z)=>mix(y,1,sst(-1100+NEAR,-1190+NEAR,z));
 export async function buildWorld(N,progress){const h=new Float32Array(N*N),mask=new Float32Array(N*N),st=SIZE/N;
   // coarse distance to the route
   const C=192,rd=new Float32Array((C+1)*(C+1)),ri=new Int32Array((C+1)*(C+1));for(let j=0;j<=C;j++)for(let i=0;i<=C;i++){const q=nearestRoute(i/C*SIZE-HALF,j/C*SIZE-HALF);rd[j*(C+1)+i]=q.d;ri[j*(C+1)+i]=q.i}
@@ -33,7 +37,7 @@ export async function buildWorld(N,progress){const h=new Float32Array(N*N),mask=
     y+=profile((-z-x*.42+w2*32+w1*40)/71+.3)*3.6*(1-.5*amp);
     y+=noise(x/46,z/46)*.75;
     y+=sst(24,85,d)*10+far*sst(-.2,.7,noise(x/520+40,z/520+9))*30;return y};
-  let prof=null;if(RACE){const n=route.length,raw=new Float32Array(n);for(let i=0;i<n;i++)raw[i]=surf(route[i][0],route[i][1]);prof=new Float32Array(n);const sg=9;for(let i=0;i<n;i++){let a=0,w=0;for(let k=-30;k<=30;k++){const j=Math.min(n-1,Math.max(0,i+k)),q=Math.exp(-k*k/(2*sg*sg));a+=raw[j]*q;w+=q}prof[i]=a/w+TRACK.lift}TRACK.prof=prof}
+  let prof=null;if(RACE){const n=route.length,raw=new Float32Array(n);for(let i=0;i<n;i++)raw[i]=level(surf(route[i][0],route[i][1]),route[i][1]);prof=new Float32Array(n);const sg=9;for(let i=0;i<n;i++){let a=0,w=0;for(let k=-30;k<=30;k++){const j=Math.min(n-1,Math.max(0,i+k)),q=Math.exp(-k*k/(2*sg*sg));a+=raw[j]*q;w+=q}prof[i]=a/w+TRACK.lift*(1-sst(-1040+NEAR,-1190+NEAR,route[i][1]))}TRACK.prof=prof}
   const near=(x,z)=>{const u=clamp((x+HALF)/SIZE,0,.99999)*C,v=clamp((z+HALF)/SIZE,0,.99999)*C;let i0=ri[(Math.round(v))*(C+1)+Math.round(u)],b=1e9,bi=i0;for(let k=Math.max(0,i0-14);k<=Math.min(route.length-1,i0+14);k++){const d=(route[k][0]-x)**2+(route[k][1]-z)**2;if(d<b){b=d;bi=k}}let i=Math.min(route.length-2,bi);const A=route[i],B=route[i+1];let dx=B[0]-A[0],dz=B[1]-A[1];const L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;let t=((x-A[0])*dx+(z-A[1])*dz)/L;if(t<0&&i>0){i--;const A2=route[i],B2=route[i+1];let ex=B2[0]-A2[0],ez=B2[1]-A2[1];const L2=Math.hypot(ex,ez)||1;t=clamp(((x-A2[0])*ex+(z-A2[1])*ez)/(L2*L2),0,1);return{s:i+t,l:Math.abs((x-A2[0])*(-ez/L2)+(z-A2[1])*(ex/L2))}}t=clamp(t,0,1.4);return{s:i+t,l:Math.abs((x-A[0])*(-dz)+(z-A[1])*dx)}};
   const padY=PADS.map(([x,z])=>baseAlt(z)+6);const cy=PLACES.dust,dustY=baseAlt(cy[1])+7;
   // panel planes
@@ -41,7 +45,7 @@ export async function buildWorld(N,progress){const h=new Float32Array(N*N),mask=
   const panelPlane=(p,x,z)=>{const dx=x-p.x,dz=z-p.z,u=dx*p.c-dz*p.s,v=dx*p.s+dz*p.c;return{u,v,y:p.y+v*p.tan}};
   world.panelLocal=(p,x,z)=>panelPlane(p,x,z);
   for(let j=0;j<N;j++){const z=(j+.5)*st-HALF;for(let i=0;i<N;i++){const x=(i+.5)*st-HALF;let y=surf(x,z),m=1;
-      if(z<-1080){const k=sst(-1100,-1190,z);y=mix(y,mix(1,14,sst(560,900,Math.abs(x))*0+0),k);m*=1-sst(-1080,-1140,z)}
+      if(z<-1080+NEAR){y=level(y,z);m*=1-sst(-1080+NEAR,-1140+NEAR,z)}
       for(let k=0;k<PADS.length;k++){const[px,pz,r0,r1]=PADS[k],d=Math.hypot(x-px,z-pz);if(d<r1){const q=1-sst(r0,r1,d);y=mix(y,padY[k]+(z-pz)*.03,q);m*=1-q}}
       const dd=Math.hypot(x-cy[0],z-cy[1]);if(dd<190){const q=1-sst(110,190,dd);y=mix(y,dustY+(z-cy[1])*.085+sst(75,135,dd)*7+noise(x/38,z/38)*.8,q);m*=1-q;
         for(const p of PANELS){const L=panelPlane(p,x,z),ou=Math.max(0,Math.abs(L.u)-p.w/2),back=Math.max(0,L.v-p.d/2),fr=Math.max(0,-L.v-p.d/2),e=Math.hypot(ou/10,back/34,fr/8);if(e<1){const q=(1-sst(0,1,e)),in_=ou+back+fr<=0;y=mix(y,Math.max(y,L.y-(in_?.55:.35)),q)}}}

@@ -144,7 +144,7 @@ export function makeRace(A) {
     scr.colorSpace = T.NoColorSpace; scr.wrapS = scr.wrapT = T.RepeatWrapping;
     const surf = A.haze(new T.MeshPhysicalMaterial({ map: cell, normalMap: nrm, normalScale: new T.Vector2(.55, .55), roughnessMap: scr, color: 0xe2e8f4, roughness: 2.3, metalness: .55, emissive: 0x050f24, emissiveIntensity: .35, clearcoat: .45, clearcoatRoughness: 1, clearcoatRoughnessMap: scr, side: T.DoubleSide })); reflective.push([surf, .85]); WX.surf = surf;
     const frame = A.haze(new T.MeshStandardMaterial({ color: 0xb4bcc6, roughness: .38, metalness: .85, side: T.DoubleSide })); reflective.push([frame, .9]);
-    const ds = 2, s1 = s0 - 60, s2 = s0 + LEN + 140, n = Math.ceil((s2 - s1) / ds) + 1;
+    const ds = 2, s1 = s0 - 60, s2 = Math.max(s0 + LEN + 140, path.len || 0), n = Math.ceil((s2 - s1) / ds) + 1;
     const top = [], uv = [], idx = [], side = [], sidx = [];
     const xs = [-HW - .5, -HW, HW, HW + .5];
     for (let i = 0; i < n; i++) {
@@ -449,7 +449,7 @@ export function makeRace(A) {
   R.wash = (a, b) => { for (const o of items) if (o.lanes && !o.dead && !o.passed && o.s > a && o.s < b) o.wash = o.wash || 1; };
   R.intro = () => { R.introT = 0; R.intro0 = 1; R.air = true; R.vy = 0; emit('intro'); };
   R.go = () => { R.live = true; R.spd = 20; emit('go'); };
-  R.end = () => { R.live = false; R.done = true; if (R.od) odEnd(); };
+  R.end = () => { R.live = false; R.done = true; R.doneT = 0; if (R.od) odEnd(); };
 
   // ---------- input: one action per swipe or key ----------
   function act(k) {
@@ -558,7 +558,8 @@ export function makeRace(A) {
       if (R.stun > 0) R.stun -= d;
       R.spd = mix(R.spd, base.v, 1 - Math.exp(-(R.stun > 0 ? .6 : 1.4) * d));
       R.rs += R.spd * d;
-    } else if (R.done) { R.spd = mix(R.spd, 14, 1 - Math.exp(-.8 * d)); R.rs += R.spd * d; }
+    } else if (R.done) { // past the finish: roll on, then slow to a halt instead of riding on for ever behind the results
+      R.doneT += d; const roll = 14 * (1 - sst(5, 11, R.doneT)); R.spd = R.doneT > 11.5 ? 0 : mix(R.spd, roll, 1 - Math.exp(-(R.doneT > 5 ? 2.5 : .8) * d)); R.rs += R.spd * d; }
     if (R.intro0) { // the hero drops from the sky and slams onto the track
       R.introT += d; const gy = A.trackY(s0 + R.rs, R.l), u = Math.min(1, R.introT / .95);
       R.air = true; R.y = gy + 34 * (1 - u * u); R.vy = -40 * u; P.crouch = 0;
