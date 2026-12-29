@@ -315,7 +315,7 @@ export function makeRace(A) {
   function buildArches() {
     const am = new T.MeshBasicMaterial({ color: new T.Color(...NEON).multiplyScalar(.75) }), pm = A.haze(new T.MeshStandardMaterial({ color: sun ? 0x2a3442 : 0xeef2f5, roughness: .4, metalness: .6 }));
     const arc = new T.TorusGeometry(HW + 1.1, .13, 10, 64, Math.PI), post = new T.CylinderGeometry(.22, .3, 1, 12).translate(0, .5, 0);
-    for (let s = 70; s < LEN; s += 120) { const g = new T.Group(); const a = new T.Mesh(arc, am); a.position.y = 3.2; g.add(a); const a2 = new T.Mesh(new T.TorusGeometry(HW + 1.1, .05, 8, 64, Math.PI), am); a2.position.y = 3.2; a2.scale.setScalar(.92); g.add(a2);
+    for (let s = 70; s < LEN; s += 120) { if (A.noArch && A.noArch(s)) continue; const g = new T.Group(); const a = new T.Mesh(arc, am); a.position.y = 3.2; g.add(a); const a2 = new T.Mesh(new T.TorusGeometry(HW + 1.1, .05, 8, 64, Math.PI), am); a2.position.y = 3.2; a2.scale.setScalar(.92); g.add(a2);
       for (const x of [-HW - 1.1, HW + 1.1]) { const p = new T.Mesh(post, pm); p.position.x = x; p.scale.y = 3.2; p.castShadow = true; g.add(p); }
       root.add(g); arches.push({ s, g }); }
   }
