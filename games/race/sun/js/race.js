@@ -7,8 +7,8 @@ import { play, audio, startAudio } from './audio.js';
 import { makeRace } from '../../kit/racekit.js';
 
 const ST = 4, N = route.length;
-// Maraya across the course: centre at course metre s (52 m start offset + 218 m of race) on the straight, 80 m long
-const MARAYA = { s: 52 + 218, L: 80 };
+// Maraya across the course: centre at course metre s (52 m start offset + 245 m of race) on the straight, 80 m long
+const MARAYA = { s: 52 + 245, L: 80 };
 const path = {
   len: (N - 1) * ST,
   at(s, o) {
@@ -93,19 +93,24 @@ float rn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(r
     let y = 1e9; for (let a = -1; a <= 1; a += .5) for (let b2 = -1; b2 <= 1; b2 += .5) y = Math.min(y, height(x + pt.rx * a * W / 2 + pt.dx * b2 * L / 2, z + pt.rz * a * W / 2 + pt.dz * b2 * L / 2)); y -= 2;
     let yt = -1e9; for (let s2 = sC - L / 2; s2 <= sC + L / 2; s2 += 4) yt = Math.max(yt, trackY(s2)); // the course's highest point inside: the opening clears it
     const open = yt - y + 10; // opening height above the hall's floor line: room for jumps
-    const cube = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
-    const cc = new THREE.CubeCamera(2, 6000, cube); cc.position.set(x, y + H + 8, z); scene.add(cc);
-    const tiles = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g2 = c.getContext('2d'); g2.fillStyle = '#fff'; g2.fillRect(0, 0, 512, 512); for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const v = 228 + Math.random() * 27 | 0; g2.fillStyle = `rgb(${v},${v},${Math.min(255, v + 4)})`; g2.fillRect(i * 64, j * 64, 64, 64); } g2.fillStyle = '#5b6470'; for (let i = 0; i <= 8; i++) { g2.fillRect(i * 64 - 1, 0, 2, 512); g2.fillRect(0, i * 64 - 1, 512, 2); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })();
-    const mir = (rx, ry) => { const t = tiles.clone(); t.needsUpdate = true; t.repeat.set(rx, ry); return haze(new THREE.MeshStandardMaterial({ color: 0xaab9cc, map: t, metalness: 1, roughness: .07, envMap: cube.texture, envMapIntensity: .62 })); };
+    const cube = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+    // the desert is captured from the middle of the hall (the hall hidden meanwhile), so every face mirrors what stands in front of it
+    const cc = new THREE.CubeCamera(2, 6000, cube); cc.position.set(x, y + H / 2, z); scene.add(cc);
+    // mirror panels like the real hall: large rectangular mirrors (3 m x 1.5 m) with hair-thin joints; each panel a shade apart, so the
+    // reflection breaks very slightly from panel to panel. One texture tile covers 12 m x 12 m.
+    const tiles = (() => { const c = document.createElement('canvas'); c.width = c.height = 1024; const g2 = c.getContext('2d'); const cw = 1024 / 4, ch = 1024 / 8;
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 8; j++) { const v = 236 + Math.random() * 19 | 0; g2.fillStyle = `rgb(${v - 2},${v},${Math.min(255, v + 3)})`; g2.fillRect(i * cw, j * ch, cw, ch); }
+      g2.fillStyle = 'rgba(70,80,92,.85)'; for (let i = 0; i <= 4; i++) g2.fillRect(i * cw - 1.5, 0, 3, 1024); for (let j = 0; j <= 8; j++) g2.fillRect(0, j * ch - 1.5, 1024, 3);
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })();
+    const glass = (rx, ry, k) => { const t = tiles.clone(); t.needsUpdate = true; t.repeat.set(rx / 12, ry / 12); return haze(new THREE.MeshStandardMaterial(k ? { color: 0x5d6a7a, map: t, metalness: 1, roughness: .05, envMap: cube.texture, envMapIntensity: .55 } : { color: 0xe4ebf2, map: t, metalness: 1, roughness: .025, envMap: cube.texture, envMapIntensity: 1 })); };
+    const mir = (w2, h2) => glass(w2, h2, 0), inner = (w2, h2) => glass(w2, h2, 1); // outside: bright mirror; inside the tunnel: darker glass that still mirrors
     const roof = haze(new THREE.MeshStandardMaterial({ color: 0x3a3f46, roughness: .5, metalness: .4 }));
-    // inside: dark polished walls and ceiling that catch the light strips and the rider
-    const inner = haze(new THREE.MeshStandardMaterial({ color: 0x141a22, metalness: .9, roughness: .18, envMap: cube.texture, envMapIntensity: .25 }));
     const hall = new THREE.Group(); hall.position.set(x, y, z); hall.rotation.y = h; g.add(hall);
     const sw = (W - gw) / 2, HH = Math.max(H + 2, open + 12); // always well taller than its opening
     for (const sd of [-1, 1]) { // the two wings beside the opening; the wing's face toward the opening is inside
-      const m = [mir(L / 8, HH / 8), mir(L / 8, HH / 8), roof, roof, mir(sw / 8, HH / 8), mir(sw / 8, HH / 8)]; m[sd > 0 ? 1 : 0] = inner;
+      const m = [mir(L, HH), mir(L, HH), roof, roof, mir(sw, HH), mir(sw, HH)]; m[sd > 0 ? 1 : 0] = inner(L, HH);
       const o = new THREE.Mesh(new THREE.BoxGeometry(sw, HH, L), m); o.position.set(sd * (gw / 2 + sw / 2), HH / 2, 0); o.castShadow = o.receiveShadow = true; hall.add(o); }
-    { const th = HH - open, m = [inner, inner, roof, inner, mir(gw / 8, th / 8), mir(gw / 8, th / 8)]; const o = new THREE.Mesh(new THREE.BoxGeometry(gw, th, L), m); o.position.set(0, open + th / 2, 0); o.castShadow = o.receiveShadow = true; hall.add(o); }
+    { const th = HH - open, m = [inner(L, th), inner(L, th), roof, inner(gw, L), mir(gw, th), mir(gw, th)]; const o = new THREE.Mesh(new THREE.BoxGeometry(gw, th, L), m); o.position.set(0, open + th / 2, 0); o.castShadow = o.receiveShadow = true; hall.add(o); }
     { const o = new THREE.Mesh(new THREE.BoxGeometry(W + .6, .6, L + .6), roof); o.position.y = HH + .3; hall.add(o); }
     // light strips running the length of the hall: they stream past the rider inside
     const lm = new THREE.MeshBasicMaterial({ color: 0xffc070 }), lb = new THREE.MeshBasicMaterial({ color: 0x9fdcff });
