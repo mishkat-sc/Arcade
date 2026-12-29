@@ -90,7 +90,7 @@ const GATE=[[1,.17,-1.45,1.1,0x009fe3],[1,.17,1.95,2.9,0x009fe3],[.80,.07,-1.3,2
 export function segRing(R,k=1,inner=true,depth){const L=[];for(const[r,w,a,b,c]of inner?ARC:GATE){const s=new THREE.Shape(),n=Math.ceil((b-a)*14);for(let i=0;i<=n;i++){const q=a+(b-a)*i/n;i?s.lineTo(Math.cos(q)*r*R,Math.sin(q)*r*R):s.moveTo(Math.cos(q)*r*R,Math.sin(q)*r*R)}for(let i=n;i>=0;i--){const q=a+(b-a)*i/n;s.lineTo(Math.cos(q)*(r-w)*R,Math.sin(q)*(r-w)*R)}L.push([new THREE.ExtrudeGeometry(s,{depth:depth||R*.05,bevelEnabled:false}),null,new THREE.Color(c)])}const m=haze(new THREE.MeshBasicMaterial({vertexColors:true}));m.color.setScalar(k);const o=new THREE.Mesh(merge(L),m);return o}
 // ---- the city
 // AVE: half width of the avenue the race course follows through the city (the course is 11 m wide): towers stand back from it on both sides
-const AVE=24;
+const AVE=32;
 export class City{constructor(par,low){const g=this.g=new THREE.Group();par.add(g);this.pow=new Float32Array(7);this.u={...U,pw:{value:this.pow},emg:{value:1}};const[cx,cz]=PLACES.city;
     const VS=(i)=>`${i?'attribute vec4 iq;':'uniform vec4 iq;'}varying vec3 w,n,o;varying vec4 q;varying vec3 sc;void main(){q=iq;${i?'mat4 M=modelMatrix*instanceMatrix;sc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));':'mat4 M=modelMatrix;sc=vec3(1.);'}o=position*sc;n=normalize(mat3(M)*(normal/(sc*sc)));vec4 p=M*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`;
     const FS=ATM+`varying vec3 w,n,o;varying vec4 q;varying vec3 sc;uniform float pw[7],emg;float h2(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}

@@ -1,11 +1,13 @@
 /* Mishkat offline helper (service worker)
    - Pages (HTML): network first, the saved copy when there is no connection.
-   - Files of this site: the saved copy first (fast), checked quietly against the server once per visit.
+   - Code (scripts, styles, data): network first like pages, so an update is used on the very next visit; the saved copy offline.
+   - Other files of this site (pictures, sound, films): the saved copy first (fast), checked quietly against the server once per visit.
    - Exhibition screen: the page asks for everything in offline.json, so the whole site works with no internet.
    - Phones save only what they open (no large downloads they did not ask for).
    - Films: served in parts (Range) from the saved copy, so they play and seek offline.
    - Visitor log rows (POST to Google) are never touched: the page keeps unsent rows and sends them later. */
 const CACHE = 'mishkat-offline-v1';
+const SWV = 2; // bump to make browsers fetch this file as changed
 const BASE = new URL('./', self.location).href;
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const checked = new Set();
@@ -30,6 +32,8 @@ self.addEventListener('fetch', e => {
   if (font) return e.respondWith(fontFirst(req));
   if (req.headers.has('range')) return e.respondWith(ranged(req));
   if (isPage(req, u)) return e.respondWith(pageFirst(req));
+  // code (scripts, styles, data): the newest from the server when online, the saved copy offline, so an update shows on the first visit
+  if (own && /\.(m?js|css|json)$/.test(u.pathname)) return e.respondWith(codeFirst(req));
   e.respondWith(fileFirst(req, e));
 });
 
@@ -42,6 +46,20 @@ async function pageFirst(req) {
     return r;
   } catch (err) {
     const hit = await c.match(key);
+    if (hit) return hit;
+    throw err;
+  }
+}
+
+// code: ask the server first (a quick 'not changed' answer when nothing changed); with a saved copy, wait at most 6 s, then use it
+async function codeFirst(req) {
+  const c = await caches.open(CACHE), key = keyOf(req.url), hit = await c.match(key);
+  try {
+    const ctl = new AbortController(), t = hit ? setTimeout(() => ctl.abort(), 6000) : 0;
+    const r = await fetch(req, { signal: ctl.signal, cache: 'no-cache' }); clearTimeout(t);
+    if (r.ok && r.status === 200) await c.put(key, r.clone());
+    return r;
+  } catch (err) {
     if (hit) return hit;
     throw err;
   }
