@@ -284,8 +284,9 @@ const tp = V(), v1 = V(), v2 = V(), tq = new THREE.Quaternion, lq = new THREE.Qu
 G.snapCam = () => { cy.ok = 0; };
 let last = 0, ema = 16, qT = 0;
 function loop(now) { if (G.lost)
-    return; requestAnimationFrame(loop); const raw = now - last; last = now; if (document.hidden)
-    return; const dt = Math.min(.05, raw / 1000); if (raw < 200) {
+    return; requestAnimationFrame(loop); const rest = window.RACE_REST; if (rest && now - last < 80)
+    return; const raw = now - last; last = now; if (document.hidden)
+    return; const dt = Math.min(rest ? .1 : .05, raw / 1000); if (raw < 200 && !rest) {
     ema += (raw - ema) * .04;
     qT += dt;
     if (!G.qLock && qT > 2.2) {

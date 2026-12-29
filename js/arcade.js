@@ -490,6 +490,7 @@ function menus() {
     const d = frame.contentDocument, has = (id, off) => { const e = d.getElementById(id); return !!e && !e.classList.contains(off); };
     if (d.getElementById('pause')) show = has('title', 'gone') || has('pause', 'off') || has('end', 'off') || !d.getElementById('lost').hidden;
     else if (d.getElementById('h')) show = !!d.querySelector('#ld, #h .title, #h .end');
+    else if (frame.contentWindow.__race) show = !/^(count|race)$/.test(frame.contentWindow.__race.state);
   } catch {}
   $('#home').classList.toggle('off', !show);
 }
@@ -536,6 +537,8 @@ function route() {
 }
 const go = (g, from) => { pressed = from; location.hash = g.id; };
 $('#home').onclick = () => { location.hash = 'games'; };
+// the race's results carry their own «كل الألعاب» button
+addEventListener('message', e => { if (frame && e.source === frame.contentWindow && e.data?.mishkatRace === 'back') location.hash = 'games'; });
 $('#lang').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('arcade-lang', lang); } catch {} if (linked && !kiosk) history.replaceState(null, '', location.pathname + location.hash); speak(); Track.language(); };
 addEventListener('hashchange', route);
 addEventListener('focus', lamp);

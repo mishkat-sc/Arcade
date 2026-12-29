@@ -192,7 +192,6 @@ export function makeRace(A) {
   }
   function seaTrackTick() {
     if (!seaLines) return; const { N, L } = seaLines; const a = s0 + R.rs - 25, ds = 2.6;
-    const hs = new Float32Array(N * L.length);
     for (let i = 0; i < N; i++) { path.at(a + i * ds, pt); for (let k = 0; k < L.length; k++) { const o = L[k]; const p = o.g.attributes.position.array; if (o.tube) { const j = i * 9; let k = 0; for (const [sg, up] of [[-1, 0], [0, 1], [1, 0]]) { const ll = o.l + sg * o.w, x = pt.x + pt.rx * ll, z = pt.z + pt.rz * ll; p[j + k] = x; p[j + k + 1] = A.ground(x, z) + o.h - (o.nrm ? .12 : 0) + up * o.up; p[j + k + 2] = z; k += 3; } } else { const j = i * 6; for (const [e, sg] of [[0, -1], [3, 1]]) { const ll = o.l + sg * o.w, x = pt.x + pt.rx * ll, z = pt.z + pt.rz * ll; p[j + e] = x; p[j + e + 1] = A.ground(x, z) + o.h; p[j + e + 2] = z; } } } }
     for (const o of L) { o.g.attributes.position.needsUpdate = true; if (o.nrm) o.g.computeVertexNormals(); }
     const { foams, foamM } = seaLines; foamM.uniforms.t.value = G.t;

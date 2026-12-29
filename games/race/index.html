@@ -104,6 +104,13 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:HR,
 .btn.main{background:linear-gradient(90deg,var(--sun2),var(--sun));border-color:transparent;color:#1a0b00}
 .btn.sel{background:#ffffff;color:#030918}
 .btn:disabled{opacity:.5}
+/* the way out after a race: the clearest button on the results, shown when the race is open inside the map or the arcade */
+.btn.back{display:none;align-items:center;gap:calc(var(--u)*1);min-height:60px;background:#fff;border-color:#fff;color:var(--ink);box-shadow:0 0 0 4px #36b8ff59,0 10px 30px #0009;transition:transform .16s cubic-bezier(.23,1,.32,1),box-shadow .2s}
+body.hosted .btn.back{display:inline-flex}.btn.back svg{width:calc(var(--u)*3);height:calc(var(--u)*3);min-width:24px;min-height:24px;flex:none;fill:none;stroke:var(--wnd2);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.btn.back:focus-visible{outline:3px solid var(--sun);outline-offset:4px}
+@media (hover:hover){.btn.back:hover{transform:translateY(-2px);box-shadow:0 0 0 6px #36b8ff80,0 14px 34px #000a}}
+.btn.back:active{transform:scale(.97)}
+#results .foot .row{align-items:center}
 .teams{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.6);margin:calc(var(--u)*1.6) 0}
 .team{border-radius:20px;padding:calc(var(--u)*1.4) calc(var(--u)*2);text-align:right;border:1.5px solid #ffffff30;background:#ffffff0c}
 .team h3{font-family:HB;font-size:calc(var(--u)*2.1);white-space:nowrap;display:flex;align-items:center;gap:calc(var(--u)*1);font-weight:400;margin-bottom:calc(var(--u)*1)}
@@ -187,7 +194,7 @@ html[lang=en] .scr{direction:ltr}html[lang=en] .pill span{direction:ltr}html[lan
 <div class="scr" id="results"><div class="card">
   <h1 id="rT">فاز فريق الشمس</h1>
   <div class="res" id="rBody"></div>
-  <div class="row"><button class="btn main" id="again">سباق جديد</button><button class="btn" id="toMenu">القائمة</button></div>
+  <div class="foot"><div class="row"><button class="btn back" id="back"></button><button class="btn main" id="again">سباق جديد</button><button class="btn" id="toMenu">القائمة</button></div></div>
 </div></div>
 
 <script type="module">
@@ -220,12 +227,12 @@ const q = new URLSearchParams(location.search);
 const extra = q.has('test') ? '&test' : '';
 fS.src = 'sun/index.html?race' + extra; fW.src = 'sea/index.html?race' + extra;
 addEventListener('message', e => { if (e.data && e.data.race == 'ready') { ready++; side[e.data.kind == 'sun' ? 'S' : 'W'].R = (e.data.kind == 'sun' ? fS : fW).contentWindow.RACE; check(); } });
-function check() { if (side.S.R && side.W.R) { $('#go').disabled = false; $('#go').textContent = L('ابدأ السباق', 'Start the race'); $('#load').textContent = L('العالمان جاهزان', 'Both worlds are ready'); } else $('#load').textContent = side.S.R ? L('عالم الرمال جاهز، يجهز عالم البحر', 'The sand world is ready, preparing the sea world') : side.W.R ? L('عالم البحر جاهز، يجهز عالم الرمال', 'The sea world is ready, preparing the sand world') : L('يجهز عالم الرمال وعالم البحر', 'Preparing the sand world and the sea world'); }
+function check() { if (state == 'menu') rest(true); if (side.S.R && side.W.R) { clearInterval(poll); $('#go').disabled = false; $('#go').textContent = L('ابدأ السباق', 'Start the race'); $('#load').textContent = L('العالمان جاهزان', 'Both worlds are ready'); } else $('#load').textContent = side.S.R ? L('عالم الرمال جاهز، يجهز عالم البحر', 'The sand world is ready, preparing the sea world') : side.W.R ? L('عالم البحر جاهز، يجهز عالم الرمال', 'The sea world is ready, preparing the sand world') : L('يجهز عالم الرمال وعالم البحر', 'Preparing the sand world and the sea world'); }
 // a device that cannot draw 3D, or a load that stalls, gets a plain answer instead of a button that never wakes
 const GL_OK = (() => { let ok = false; try { ok = !!document.createElement('canvas').getContext('webgl2'); } catch (e) { }
   if (!ok) { $('#go').textContent = L('هذا الجهاز لا يدعم السباق', 'This device cannot run the race'); $('#load').textContent = L('افتح الصفحة من متصفح حديث مثل كروم أو سفاري', 'Open the page in a recent browser such as Chrome or Safari'); } return ok; })();
 setTimeout(() => { if (GL_OK && !(side.S.R && side.W.R)) $('#load').textContent = L('التحميل يستغرق وقتا أطول من المعتاد، تأكد من اتصالك بالإنترنت', 'Loading is taking longer than usual. Check your internet connection'); }, 75000);
-setInterval(() => { for (const k of ['S', 'W']) if (!side[k].R) { try { const r = side[k].f.contentWindow.RACE; if (r && r.ready) { side[k].R = r; check(); } } catch (e) { } } }, 500);
+const poll = setInterval(() => { for (const k of ['S', 'W']) if (!side[k].R) { try { const r = side[k].f.contentWindow.RACE; if (r && r.ready) { side[k].R = r; check(); } } catch (e) { } } }, 500);
 
 // ---------- sound for the race layer ----------
 let AC = null, master;
@@ -296,7 +303,17 @@ $('#modes').addEventListener('click', e => { const b = e.target.closest('button'
 $('#pick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; human = b.dataset.h; $$('#pick button').forEach(x => x.classList.toggle('sel', x == b)); });
 $('#go').onclick = () => start();
 $('#again').onclick = () => start();
-$('#toMenu').onclick = () => { $('#results').classList.remove('on'); $('#menu').classList.add('on'); state = 'menu'; };
+$('#toMenu').onclick = () => { $('#results').classList.remove('on'); $('#menu').classList.add('on'); state = 'menu'; cancelAnimationFrame(raf); rest(true); };
+// inside the tracker's map (?back=map) or the arcade, the results offer the way back; the page around the race closes it
+{ const map = q.get('back') === 'map', b = $('#back');
+  if (parent !== window && (map || /^arcade\|/.test(window.name))) {
+    document.body.classList.add('hosted');
+    b.innerHTML = (map ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13.500L9 17.500l6 2.500 6-2.500V4l-6 2.500z"/><path d="M9 4v13.500M15 6.500V20"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6.500v6.500H4zM13.500 4H20v6.500h-6.500zM4 13.500h6.500V20H4zM13.500 13.500H20V20h-6.500z"/></svg>')
+      + `<span>${map ? L('العودة إلى الخريطة', 'Back to the map') : L('كل الألعاب', 'All games')}</span>`;
+    b.onclick = () => parent.postMessage({ mishkatRace: 'back' }, '*');
+  } }
+// behind the menu and the results the two worlds are nearly covered: they keep moving there at about twelve pictures a second
+function rest(on) { for (const k of ['S', 'W']) try { side[k].f.contentWindow.RACE_REST = on; } catch (e) { } }
 
 function startEngineSound() {
   for (const k of ['S', 'W']) { try { const w = side[k].f.contentWindow; w.RACE_SOUND && w.RACE_SOUND(k == 'S' ? .5 : 0); } catch (e) { console.log('sound', e.message); } }
@@ -304,13 +321,13 @@ function startEngineSound() {
 
 async function start() {
   if (state == 'count' || state == 'race') return; // a double tap must not start two races
-  audio(); startEngineSound();
+  audio(); startEngineSound(); rest(false);
   $('#menu').classList.remove('on'); $('#results').classList.remove('on');
   const seed = (Math.random() * 1e9) | 0;
   side.S.R.setup(seed, { bot: mode == 'cpu' && human != 'S' }); side.W.R.setup(seed, { bot: mode == 'cpu' && human != 'W' });
-  for (const k of ['S', 'W']) { const h = HUD[k]; h.shown = 0; h.score.textContent = '0'; h.mb.textContent = '1'; h.h2.forEach(b => b.classList.remove('on')); h.shield.classList.remove('on'); h.od.classList.remove('on'); h.lines.classList.remove('on'); }
+  for (const k of ['S', 'W']) { const h = HUD[k]; h.shown = 0; put(h.score, 'text', '0'); put(h.mb, 'text', '1'); h.h2.forEach(b => b.classList.remove('on')); h.shield.classList.remove('on'); h.od.classList.remove('on'); h.lines.classList.remove('on'); }
   hints(); loop.sprint = 0;
-  state = 'count'; $('#timer').textContent = '1:30'; $('#timer').classList.remove('low');
+  state = 'count'; put(BAR.timer, 'text', '1:30'); $('#timer').classList.remove('low');
   let n = 3; const tick = () => {
     for (const k of ['S', 'W']) { const c = HUD[k].count; c.textContent = n > 0 ? n : L('انطلق!', 'Go!'); c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); }
     sfx.beep(n == 0);
@@ -355,24 +372,27 @@ function flyIcon(from, to, w, done) {
   setTimeout(() => { e.remove(); done(); }, 950);
 }
 
+// a value is written on the page only when it changes
+const put = (e, k, v) => { if (e['_' + k] !== v) { e['_' + k] = v; k == 'text' ? e.textContent = v : e.style[k] = v; } }, sw = (e, c, on) => { if (e.classList.contains(c) !== on) e.classList.toggle(c, on); };
+const BAR = { s: $('#race .s'), w: $('#race .w'), mk: $('#race .mk'), lead: $('#lead2'), timer: $('#timer') };
 function loop() {
   raf = requestAnimationFrame(loop);
   for (const k of ['S', 'W']) {
     const R = side[k].R; if (!R) continue; const h = HUD[k];
     for (const e of R.ev.splice(0)) handle(k, e);
-    h.shown = (h.shown || 0) + (R.score - (h.shown || 0)) * .25; if (Math.abs(R.score - h.shown) < 1) h.shown = R.score; h.score.textContent = nf(h.shown); h.mb.textContent = R.mult;
-    h.h2.forEach((b, i) => b.classList.toggle('on', R.od ? true : i < R.h2));
-    h.shield.classList.toggle('on', !!R.shield);
-    h.od.classList.toggle('on', !!R.od); if (R.od) h.odu.style.transform = `scaleX(${Math.max(0, R.odT / R.odMax)})`;
+    h.shown = (h.shown || 0) + (R.score - (h.shown || 0)) * .25; if (Math.abs(R.score - h.shown) < 1) h.shown = R.score; put(h.score, 'text', nf(h.shown)); put(h.mb, 'text', String(R.mult));
+    h.h2.forEach((b, i) => sw(b, 'on', R.od ? true : i < R.h2));
+    sw(h.shield, 'on', !!R.shield);
+    sw(h.od, 'on', !!R.od); if (R.od) h.odu.style.transform = `scaleX(${Math.max(0, R.odT / R.odMax)})`;
   }
   const a = side.S.R ? side.S.R.score : 0, b = side.W.R ? side.W.R.score : 0, tot = a + b, diff = a - b;
   // the bar exaggerates small gaps so the leader is always clear
   const sh = tot ? .5 + Math.max(-.46, Math.min(.46, diff / Math.max(1500, tot * .35) * .46)) : .5;
-  $('#race .s').style.width = (sh * 100) + '%'; $('#race .w').style.width = ((1 - sh) * 100) + '%'; $('#race .mk').style.left = (sh * 100) + '%';
-  const ld = $('#lead2'); if (Math.abs(diff) < 50) { ld.textContent = L('متعادلان', 'Level'); ld.className = ''; } else { ld.textContent = EN ? `${diff > 0 ? 'Sun' : 'Wind'} leads +${nf(Math.abs(diff))}` : `${diff > 0 ? 'الشمس' : 'الرياح'} تتقدم +${nf(Math.abs(diff))}`; ld.className = diff > 0 ? 's' : 'w'; }
+  put(BAR.s, 'width', (sh * 100).toFixed(1) + '%'); put(BAR.w, 'width', ((1 - sh) * 100).toFixed(1) + '%'); put(BAR.mk, 'left', (sh * 100).toFixed(1) + '%');
+  const ld = BAR.lead, tie = Math.abs(diff) < 50; put(ld, 'text', tie ? L('متعادلان', 'Level') : EN ? `${diff > 0 ? 'Sun' : 'Wind'} leads +${nf(Math.abs(diff))}` : `${diff > 0 ? 'الشمس' : 'الرياح'} تتقدم +${nf(Math.abs(diff))}`); sw(ld, 's', !tie && diff > 0); sw(ld, 'w', !tie && diff < 0);
   if (state == 'race') {
     const left = Math.max(0, RACE_SEC - (gameT() - t0)), m = Math.floor(left / 60), s = Math.floor(left % 60);
-    $('#timer').textContent = `${m}:${String(s).padStart(2, '0')}`; $('#timer').classList.toggle('low', left < 10);
+    put(BAR.timer, 'text', `${m}:${String(s).padStart(2, '0')}`); sw(BAR.timer, 'low', left < 10);
     if (left < 10 && !loop.sprint) { loop.sprint = 1; for (const k of ['S', 'W']) { side[k].R.sprint = 1; show(k, L('<span>الثواني الأخيرة!</span><small>النقاط مضاعفة</small>', '<span>Final seconds!</span><small>Double points</small>'), 'red', 2200, 5); } tone(440, .3, .2, 'sawtooth', 0, 0, 880); tone(660, .3, .15, 'sawtooth', 0, .15, 1320); }
     if (left < 10 && Math.floor(left) != loop.last) { loop.last = Math.floor(left); if (left > 0) tone(1200, .06, .08, 'square'); }
     if (left <= 0) endRace();
@@ -393,7 +413,7 @@ function endRace(abort) {
   const bars = rows.map(([n, f]) => { const x = a[f] || 0, y = b[f] || 0, m = Math.max(1, x, y); return `<div class="cmp"><b dir="ltr">${x}</b><div class="tr"><i class="s" style="--w:${x / m * 100}%"></i></div><span>${n}</span><div class="tr r"><i class="w" style="--w:${y / m * 100}%"></i></div><b dir="ltr">${y}</b></div>`; }).join('');
   $('#rBody').innerHTML = card('S', a) + card('W', b) + `<div class="cmps">${bars}</div>`;
   setTimeout(() => { $$('#rBody .big').forEach(el => { const v = +el.dataset.v, t0 = performance.now(); const f = () => { const u = Math.min(1, (performance.now() - t0) / 1400), e = 1 - Math.pow(1 - u, 3); el.textContent = nf(v * e); if (u < 1) requestAnimationFrame(f); }; f(); }); $$('#rBody .cmp i').forEach(i => i.classList.add('go')); if (win) confetti(win == 'S' ? ['#ffaf3a', '#fe6c2d', '#fff1c4'] : ['#36b8ff', '#1176c0', '#d8f2ff']); }, abort ? 100 : 1750);
-  setTimeout(() => { $('#results').classList.add('on'); idleReset(); }, abort ? 0 : 1600);
+  setTimeout(() => { $('#results').classList.add('on'); idleReset(); setTimeout(() => { if (state == 'end') { cancelAnimationFrame(raf); for (const k of ['S', 'W']) put(HUD[k].score, 'text', nf(side[k].R.score)); rest(true); } }, 600); }, abort ? 0 : 1600);
 }
 // left alone after a race, the screen returns to the menu after a minute, so the next visitors start fresh
 let idleT = 0; function idleReset() { clearTimeout(idleT); if (state == 'end') idleT = setTimeout(() => { if (state == 'end') $('#toMenu').click(); }, 60000); }
