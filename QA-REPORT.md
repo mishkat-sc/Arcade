@@ -1,4 +1,8 @@
-# QA report, Mishkat Arcade V20
+# QA report, Mishkat Arcade V21
+
+## What changed in V21 (2 January 2027)
+
+**Race results:** on wide screens and phones the buttons lay over the best score and the last lines. The results now shrink a little until everything fits (`fitResults`). Checked at seven sizes in Arabic and English, with and without the tracker's map button. A phone on its side still scrolls.
 
 ## What changed in V20 (2 January 2027)
 

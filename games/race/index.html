@@ -152,7 +152,7 @@ body.frommap #again.main{background:#ffffff14;border-color:#ffffff50;color:#fff}
 .rec{font-family:HB;font-size:calc(var(--u)*1.6);color:#ffd27a;min-height:1.5em}
 .best{font-size:calc(var(--u)*1.6);opacity:.9;margin-top:calc(var(--u)*.9)}.best b{font-family:HB;direction:ltr;display:inline-block}
 .endline{font-size:calc(var(--u)*1.7);line-height:1.6;max-width:64ch;margin:0 auto calc(var(--u)*1.3)}.endline b{display:block;font-family:HB;font-weight:400;color:#ffd27a}
-#menu:not(.more) .rules{display:none}#menu:not(.more) .foot{background:none}@media (min-width:601px) and (min-height:521px){#results .foot{background:none}}#menu .teams{margin:calc(var(--u)*1.8) 0}
+#menu:not(.more) .rules{display:none}#menu:not(.more) .foot{background:none}#results:not(.long) .foot{background:none;position:static}#menu .teams{margin:calc(var(--u)*1.8) 0}
 /* the start button stays on screen even when the rest of the menu has to scroll */
 .foot{position:sticky;bottom:calc(var(--u)*-2);margin:0 calc(var(--u)*-3) calc(var(--u)*-2);padding:calc(var(--u)*1.6) calc(var(--u)*3) calc(var(--u)*1.6);background:linear-gradient(#06142e00,#06142ef2 38%);z-index:2}
 body.touch .team kbd,body.touch .team .or{display:none}
@@ -502,8 +502,16 @@ function endRace(abort) {
   const bars = rows.map(([n, f]) => { const x = a[f] || 0, y = b[f] || 0, m = Math.max(1, x, y); return `<div class="cmp"><b dir="ltr">${x}</b><div class="tr"><i class="s" style="--w:${x / m * 100}%"></i></div><span>${n}</span><div class="tr r"><i class="w" style="--w:${y / m * 100}%"></i></div><b dir="ltr">${y}</b></div>`; }).join('');
   $('#rBody').innerHTML = card('S', a) + card('W', b) + `<div class="cmps">${bars}</div>` + (old || top ? `<p class="best" style="grid-column:1/-1">${L('أفضل نتيجة', 'Best score')}: <b>${nf(Math.max(old, top))}</b></p>` : '');
   setTimeout(() => { $$('#rBody .big').forEach(el => { const v = +el.dataset.v, t0 = performance.now(); const f = () => { const u = Math.min(1, (performance.now() - t0) / 1400), e = 1 - Math.pow(1 - u, 3); el.textContent = nf(v * e); if (u < 1) requestAnimationFrame(f); }; f(); }); $$('#rBody .cmp i').forEach(i => i.classList.add('go')); if (win) confetti(win == 'S' ? ['#ffaf3a', '#fe6c2d', '#fff1c4'] : ['#36b8ff', '#1176c0', '#d8f2ff']); }, abort ? 100 : 1750);
-  setTimeout(() => { if (state != 'end') return; document.body.classList.add('idle'); $('#results').classList.add('on'); idleReset(); }, abort ? 0 : 1600);
+  setTimeout(() => { if (state != 'end') return; document.body.classList.add('idle'); $('#results').classList.add('on'); fitResults(); idleReset(); }, abort ? 0 : 1600);
 }
+// the results fit the screen without scrolling where they can: everything shrinks together a little, so the buttons never lie over the last lines
+function fitResults() {
+  const s = $('#results'), c = s.querySelector('.card'); s.style.removeProperty('--u'); s.classList.remove('long'); if (!s.classList.contains('on')) return;
+  const u = getComputedStyle(s).getPropertyValue('--u').trim(), over = () => c.scrollHeight > c.clientHeight + 2 || s.scrollHeight > s.clientHeight + 2;
+  let k = 1; while (over() && k > .86) { k -= .03; s.style.setProperty('--u', `calc(${u} * ${k.toFixed(2)})`); }
+  if (over()) { s.style.removeProperty('--u'); s.classList.add('long'); } // a phone on its side: full size, and it scrolls
+}
+addEventListener('resize', () => setTimeout(fitResults, 60));
 // left alone after a race, the screen returns to the menu after a minute, so the next visitors start fresh
 let idleT = 0; function idleReset() { clearTimeout(idleT); if (state == 'end') idleT = setTimeout(() => { if (state == 'end') toMenu(); }, 60000); }
 // when the page is hidden the game freezes, so the sound stops with it and comes back on return
