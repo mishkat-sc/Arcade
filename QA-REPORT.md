@@ -1,4 +1,10 @@
-# QA report, Mishkat Arcade V19
+# QA report, Mishkat Arcade V20
+
+## What changed in V20 (2 January 2027)
+
+**Race, Sun side:** where the track heads toward the low sun, the panels and the metal edges mirrored it as a near-white yellow streak that hid lanes and obstacles. The mirrored light now has a ceiling in the panel and edge materials (`calm` in `games/race/kit/racekit.js`): a warm sheen stays, the streak does not. Checked in the same race before and after, in clear weather, rain and a sandstorm, plus one whole race with pause and ending. Not tested on a real phone. The 2030 Tracker's copy has the same change (V77).
+
+# Mishkat Arcade V19
 
 Date: 2 January 2027. Full audit of the home page and the five games, then fixes.
 
