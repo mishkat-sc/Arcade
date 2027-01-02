@@ -1,3 +1,27 @@
+# QA report, Mishkat Arcade V19
+
+Date: 2 January 2027. Full audit of the home page and the five games, then fixes.
+
+## What changed in V19
+
+1. **Race:** a real pause (button, P, Escape, hidden page) that stops both worlds and the clock; Escape used to end the race. A sound button, and the arcade's own sound setting, which the race ignored before.
+2. **Race:** three levels for the computer, two thirds of the screen for the visitor against the computer, stars, best score, new record, an ending line with the exhibits. A shorter menu, nothing of the race shows behind it, the start button no longer covers the rules.
+3. **Race in the arcade:** "All games" covered the Sun team's score during play. It now hides while racing.
+4. **Home page:** new race films and stills without the score display burned in; best score and stars under finished games, one more line for whoever finished all five; the rings keep the logo's colours (coloured light made them look green).
+5. **Hydrogen and geothermal:** the endings show the best score, a new record and the points to the next star. Geothermal: the steam no longer hides the valves while the lead is safe.
+6. **Wind:** on small phones "play again" was below the screen on the ending. **Solar:** long messages no longer cover the score on the smallest phones; «معروضة» on the ending.
+7. **Downloads** (compressed): wind 12.2 to 11.6 MB, geothermal 4.9 to 4.1, hydrogen 3.6 to 3.2. Pictures repacked only where the difference cannot be seen.
+
+Not changed: rules, stages, story texts, score values, the wind page.
+
+## How V19 was tested
+
+Chrome on a computer without a graphics card, outside addresses blocked. Hydrogen and geothermal from start to end at two skills, solar and wind once each, all by an automatic player. The race: full simulated races at three screen sizes, pause, restart, menu, sound, both key sets, a hidden page, inside the arcade and inside a host page (`?from=map`). The computer's levels: races between automatic racers. The home page at three sizes, sound kept between games, quick opening and closing, exhibition mode reset.
+
+**Not tested:** a real phone, Safari, a gamepad, sound by ear, the real frame rate.
+
+The older reports follow.
+
 # QA report, Mishkat Arcade V14
 
 Date: 28 December 2026. One change, in geothermal: the pilot no longer walks to the driller and climbs in.

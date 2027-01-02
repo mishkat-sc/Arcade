@@ -76,12 +76,13 @@ function makeReactor(canvas, calm) {
   const core = new T.Group(), pts = new T.Points(geo, mat); core.add(pts); scene.add(core);
 
   // The logo rings as real metal, each colour turning around its own axis
-  const ringG = new T.Group(); scene.add(ringG); const RING = {};
+  // the lamp keeps most of its white: a blue lamp on amber metal looked green
+  const WHITE = new T.Color('#fff'), ringG = new T.Group(); scene.add(ringG); const RING = {};
   Object.entries(COLORS).forEach(([k, c]) => { const g = new T.Group(), M = new T.MeshStandardMaterial({ color: c, metalness: .35, roughness: .38, emissive: c, emissiveIntensity: .2 });
     ARCS.filter(a => a[4] === k).forEach(([r, w, m, h]) => { const s = new T.Shape(), R = 1.62 + (r - 125) / 292 * .5, W = w / 292 * .5 * .8, a = (m - h) * Math.PI / 180, b = (m + h) * Math.PI / 180; s.absarc(0, 0, R + W, a, b, false); s.absarc(0, 0, R - W, b, a, true);
       const e = new T.ExtrudeGeometry(s, { depth: .05, bevelEnabled: true, bevelSize: .008, bevelThickness: .008, bevelSegments: 2, curveSegments: 90 }); e.translate(0, 0, -.025); g.add(new T.Mesh(e, M)); });
     RING[k] = { g, M, tilt: 0, turn: 0, roll: 0 }; ringG.add(g); });
-  scene.add(new T.AmbientLight('#8fa6d0', 1.1)); const lamp = new T.PointLight('#fff', 30, 14, 1.6); scene.add(lamp); const sunL = new T.DirectionalLight('#fff', 1.6); sunL.position.set(2, 4, 5); scene.add(sunL);
+  scene.add(new T.AmbientLight('#cdc6cf', 1)); const lamp = new T.PointLight('#fff', 30, 14, 1.6); scene.add(lamp); const sunL = new T.DirectionalLight('#fff', 1.6); sunL.position.set(2, 4, 5); scene.add(sunL);
   // soft light around the core
   const glowM = new T.ShaderMaterial({ uniforms: { c: { value: new T.Color(GAMES[0].color) }, k: { value: .5 } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform vec3 c;uniform float k;void main(){float r=length(u);float a=pow(max(0.,1.-r),2.6);gl_FragColor=vec4(mix(c,vec3(1.,.96,.88),a*k*.9),a*k);}' });
   const glow = new T.Mesh(new T.PlaneGeometry(6.6, 6.6), glowM); glow.position.z = -1.3; scene.add(glow); const GLOW = [1, .38, .5, .62], GY = [0, .4, -.5, 0];
@@ -141,7 +142,7 @@ function makeReactor(canvas, calm) {
       r.g.rotation.set(r.tilt * (i % 2 ? 1.12 : -1.16) + r.turn + Math.sin(s * .5 + i) * (on ? .16 : .08), r.tilt * [.5, -.42, .2, -.15][i] + Math.cos(s * .42 + i) * (on ? .2 : .1) + yaw * .4 + kick * .09, r.roll + spin * (1 + i * .22) + charge * 5 * way);
       r.M.emissiveIntensity += ((on ? .85 + charge : .1) - r.M.emissiveIntensity) * .08;
     });
-    ringG.scale.setScalar(core.scale.x * (1 - ch * .3)); lamp.color.lerp(col.set(color), .06); lamp.intensity = 26 + charge * 90;
+    ringG.scale.setScalar(core.scale.x * (1 - ch * .3)); lamp.color.lerp(col.set(color).lerp(WHITE, .72), .06); lamp.intensity = 26 + charge * 90;
     glowM.uniforms.c.value.lerp(col.set(color), .07); glowM.uniforms.k.value += (GLOW[cur] + charge * .5 - glowM.uniforms.k.value) * .07; glow.position.y += (core.position.y + GY[cur] - glow.position.y) * .1;
     const k = 1 - bare; glowM.uniforms.k.value *= .4 + .6 * k;
     U.dim.value = k; pts.visible = k > .01; mirror.visible = false; gl.autoClear = true; gl.render(scene, cam);

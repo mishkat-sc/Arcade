@@ -4,7 +4,7 @@
 const SHEET_LINK = 'https://script.google.com/macros/s/AKfycbz3xPbPtatDGqciA0Nz6vvqcjXKZWldu4NsWZEvGqZPfEJF0Ufuao-YOAtWxfEVfv_YWA/exec';
 
 {
-const VERSION = 'V18';
+const VERSION = 'V19';
 const me = document.currentScript;
 const game = me?.dataset.game || (location.pathname.match(/games\/(\w+)\.html/) || [])[1] || '';
 const ready = /^https:\/\/script\.google\.com\/.+\/exec$/.test(SHEET_LINK.trim());
@@ -57,9 +57,9 @@ if (game) {
   // what the player sees now: menu, play, pause, fail or end
   const race = game === 'race';
   function look() {
-    if (race) { // the race tells its own state: menu, count, race, end
+    if (race) { // the race tells its own state: menu, count, race, pause, end
       const st = window.__race?.state;
-      return st === 'race' || st === 'count' ? 'play' : st === 'end' ? 'end' : 'menu';
+      return st === 'race' || st === 'count' ? 'play' : st === 'end' || st === 'pause' ? st : 'menu';
     }
     if (chapters) {
       if (!$('title')) return 'menu';

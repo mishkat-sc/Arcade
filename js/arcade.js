@@ -52,9 +52,20 @@ function words() {
   $('#name').textContent = w.name;
   $('#name').classList.toggle('long', w.name.length > 16);
   $('#text').textContent = w.text;
+  record();
+}
+// under the story of a finished game: its stars and best score, and a word for the one who finished all five
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9z"/></svg>';
+function record() {
+  const g = GAMES[cur], e = $('#record'), v = g?.finished() ? +g.best() || 0 : 0, n = 1 + g.stars.filter(s => v >= s).length;
+  e.hidden = !v;
+  if (!v) return;
+  e.innerHTML = `<span class="st" role="img" aria-label="${n}/3">${STAR.repeat(3)}</span><span>${TEXT[lang].best} <b>${Math.round(v).toLocaleString('en-US')}</b></span>${GAMES.every(x => x.finished()) ? `<em>${TEXT[lang].all}</em>` : ''}`;
+  e.querySelectorAll('svg').forEach((s, i) => s.classList.toggle('on', i < n));
 }
 // a finished game keeps a tick beside its word on the dial
 function lamp() {
+  if (cur >= 0) record();
   GAMES.forEach(g => { const d = g.finished(); g.btn.classList.toggle('done', d); g.btn.setAttribute('aria-label', g[lang].tab + (d ? `، ${TEXT[lang].done}`.replace('،', lang === 'ar' ? '،' : ',') : '')); });
 }
 
@@ -488,7 +499,9 @@ function menus() {
   $('#home').classList.toggle('small', !frame?.contentDocument && $('#wait').classList.contains('gone'));
   try {
     const d = frame.contentDocument, has = (id, off) => { const e = d.getElementById(id); return !!e && !e.classList.contains(off); };
-    if (d.getElementById('pause')) show = has('title', 'gone') || has('pause', 'off') || has('end', 'off') || !d.getElementById('lost').hidden;
+    const race = frame.contentWindow.__race;
+    if (race) show = race.state !== 'race' && race.state !== 'count';
+    else if (d.getElementById('pause')) show = has('title', 'gone') || has('pause', 'off') || has('end', 'off') || !d.getElementById('lost').hidden;
     else if (d.getElementById('h')) show = !!d.querySelector('#ld, #h .title, #h .end');
   } catch {}
   $('#home').classList.toggle('off', !show);
